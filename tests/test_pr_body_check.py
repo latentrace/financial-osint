@@ -62,7 +62,7 @@ def test_a_claude_head_with_a_missing_heading_is_red_and_names_the_render_comman
     assert code == 1
     assert lines[0] == "PR BODY: RED  missing 1 house heading(s): ## Why"
     for token in ("tools/remote_closeout.py --brief", "tools/closeout.py --brief", "--body-out",
-                  "gh pr edit <n> --repo latentrace/toolkit --body-file", "paste_prompt.py --pr-body"):
+                  "gh pr edit <n> --repo latentrace/financial-osint --body-file", "paste_prompt.py --pr-body"):
         assert token in text, token
 
 

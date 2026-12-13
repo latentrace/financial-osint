@@ -9,7 +9,7 @@ OpenAI's Codex reads this toolkit's plugin as it stands: the same repository, th
 You need the Codex command-line tool, and Git, since adding a GitHub address clones the repository. With Git off the PATH, the same command failed for another GitHub repository. Then run:
 
 ```text
-codex plugin marketplace add latentrace/toolkit@v0.2.1
+codex plugin marketplace add latentrace/financial-osint@v0.2.1
 codex plugin add latentrace@latentrace
 ```
 

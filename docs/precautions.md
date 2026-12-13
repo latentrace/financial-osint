@@ -4,7 +4,7 @@ Run the toolkit apart from your private work until you have seen what it does. T
 
 ## Try it on the demo case first
 
-The [demo case](https://github.com/latentrace/toolkit/blob/main/demo/CASE.md) is invented. Its identifiers come from blocks no real party can hold, and every URL in it sits on `example.org`. Run the toolkit on it before you point it at your own records or connect a live service.
+The [demo case](https://github.com/latentrace/financial-osint/blob/main/demo/CASE.md) is invented. Its identifiers come from blocks no real party can hold, and every URL in it sits on `example.org`. Run the toolkit on it before you point it at your own records or connect a live service.
 
 - A clone with no `data/` folder reads the demo graph, and an installed toolkit reads the packaged demo until you load a graph of your own under `LT_HOME` (`wt/paths.py`, `tests/test_paths_contract.py`). For a trial of an installed toolkit, set `LT_HOME` to a new, empty folder, so what the toolkit writes lands nowhere near your own work.
 - Reading the demo graph, the catalogue server and the plugin's three hooks open no network connection. [Network.md](Network.md) says what holds each of those lines, and that no release has yet been checked with a connection log.
@@ -25,7 +25,7 @@ The [demo case](https://github.com/latentrace/toolkit/blob/main/demo/CASE.md) is
 
 ## Read what you install, and what it may run
 
-- Install the toolkit only from its release page, at a version, and verify the wheel first ([SECURITY.md](https://github.com/latentrace/toolkit/blob/main/SECURITY.md) has the steps). The toolkit publishes nothing to PyPI, so a package of its name there is someone else's.
+- Install the toolkit only from its release page, at a version, and verify the wheel first ([SECURITY.md](https://github.com/latentrace/financial-osint/blob/main/SECURITY.md) has the steps). The toolkit publishes nothing to PyPI, so a package of its name there is someone else's.
 - The plugin's hooks run at every session start, every Bash or PowerShell command and every stop. Read `hooks/hooks.json`, `hooks/run-hook.sh` and the three Python scripts it starts before you enable the plugin, and read each release's note on hooks and settings before you update.
 - A dependency, an MCP server or a plugin runs with your permissions. Before you enable one, read its install script, the files, accounts and hosts it can reach, and its launch command, since a server's launch command is code that runs on your machine. Prefer a pinned version to a floating one such as `npx -y` or an unpinned `uvx`. The catalogue server imports no network module and nothing outside Python's standard library (`tests/test_mcp_catalogue.py::test_the_package_imports_no_network_module_and_nothing_third_party`).
 - Scan a skill or a plugin before you add it, this toolkit's included. A skill is text an agent obeys, sometimes with a script beside it, and a reader's eye passes over an instruction hidden in a comment or an invisible character. NVIDIA's [SkillSpector](https://github.com/NVIDIA/SkillSpector) is an open-source scanner built for that, and it is one of several. A scanner is software you are about to run, so read its own notes on what it executes and what it sends before you use it, and count a clean result as a floor.
@@ -42,4 +42,4 @@ The [demo case](https://github.com/latentrace/toolkit/blob/main/demo/CASE.md) is
 - Check each claim against the document it cites, down to the passage. A dossier renders an edge as a claim only at a tier on its publishable list, so a blank or unknown tier is held back (`wt/dossier/claims.py`, `tests/test_gate_tier.py`). If a source turns out to be wrong, `tools/who_cites.py` lists every edge, claim and quote that rests on it (`tests/test_who_cites.py`).
 - Read the output for personal information: a private person's name, a home address, a relative, an identity number. Keep each one only if the work needs it.
 - Strip a file's metadata before you share it. A PDF, an Office file or a photo can carry its author, the software that made it, its edit times and the place it was taken.
-- Report a vulnerability privately, as [SECURITY.md](https://github.com/latentrace/toolkit/blob/main/SECURITY.md) says.
+- Report a vulnerability privately, as [SECURITY.md](https://github.com/latentrace/financial-osint/blob/main/SECURITY.md) says.

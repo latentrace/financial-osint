@@ -32,7 +32,7 @@ RENDER = [
     "Render the body by tool, then set it on the PR:",
     "  remote lane:   python3 tools/remote_closeout.py --brief <brief> --stanza <shard> --body-out work/<job>/pr_body.md",
     "  local checkout: py -3.13 tools/closeout.py --brief <brief> --stanza <shard> --body-out work/<job>/pr_body.md",
-    "  then:          gh pr edit <n> --repo latentrace/toolkit --body-file work/<job>/pr_body.md",
+    "  then:          gh pr edit <n> --repo latentrace/financial-osint --body-file work/<job>/pr_body.md",
     "The template, for a body written by hand: tools/loops/paste_prompt.py --pr-body.",
 ]
 

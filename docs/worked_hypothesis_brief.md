@@ -1,6 +1,6 @@
 # A worked hypothesis brief: the Harbor Street case
 
-The case and every name in it are invented ([demo/CASE.md](https://github.com/latentrace/toolkit/blob/main/demo/CASE.md)). This is the `lt-investigation-scoping` skill's output on that case, three times. One hypothesis stands, one stays open, and the records kill one, which stays in. "We" is whoever runs the brief. The ids are rows in `demo/data/`, so every id below can be checked against the graph.
+The case and every name in it are invented ([demo/CASE.md](https://github.com/latentrace/financial-osint/blob/main/demo/CASE.md)). This is the `lt-investigation-scoping` skill's output on that case, three times. One hypothesis stands, one stays open, and the records kill one, which stays in. "We" is whoever runs the brief. The ids are rows in `demo/data/`, so every id below can be checked against the graph.
 
 An atom is one fact one record can settle. The tiers run lead, tentative, corroborated, ground_truth. An inferred edge stops at corroborated however strong its records are. ground_truth means a primary record held and a confidence at or above 0.69. It says what a fact rests on, and nobody vouches for it by using the word.
 

@@ -112,7 +112,7 @@ def test_the_page_names_the_wheel_this_pyproject_builds():
     """A release moves the version, and the page's five blocks must move with it: four JSON and Codex's TOML."""
     project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
     name, version = project["name"].replace("-", "_"), project["version"]
-    address = "https://github.com/latentrace/toolkit/releases/download/v%s/%s-%s-py3-none-any.whl" % (version, name, version)
+    address = "https://github.com/latentrace/financial-osint/releases/download/v%s/%s-%s-py3-none-any.whl" % (version, name, version)
     assert PAGE.read_text(encoding="utf-8").count(address) == 5
 
 

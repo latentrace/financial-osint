@@ -62,11 +62,11 @@ Choose the route that fits how you already work. The toolkit is free; some AI se
 | **Google Antigravity (Gemini)** | [Install the plugin or open a workspace](docs/antigravity.md) | Research skills, the catalogue and method documents. A workspace also loads the project rules. |
 | **VS Code, Cursor, Claude Desktop or another compatible MCP client** | [Connect the catalogue server](docs/catalogue_server.md) | Search the source catalogue directly from your assistant. |
 | **Just the source catalogue (`skills.sh`)** | `npx skills add latentrace/follow-the-money` ([repo](https://github.com/latentrace/follow-the-money), [skills.sh](https://www.skills.sh/latentrace/follow-the-money/find-public-records)) | One standalone skill (`find-public-records`) bundling the reviewed public-records catalogue. Holds no records, fetches nothing, and runs no toolkit hooks or drivers. |
-| **Another AI coding assistant** | [Open a local copy of the toolkit](#clone-the-repository) | Access the toolkit's files, skills and methods through [AGENTS.md](https://github.com/latentrace/toolkit/blob/main/AGENTS.md). Automatic skill loading depends on the assistant. |
+| **Another AI coding assistant** | [Open a local copy of the toolkit](#clone-the-repository) | Access the toolkit's files, skills and methods through [AGENTS.md](https://github.com/latentrace/financial-osint/blob/main/AGENTS.md). Automatic skill loading depends on the assistant. |
 
 The toolkit's own command-blocking and commit-claim guardrails are specific to Claude Code. Do not assume they are active in other assistants. The platform guides explain what has been tested, what is supported and what must be installed separately.
 
-Installation commands and downloads that name a release require that version to be available on the [releases page](https://github.com/latentrace/toolkit/releases). If it is not available, use a local repository copy where the setup guide supports that route.
+Installation commands and downloads that name a release require that version to be available on the [releases page](https://github.com/latentrace/financial-osint/releases). If it is not available, use a local repository copy where the setup guide supports that route.
 
 ### 2. Ask your first question
 
@@ -82,7 +82,7 @@ If it doesn't, ask again, starting with `Use lt-catalogue.` If you connected the
 
 ### 3. Practice on a fictional investigation
 
-The [demo case](https://github.com/latentrace/toolkit/blob/main/demo/CASE.md) follows a harbor, a contract and a vote. All people, organizations and events in the case are invented. In a coding assistant with access to the toolkit's files, ask:
+The [demo case](https://github.com/latentrace/financial-osint/blob/main/demo/CASE.md) follows a harbor, a contract and a vote. All people, organizations and events in the case are invented. In a coding assistant with access to the toolkit's files, ask:
 
 ```text
 Open demo/CASE.md in the Latent Trace toolkit. Walk me through the case as a beginner, one question at a time.
@@ -99,7 +99,7 @@ Describe what you want to find out. Leave out confidential information and anyth
 **No installation or account:** Browse the [public-records catalogue](docs/sources/Data_Catalogue.md) directly. If your assistant can open web pages, you can also ask it:
 
 ```text
-Read https://github.com/latentrace/toolkit and explain how it could help me with my research. Then ask what I'm trying to find out.
+Read https://github.com/latentrace/financial-osint and explain how it could help me with my research. Then ask what I'm trying to find out.
 ```
 
 Reading the README gives the assistant an overview; it does not install the toolkit or load its skills. The catalogue is too long for many ordinary chats. Use a project, plugin or catalogue server to work with it.
@@ -111,7 +111,7 @@ Allow about 20 minutes. You need a Windows or Mac computer and a Claude plan tha
 
 1. Install the [Claude desktop app](https://claude.com/download), sign in and select **Code** in the left sidebar.
 2. Optional: try [Claude Code for Everyone](https://ccforeveryone.com/), a free, game-like course by Carl Vellotti. The first part takes about three hours; stop whenever you like. Complete it before adding the toolkit, because the course installs a small program that the toolkit's guardrail would otherwise block. On a work computer, check with your administrator first.
-3. Download the [v0.2.1 ZIP](https://github.com/latentrace/toolkit/archive/refs/tags/v0.2.1.zip) when the release is available. Leave it compressed. If your Mac extracts it automatically, right-click the resulting folder, choose **Compress**, and use the ZIP it creates.
+3. Download the [v0.2.1 ZIP](https://github.com/latentrace/financial-osint/archive/refs/tags/v0.2.1.zip) when the release is available. Leave it compressed. If your Mac extracts it automatically, right-click the resulting folder, choose **Compress**, and use the ZIP it creates.
 4. In Claude, select **Customize → Plugins → Add → Upload plugin** and choose the ZIP. If the upload option is missing on a work account, check with your administrator. This installation does not update itself; remove it from the plugin's menu when needed.
 5. Open a new **Code** session and ask the first question above. If Code asks you to upgrade, check whether your plan includes it. If the guardrails are off, the skills still work; the [plugin guide](docs/plugin.md) explains how to enable them.
 
@@ -142,7 +142,7 @@ The research skills and method documents are available across Claude Code, Codex
 **OpenAI Codex** — [installation guide](docs/codex.md)
 
 ```sh
-codex plugin marketplace add latentrace/toolkit@v0.2.1
+codex plugin marketplace add latentrace/financial-osint@v0.2.1
 codex plugin add latentrace@latentrace
 ```
 
@@ -151,7 +151,7 @@ codex plugin add latentrace@latentrace
 Run these inside Claude Code:
 
 ```text
-/plugin marketplace add latentrace/toolkit@v0.2.1
+/plugin marketplace add latentrace/financial-osint@v0.2.1
 /plugin install latentrace@latentrace
 ```
 
@@ -160,7 +160,7 @@ Run these inside Claude Code:
 With Git and Google's `agy` command-line tool installed:
 
 ```sh
-git clone https://github.com/latentrace/toolkit
+git clone https://github.com/latentrace/financial-osint
 agy plugin validate toolkit
 agy plugin install toolkit
 ```
@@ -172,7 +172,7 @@ The Codex and Claude Code commands require the named release. Antigravity's comm
 Install uv with `winget install astral-sh.uv` on Windows or `brew install uv` on macOS. Once the named release is available, install the CLI:
 
 ```sh
-uv tool install --python 3.13 https://github.com/latentrace/toolkit/releases/download/v0.2.1/latentrace_toolkit-0.2.1-py3-none-any.whl
+uv tool install --python 3.13 https://github.com/latentrace/financial-osint/releases/download/v0.2.1/latentrace_toolkit-0.2.1-py3-none-any.whl
 lt doctor --profile solo
 ```
 
@@ -184,10 +184,10 @@ For Codex, Claude Code, Claude Desktop, VS Code, Cursor and other clients that c
 
 ### Clone the repository
 
-For developers and AI coding assistants that can work directly with a local repository. This route needs Git and Python 3.13. Open the folder in your assistant and have it read [AGENTS.md](https://github.com/latentrace/toolkit/blob/main/AGENTS.md). Antigravity also registers 16 skills from a workspace clone.
+For developers and AI coding assistants that can work directly with a local repository. This route needs Git and Python 3.13. Open the folder in your assistant and have it read [AGENTS.md](https://github.com/latentrace/financial-osint/blob/main/AGENTS.md). Antigravity also registers 16 skills from a workspace clone.
 
 ```sh
-git clone https://github.com/latentrace/toolkit
+git clone https://github.com/latentrace/financial-osint
 cd toolkit
 python3 -m pip install -r requirements-test.txt
 python3 tools/lt.py doctor --profile solo
@@ -230,7 +230,7 @@ orient.py          prints the state of the graph
 
 One person working alone, with no approval key, is a supported way to run this. `--profile solo` skips the vault and write-approval checks, says why, and exits 0 when nothing else fails. With no key file, a Claude Code session under this repository's settings holds every canonical write for a person's typed go.
 
-Other AI coding assistants do not run these hooks. Where the assistant reads [AGENTS.md](https://github.com/latentrace/toolkit/blob/main/AGENTS.md), its compliance depends on the model and the operator; Antigravity’s plugin does not load that file automatically. Use your assistant’s own approval and sandbox settings and retain human control over writes.
+Other AI coding assistants do not run these hooks. Where the assistant reads [AGENTS.md](https://github.com/latentrace/financial-osint/blob/main/AGENTS.md), its compliance depends on the model and the operator; Antigravity’s plugin does not load that file automatically. Use your assistant’s own approval and sandbox settings and retain human control over writes.
 
 ### Guardrail hooks (Claude Code)
 
@@ -246,7 +246,7 @@ See [the plugin guide](docs/plugin.md) for exact rules and `LT_HOOKS_OFF`.
 
 Before its first public release, the toolkit was reviewed on 2026-11-07, again from 2026-11-13 to 2026-11-16, and on 2026-12-04: what runs on your machine and the chain that builds and delivers it. [docs/Security_Review.md](docs/Security_Review.md) gives the scope, the method and the checks run on a release candidate.
 
-To check what you install, verify the wheel with `gh attestation verify <wheel> --repo latentrace/toolkit`. For Claude Code and Codex, pin the plugin to a published release tag, such as `latentrace/toolkit@v0.2.1`, so you get that release rather than the current default branch, for as long as that tag is not moved. For Antigravity, see its installation guide for versioning limitations. [SECURITY.md](https://github.com/latentrace/toolkit/blob/main/SECURITY.md) has the full steps.
+To check what you install, verify the wheel with `gh attestation verify <wheel> --repo latentrace/financial-osint`. For Claude Code and Codex, pin the plugin to a published release tag, such as `latentrace/financial-osint@v0.2.1`, so you get that release rather than the current default branch, for as long as that tag is not moved. For Antigravity, see its installation guide for versioning limitations. [SECURITY.md](https://github.com/latentrace/financial-osint/blob/main/SECURITY.md) has the full steps.
 
 What to watch for ([docs/precautions.md](docs/precautions.md) has each step in full, and [docs/Network.md](docs/Network.md) every host the toolkit contacts):
 
@@ -259,7 +259,7 @@ What to watch for ([docs/precautions.md](docs/precautions.md) has each step in f
 
 ## Licences
 
-Copyright 2026 Latent Trace. The toolkit is free, open source and built on open records. Some sources charge or need a key; the catalogue says which. Apache-2.0 sections 7 and 8 and CC BY 4.0 section 5 give the work as is, with no warranty and limited liability. Documents, the catalogue and the pattern library are licensed under Creative Commons Attribution 4.0 International ([LICENSE-docs](https://github.com/latentrace/toolkit/blob/main/LICENSE-docs)). Everything else, code and skills included, is licensed under the Apache License, Version 2.0 ([LICENSE](https://github.com/latentrace/toolkit/blob/main/LICENSE)). [REUSE.toml](https://github.com/latentrace/toolkit/blob/main/REUSE.toml) maps each path, and [NOTICE](https://github.com/latentrace/toolkit/blob/main/NOTICE) lists third-party material. The mark in `.claude-plugin/icon.png` is all rights reserved, under neither licence ([its terms](https://github.com/latentrace/toolkit/blob/main/LICENSES/LicenseRef-LatentTrace-Mark.txt)). Data a source hands over keeps its own terms and is not in this repository.
+Copyright 2026 Latent Trace. The toolkit is free, open source and built on open records. Some sources charge or need a key; the catalogue says which. Apache-2.0 sections 7 and 8 and CC BY 4.0 section 5 give the work as is, with no warranty and limited liability. Documents, the catalogue and the pattern library are licensed under Creative Commons Attribution 4.0 International ([LICENSE-docs](https://github.com/latentrace/financial-osint/blob/main/LICENSE-docs)). Everything else, code and skills included, is licensed under the Apache License, Version 2.0 ([LICENSE](https://github.com/latentrace/financial-osint/blob/main/LICENSE)). [REUSE.toml](https://github.com/latentrace/financial-osint/blob/main/REUSE.toml) maps each path, and [NOTICE](https://github.com/latentrace/financial-osint/blob/main/NOTICE) lists third-party material. The mark in `.claude-plugin/icon.png` is all rights reserved, under neither licence ([its terms](https://github.com/latentrace/financial-osint/blob/main/LICENSES/LicenseRef-LatentTrace-Mark.txt)). Data a source hands over keeps its own terms and is not in this repository.
 
 ## Acknowledgements
 
@@ -280,7 +280,7 @@ The toolkit learned from the people and projects below, ordered along our [Metho
 
 ## Contributing
 
-Open an issue for anything beyond a fix, then a pull request signed off under the Developer Certificate of Origin ([CONTRIBUTING.md](https://github.com/latentrace/toolkit/blob/main/CONTRIBUTING.md)). The Contributor Covenant applies ([CODE_OF_CONDUCT.md](https://github.com/latentrace/toolkit/blob/main/CODE_OF_CONDUCT.md)). Report a vulnerability as [SECURITY.md](https://github.com/latentrace/toolkit/blob/main/SECURITY.md) says. [GOVERNANCE.md](https://github.com/latentrace/toolkit/blob/main/GOVERNANCE.md) names the maintainers and how a change reaches the private repository this tree is exported from.
+Open an issue for anything beyond a fix, then a pull request signed off under the Developer Certificate of Origin ([CONTRIBUTING.md](https://github.com/latentrace/financial-osint/blob/main/CONTRIBUTING.md)). The Contributor Covenant applies ([CODE_OF_CONDUCT.md](https://github.com/latentrace/financial-osint/blob/main/CODE_OF_CONDUCT.md)). Report a vulnerability as [SECURITY.md](https://github.com/latentrace/financial-osint/blob/main/SECURITY.md) says. [GOVERNANCE.md](https://github.com/latentrace/financial-osint/blob/main/GOVERNANCE.md) names the maintainers and how a change reaches the private repository this tree is exported from.
 
 Contact: info@latentrace.org.
 

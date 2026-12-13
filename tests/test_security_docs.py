@@ -169,7 +169,7 @@ def test_each_relative_link_on_the_review_page_exists():
 
 def test_the_policy_offers_private_reporting_on_github_beside_the_mailbox():
     body = text(POLICY)
-    assert "https://github.com/latentrace/toolkit/security/advisories/new" in body
+    assert "https://github.com/latentrace/financial-osint/security/advisories/new" in body
     assert "info@latentrace.org" in body
 
 
@@ -199,7 +199,7 @@ PAGES = [README, POLICY, REVIEW, ROOT / "docs" / "plugin.md", ROOT / "docs" / "c
 @pytest.mark.parametrize("page", PAGES, ids=lambda p: p.name)
 def test_every_marketplace_line_from_github_names_a_release(page):
     body = text(page)
-    adds = re.findall(r"marketplace add latentrace/toolkit(\S*)", body)
+    adds = re.findall(r"marketplace add latentrace/financial-osint(\S*)", body)
     for suffix in adds:
         assert re.match(r"@v\d+\.\d+\.\d+\b", suffix), (page.name, suffix)
     if adds:

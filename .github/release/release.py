@@ -111,7 +111,7 @@ def notes(tag, root=ROOT):
     lines += ["", "## Check what you downloaded", "",
               "```",
               "sha256sum -c SHA256SUMS",
-              "gh attestation verify <the wheel or the project bundle> --repo latentrace/toolkit",
+              "gh attestation verify <the wheel or the project bundle> --repo latentrace/financial-osint",
               "```", ""]
     return "\n".join(lines)
 

@@ -242,7 +242,7 @@ def plan_lines(found, date, base="origin/main", catalogue=None):
         out += ["  git -C .claude/worktrees/landing-%s merge --no-ff origin/%s" % (date, b["branch"]) for b in stack]
         out += ["  (the suite on the merged tree; a branch that goes red comes off the stack)",
                 "  git push -u origin %s" % landing,
-                "  gh pr create --repo latentrace/toolkit --base main --head %s --title ... --body-file ..." % landing]
+                "  gh pr create --repo latentrace/financial-osint --base main --head %s --title ... --body-file ..." % landing]
     for b in alone:
         why = {"canon": "canon, through its own gate", "review": "a file the maintainer reads first",
                "conflict": "refresh it against the base first"}[b["class"]]

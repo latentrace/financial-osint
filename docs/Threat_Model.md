@@ -82,4 +82,4 @@ Latent Trace maintains the toolkit's security controls and reviews emerging thre
 
 The toolkit reduces risk; it does not guarantee protection against compromised systems, malicious content or unauthorized actions.
 
-Security concerns should be reported through the [Security Policy](https://github.com/latentrace/toolkit/blob/main/SECURITY.md).
+Security concerns should be reported through the [Security Policy](https://github.com/latentrace/financial-osint/blob/main/SECURITY.md).

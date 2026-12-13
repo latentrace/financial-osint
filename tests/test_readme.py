@@ -9,7 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 README = (ROOT / "README.md").read_text(encoding="utf-8")
 VERSION = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
-BLOB = "https://github.com/latentrace/toolkit/blob/main/"
+BLOB = "https://github.com/latentrace/financial-osint/blob/main/"
 # The order and the walk-through follow the maintainer's rewrite of the README (2026-12-03): "Get started" took the place
 # of "Walk me through it", and the Google Doc became the plain-English guide linked from the intro.
 ORDER = ["## What you can ask", "## Get started", "## What leaves your computer", "## For technical readers",
@@ -120,7 +120,7 @@ def test_the_walk_through_is_numbered_and_needs_no_terminal():
 
 
 def test_the_walk_through_downloads_this_release_and_no_branch():
-    zips = re.findall(r"\(https://github\.com/latentrace/toolkit/archive/([^)]+)\)", README)
+    zips = re.findall(r"\(https://github\.com/latentrace/financial-osint/archive/([^)]+)\)", README)
     assert zips == ["refs/tags/v%s.zip" % VERSION]
     assert "v%s ZIP" % VERSION in desktop()
 
@@ -228,9 +228,9 @@ def test_the_technical_part_names_each_route():
 
 
 def test_the_install_lines_are_the_decided_ones():
-    for line in ("/plugin marketplace add latentrace/toolkit", "/plugin install latentrace@latentrace",
+    for line in ("/plugin marketplace add latentrace/financial-osint", "/plugin install latentrace@latentrace",
                  "winget install astral-sh.uv", "brew install uv", "uv tool install --python 3.13 ",
-                 "lt doctor --profile solo", "git clone https://github.com/latentrace/toolkit",
+                 "lt doctor --profile solo", "git clone https://github.com/latentrace/financial-osint",
                  "python3 tools/lt.py doctor --profile solo", "python3 orient.py",
                  'python3 -m pytest -q -m "not live_graph"', "py -3.13"):
         assert line in README, line

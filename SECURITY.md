@@ -4,7 +4,7 @@
 
 Report privately, in either of two ways:
 
-- On GitHub, from this repository's Security tab: **Report a vulnerability** ([the form](https://github.com/latentrace/toolkit/security/advisories/new)), which works once private vulnerability reporting is on. The report stays between you and the maintainers until an advisory is published.
+- On GitHub, from this repository's Security tab: **Report a vulnerability** ([the form](https://github.com/latentrace/financial-osint/security/advisories/new)), which works once private vulnerability reporting is on. The report stays between you and the maintainers until an advisory is published.
 - By email to info@latentrace.org, with the word SECURITY in the subject.
 
 Say what you found, where it is, how to reproduce it and what you think it allows. Do not open a public issue for a vulnerability.
@@ -32,17 +32,17 @@ The private newsroom systems this toolkit is exported from are not reachable thr
 - Every action in every workflow is pinned to a full commit, and continuous integration installs from lock files checked by hash.
 - A pull request from outside the maintainers is read as text and is never run on a maintainer's own machine or under `lt run`, the command that hands keys to a process. Its code runs only in this repository's continuous integration, whose workflows name no secret, or in a disposable environment that holds no credential and no access to the maintainers' accounts. Dependabot's pull requests run the same way.
 - A release lists in its notes every changed file under `hooks/`, `tools/hooks/`, `.claude-plugin/` and `.claude/`, which decide what runs at each session start, each shell command and each stop.
-- A security review at each minor release, after any wave of attacks on software suppliers, and no later than six months after the last, published in [docs/Security_Review.md](https://github.com/latentrace/toolkit/blob/main/docs/Security_Review.md).
+- A security review at each minor release, after any wave of attacks on software suppliers, and no later than six months after the last, published in [docs/Security_Review.md](https://github.com/latentrace/financial-osint/blob/main/docs/Security_Review.md).
 
 ## How to verify a release
 
 You need the GitHub CLI (`gh`), signed in with `gh auth login`. In an empty folder:
 
 ```
-gh release download v0.2.1 --repo latentrace/toolkit
+gh release download v0.2.1 --repo latentrace/financial-osint
 sha256sum -c SHA256SUMS
-gh attestation verify latentrace_toolkit-0.2.1-py3-none-any.whl --repo latentrace/toolkit
-gh release verify v0.2.1 --repo latentrace/toolkit
+gh attestation verify latentrace_toolkit-0.2.1-py3-none-any.whl --repo latentrace/financial-osint
+gh release verify v0.2.1 --repo latentrace/financial-osint
 ```
 
 On macOS, `shasum -a 256 -c SHA256SUMS` takes the place of `sha256sum`. On Windows, `sha256sum` comes with Git Bash. The checksum line should report the wheel as OK, and the last two should report the wheel and the release as verified. Then install the file you checked:
@@ -51,7 +51,7 @@ On macOS, `shasum -a 256 -c SHA256SUMS` takes the place of `sha256sum`. On Windo
 uv tool install --python 3.13 ./latentrace_toolkit-0.2.1-py3-none-any.whl
 ```
 
-The plugin is pinned when you add it at a tag, and the pin holds only while the repository's tag ruleset keeps tags from moving. `/plugin marketplace add latentrace/toolkit@v0.2.1` in Claude Code, or `codex plugin marketplace add latentrace/toolkit@v0.2.1` in Codex, checks out that release, and Claude Code's update keeps it there. To move to a new release, read its note on hooks and settings, remove the marketplace, and add it again at the new tag.
+The plugin is pinned when you add it at a tag, and the pin holds only while the repository's tag ruleset keeps tags from moving. `/plugin marketplace add latentrace/financial-osint@v0.2.1` in Claude Code, or `codex plugin marketplace add latentrace/financial-osint@v0.2.1` in Codex, checks out that release, and Claude Code's update keeps it there. To move to a new release, read its note on hooks and settings, remove the marketplace, and add it again at the new tag.
 
 ## Supported versions
 

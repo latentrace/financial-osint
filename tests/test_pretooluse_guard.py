@@ -649,9 +649,9 @@ def test_the_refusal_holds_with_enforcement_off():
 
 # --- the gh pull-request carve-out ---
 # One `gh pr create` from a claude/* head into main, or one `gh pr edit <n>` (title and body),
-# on latentrace/toolkit with --repo explicit. Everything else gh can do stays Tier-C, hub stays blocked.
+# on latentrace/financial-osint with --repo explicit. Everything else gh can do stays Tier-C, hub stays blocked.
 
-_R = "gh pr create --repo latentrace/toolkit "
+_R = "gh pr create --repo latentrace/financial-osint "
 _PR = (_R + "--base main --head claude/catalogue-wiring-2026-09-30 "
        "--title \"Catalogue wiring\" --body-file work/pr/body.md")
 _OK = _R + "--base main --head claude/x --title T "        # + a body flag
@@ -671,9 +671,9 @@ def repo(tmp_path, monkeypatch):
 def test_gh_pr_create_permitted_shape_passes(repo):
     assert ecode("Bash", command=_PR) == 0
     assert ecode("PowerShell", command=_PR) == 0
-    assert ecode("Bash", command="gh pr create -R latentrace/toolkit -B main -H claude/x-1 -t 'T' "
+    assert ecode("Bash", command="gh pr create -R latentrace/financial-osint -B main -H claude/x-1 -t 'T' "
                                  "-F work/pr/body.md --draft") == 0
-    assert ecode("Bash", command="gh pr create --repo=latentrace/toolkit --base=main --head=claude/x "
+    assert ecode("Bash", command="gh pr create --repo=latentrace/financial-osint --base=main --head=claude/x "
                                  "--title=T --body-file=work/pr/body.md") == 0
     # an inline body: punctuation and a '#' inside quotes are text, and a non-secret .env value
     assert ecode("Bash", command=_OK + "--body \"a; b | c #12 https://example.org/api\"") == 0
@@ -690,12 +690,12 @@ def test_gh_pr_create_powershell_backslash_body_path(repo):
 
 
 def test_gh_pr_edit_title_and_body_only(repo):
-    e = "gh pr edit 144 --repo latentrace/toolkit "
+    e = "gh pr edit 144 --repo latentrace/financial-osint "
     assert ecode("Bash", command=e + "--title \"T2\" --body-file work/pr/body.md") == 0
     assert ecode("Bash", command=e + "--base develop") == 2                # retarget
     assert ecode("Bash", command=e + "--add-reviewer x") == 2
     assert ecode("Bash", command=e + "--draft") == 2
-    assert ecode("Bash", command="gh pr edit abc --repo latentrace/toolkit --title T") == 2
+    assert ecode("Bash", command="gh pr edit abc --repo latentrace/financial-osint --title T") == 2
     assert ecode("Bash", command=e.strip()) == 2                             # nothing to edit
     assert ecode("Bash", command="gh pr edit 144 --title T") == 2            # no --repo
 
@@ -713,7 +713,7 @@ def test_gh_pr_create_off_shape_blocked(repo):
     no_repo = "gh pr create --base main --head claude/x --title T --body-file work/pr/body.md"
     assert ecode("Bash", command=no_repo) == 2          # GH_REPO could redirect an implicit repo
     assert ecode("Bash", command=no_repo + " --repo other/r") == 2
-    assert ecode("Bash", command=no_repo + " --repo github.com/latentrace/toolkit") == 2  # host form
+    assert ecode("Bash", command=no_repo + " --repo github.com/latentrace/financial-osint") == 2  # host form
 
 
 def test_gh_pr_create_chaining_substitution_and_redirection_blocked(repo):
@@ -759,10 +759,10 @@ def test_gh_pr_body_file_must_be_a_clean_repo_file(repo, tmp_path_factory):
 def test_gh_everything_else_stays_blocked(repo):
     for cmd in ("gh pr merge 144", "gh pr merge 144 --squash", "gh pr close 144",
                 "gh pr review 144 --approve", "gh pr checkout 144", "gh run rerun 9",
-                "gh api repos/latentrace/toolkit/pulls/144/merge -X PUT", "gh auth token",
-                "gh secret list", "gh repo delete latentrace/toolkit", "gh release create v1",
+                "gh api repos/latentrace/financial-osint/pulls/144/merge -X PUT", "gh auth token",
+                "gh secret list", "gh repo delete latentrace/financial-osint", "gh release create v1",
                 "gh workflow run suite.yml", "hub pull-request",
-                "gh pr merge 144 --repo latentrace/toolkit"):
+                "gh pr merge 144 --repo latentrace/financial-osint"):
         assert ecode("Bash", command=cmd) == 2, cmd
         assert ecode("PowerShell", command=cmd) == 2, cmd
 
@@ -777,46 +777,46 @@ def rest_repo(repo):
 
 # --- the same pull-request acts in the REST form the cloud lane is served ---
 
-_API = "gh api -X POST repos/latentrace/toolkit/pulls "
+_API = "gh api -X POST repos/latentrace/financial-osint/pulls "
 _OPEN = _API + "-f title='Remote lane, X (a; b)' -f head=claude/x-1 -f base=main -F body=@work/pr/body.md"
-_AM = "gh api -X PUT repos/latentrace/toolkit/pulls/853/ccr/auto_merge -f merge_method=squash"
+_AM = "gh api -X PUT repos/latentrace/financial-osint/pulls/853/ccr/auto_merge -f merge_method=squash"
 
 
 def test_gh_api_open_pull_request_passes(rest_repo):
     assert ecode("Bash", command=_OPEN) == 0
     assert ecode("Bash", command=_OPEN + " --jq '.number, .html_url'") == 0
     assert ecode("Bash", command=_OPEN + " -F draft=true") == 0
-    assert ecode("Bash", command="gh api --method=POST repos/latentrace/toolkit/pulls --raw-field title=T "
+    assert ecode("Bash", command="gh api --method=POST repos/latentrace/financial-osint/pulls --raw-field title=T "
                                  "--raw-field head=claude/x --raw-field base=main -f body='a #12'") == 0
 
 
 def test_gh_api_edit_passes(rest_repo):
-    assert ecode("Bash", command="gh api -X PATCH repos/latentrace/toolkit/pulls/853 -f title=T") == 0
-    assert ecode("Bash", command="gh api -X PATCH repos/latentrace/toolkit/pulls/853 "
+    assert ecode("Bash", command="gh api -X PATCH repos/latentrace/financial-osint/pulls/853 -f title=T") == 0
+    assert ecode("Bash", command="gh api -X PATCH repos/latentrace/financial-osint/pulls/853 "
                                  "-F body=@work/pr/body.md") == 0
 
 
 @pytest.mark.parametrize("cmd", [
-    "gh api repos/latentrace/toolkit/pulls -f state=all",                      # fields, no method: a POST
+    "gh api repos/latentrace/financial-osint/pulls -f state=all",                      # fields, no method: a POST
     "gh api -X GET repos/other/r/pulls",                               # a read elsewhere
-    "gh api -X DELETE repos/latentrace/toolkit/pulls/853/ccr/auto_merge",
+    "gh api -X DELETE repos/latentrace/financial-osint/pulls/853/ccr/auto_merge",
     _AM,                                                               # auto-merge stays with a person
-    "gh api -X PUT repos/latentrace/toolkit/pulls/853/merge",                  # the merge itself
-    "gh api -X PUT repos/latentrace/toolkit/pulls/853/merge -f merge_method=squash",
-    "gh api -X PUT repos/latentrace/toolkit/pulls/853/ccr/auto_merge -f merge_method=merge",
-    "gh api -X PUT repos/latentrace/toolkit/pulls/853/ccr/auto_merge",
-    "gh api -X POST repos/latentrace/toolkit/pulls/853/ccr/ready_for_review -f draft=false",  # an act takes no field
-    "gh api -X POST repos/latentrace/toolkit/pulls/853/reviews -f event=APPROVE",
+    "gh api -X PUT repos/latentrace/financial-osint/pulls/853/merge",                  # the merge itself
+    "gh api -X PUT repos/latentrace/financial-osint/pulls/853/merge -f merge_method=squash",
+    "gh api -X PUT repos/latentrace/financial-osint/pulls/853/ccr/auto_merge -f merge_method=merge",
+    "gh api -X PUT repos/latentrace/financial-osint/pulls/853/ccr/auto_merge",
+    "gh api -X POST repos/latentrace/financial-osint/pulls/853/ccr/ready_for_review -f draft=false",  # an act takes no field
+    "gh api -X POST repos/latentrace/financial-osint/pulls/853/reviews -f event=APPROVE",
     "gh api -X POST repos/other/r/issues/853/comments -f body=x",      # a comment elsewhere
-    "gh api -X POST repos/latentrace/toolkit/actions/runs/1/rerun-failed-jobs",
-    "gh api -X PATCH repos/latentrace/toolkit/pulls/853 -f state=closed -f base=dev",  # a close with more
-    "gh api -X PATCH repos/latentrace/toolkit/pulls/853 -f base=other -f title=T",
-    "gh api -X PATCH repos/latentrace/toolkit/pulls/853",                      # nothing to change
-    "gh api -X PATCH repos/latentrace/toolkit -f private=false",
+    "gh api -X POST repos/latentrace/financial-osint/actions/runs/1/rerun-failed-jobs",
+    "gh api -X PATCH repos/latentrace/financial-osint/pulls/853 -f state=closed -f base=dev",  # a close with more
+    "gh api -X PATCH repos/latentrace/financial-osint/pulls/853 -f base=other -f title=T",
+    "gh api -X PATCH repos/latentrace/financial-osint/pulls/853",                      # nothing to change
+    "gh api -X PATCH repos/latentrace/financial-osint -f private=false",
     "gh api -X POST graphql -f query=x",
     "gh api -X POST repos/other/r/pulls -f title=T -f head=claude/x -f base=main -f body=b",
-    "gh api -X POST /repos/latentrace/toolkit/pulls -f title=T -f head=claude/x -f base=main -f body=b",
-    "gh api -X POST repos/latentrace/toolkit/pulls?x=1 -f title=T -f head=claude/x -f base=main -f body=b",
+    "gh api -X POST /repos/latentrace/financial-osint/pulls -f title=T -f head=claude/x -f base=main -f body=b",
+    "gh api -X POST repos/latentrace/financial-osint/pulls?x=1 -f title=T -f head=claude/x -f base=main -f body=b",
     _API + "-f title=T -f head=main -f base=main -f body=b",            # head not claude/*
     _API + "-f title=T -f head=other:claude/x -f base=main -f body=b",  # fork head
     _API + "-f title=T -f head=claude/x -f base=develop -f body=b",
@@ -844,12 +844,12 @@ def test_gh_api_edit_passes(rest_repo):
     _API + "-f title=T -f head=claude/x -f base=main -f body='Co-Authored-By: Claude <a@b.c>'",
     _API + "-f title=\"$(printenv)\" -f head=claude/x -f base=main -f body=b",
     _OPEN + " && gh pr merge 1",
-    _OPEN + " ; gh api -X PUT repos/latentrace/toolkit/pulls/1/merge",
+    _OPEN + " ; gh api -X PUT repos/latentrace/financial-osint/pulls/1/merge",
     _OPEN + " | tee out.txt",
     _OPEN + " > out.txt",
     _AM + " -f extra=1",
     _AM + " -F body=@work/pr/body.md",
-    "hub api -X POST repos/latentrace/toolkit/pulls -f title=T -f head=claude/x -f base=main -f body=b",
+    "hub api -X POST repos/latentrace/financial-osint/pulls -f title=T -f head=claude/x -f base=main -f body=b",
 ])
 def test_gh_api_everything_else_refused(rest_repo, cmd):
     assert ecode("Bash", command=cmd) == 2, cmd
@@ -871,16 +871,16 @@ def test_gh_api_powershell(rest_repo):
 
 
 def test_gh_pr_porcelain_unchanged(rest_repo):
-    ok = ("gh pr create --repo latentrace/toolkit --base main --head claude/x --title T "
+    ok = ("gh pr create --repo latentrace/financial-osint --base main --head claude/x --title T "
           "--body-file work/pr/body.md")
     assert ecode("Bash", command=ok) == 0
-    assert ecode("Bash", command="gh pr merge 1 --repo latentrace/toolkit") == 2
+    assert ecode("Bash", command="gh pr merge 1 --repo latentrace/financial-osint") == 2
 
 
 def test_gh_api_refused_with_enforcement_off(rest_repo):
     """The hook refuses `gh api` outside the permitted calls in every mode."""
-    for cmd in ("gh api -X PUT repos/latentrace/toolkit/pulls/1/merge", "gh api graphql -f query=x",
-                "gh api -X DELETE repos/latentrace/toolkit/git/refs/heads/main", _AM,
+    for cmd in ("gh api -X PUT repos/latentrace/financial-osint/pulls/1/merge", "gh api graphql -f query=x",
+                "gh api -X DELETE repos/latentrace/financial-osint/git/refs/heads/main", _AM,
                 "echo x; gh api user", "gh.exe api user"):
         data = {"tool_name": "Bash", "tool_input": {"command": cmd}}
         assert guard.decide(data, enforce=False)[0] == 2, cmd
@@ -907,11 +907,11 @@ def test_gh_api_quoting_and_wrappers_refused_in_every_mode(rest_repo, cmd):
 _READS = [
     "gh pr view 853",
     "gh pr view",
-    "gh pr view 853 --repo latentrace/toolkit --json number,state,statusCheckRollup",
+    "gh pr view 853 --repo latentrace/financial-osint --json number,state,statusCheckRollup",
     "gh pr view 853 --json comments --jq '.comments[].body'",
-    "gh pr view https://github.com/latentrace/toolkit/pull/853 --comments",
+    "gh pr view https://github.com/latentrace/financial-osint/pull/853 --comments",
     "gh pr checks 853",
-    "gh pr checks 853 --watch --fail-fast -R latentrace/toolkit",
+    "gh pr checks 853 --watch --fail-fast -R latentrace/financial-osint",
     "gh pr list --state all -L 5 --json number,title,headRefName",
     "gh pr diff 853 --name-only",
     "gh pr status",
@@ -922,21 +922,21 @@ _READS = [
     "gh run view 123 --log-failed 2>&1 | tail -80",
     "gh run view 123 --log | grep -n Error | head -20",
     "gh run watch 123 --exit-status",
-    "gh api repos/latentrace/toolkit/pulls/853",
-    "gh api /repos/latentrace/toolkit/pulls/853 --jq '.head.sha, .mergeable_state'",
-    "gh api repos/latentrace/toolkit/commits/abc123/check-runs --jq '.check_runs[] | .name'",
-    "gh api -X GET repos/latentrace/toolkit/pulls -f state=all -F per_page=5",
-    "gh api --method=GET 'repos/latentrace/toolkit/pulls?state=all&per_page=5'",
-    "gh api repos/latentrace/toolkit/pulls/853/ccr/review_threads",
-    "gh api repos/latentrace/toolkit/pulls/853/comments --paginate | jq -r '.[].body' | head -40",
-    "gh api repos/latentrace/toolkit/issues/853/comments | grep -c cloudflare",
-    "gh api repos/latentrace/toolkit/pulls/853/files --jq '.[].filename' | sort | wc -l",
+    "gh api repos/latentrace/financial-osint/pulls/853",
+    "gh api /repos/latentrace/financial-osint/pulls/853 --jq '.head.sha, .mergeable_state'",
+    "gh api repos/latentrace/financial-osint/commits/abc123/check-runs --jq '.check_runs[] | .name'",
+    "gh api -X GET repos/latentrace/financial-osint/pulls -f state=all -F per_page=5",
+    "gh api --method=GET 'repos/latentrace/financial-osint/pulls?state=all&per_page=5'",
+    "gh api repos/latentrace/financial-osint/pulls/853/ccr/review_threads",
+    "gh api repos/latentrace/financial-osint/pulls/853/comments --paginate | jq -r '.[].body' | head -40",
+    "gh api repos/latentrace/financial-osint/issues/853/comments | grep -c cloudflare",
+    "gh api repos/latentrace/financial-osint/pulls/853/files --jq '.[].filename' | sort | wc -l",
     "gh pr list | grep -n -e fix -e bug",
     "gh run view 123 --log | grep -iE 'error|fail' | tail -n 40",
     "gh pr view 853 --json title --jq '.title?'",
     "gh pr list | cut -d, -f1 | sort -u | wc -l",
     "gh pr list | tr -d '\\r' | head -5",
-    "gh api repos/latentrace/toolkit/pulls | jq -r '.[] | .number' | sort -nr | head -n3",
+    "gh api repos/latentrace/financial-osint/pulls | jq -r '.[] | .number' | sort -nr | head -n3",
     "gh pr view 853 --json body --jq '.body' | grep -c -i environment",
 ]
 
@@ -950,11 +950,11 @@ def test_gh_reads_of_this_repository_pass_in_both_modes(rest_repo, cmd):
 
 def test_gh_reads_powershell_single_command(rest_repo):
     assert ecode("PowerShell", command="gh pr view 853") == 0
-    assert ecode("PowerShell", command="gh api repos/latentrace/toolkit/pulls/853") == 0
+    assert ecode("PowerShell", command="gh api repos/latentrace/financial-osint/pulls/853") == 0
     assert ecode("PowerShell", command="gh pr view 853 | Select-Object -First 5") == 2
     # PowerShell passes an unquoted comma list as separate arguments and splats @name
     assert ecode("PowerShell", command="gh pr view 853 -q .,-XDELETE") == 2
-    assert ecode("PowerShell", command="gh api repos/latentrace/toolkit/pulls @a") == 2
+    assert ecode("PowerShell", command="gh api repos/latentrace/financial-osint/pulls @a") == 2
     assert ecode("PowerShell", command="gh pr view 853 --json 'number,title'") == 0
 
 
@@ -964,15 +964,15 @@ def test_gh_reads_powershell_single_command(rest_repo):
     "gh pr list --% --search \"a -R other/x --label b\"",
     "gh pr view 1 --% -q '. -R other/x'",
     "gh pr list --% --search %GH_TOKEN%",
-    "gh pr edit 1 --repo latentrace/toolkit --title --%",
+    "gh pr edit 1 --repo latentrace/financial-osint --title --%",
     # the curly quotes are quote characters to PowerShell and letters to shlex
     "gh pr list --search 'x\u2019 -R other/x \u2018y'",
-    "gh pr edit 1 --repo latentrace/toolkit --title 'x\u2019 --repo other/y --body \u2018b'",
+    "gh pr edit 1 --repo latentrace/financial-osint --title 'x\u2019 --repo other/y --body \u2018b'",
     # Windows PowerShell 5.1 passes a quote or a backslash on unescaped, and drops ''
-    "gh pr edit 1 --repo latentrace/toolkit --title 'a\" --repo \"other/x'",
+    "gh pr edit 1 --repo latentrace/financial-osint --title 'a\" --repo \"other/x'",
     "gh pr list --search 'x \\' --label 'b -R other/x'",
-    "gh pr edit 1 --repo latentrace/toolkit --title 'a b'x\\ --body 'c --repo other/x'",
-    "gh pr edit 1 --repo latentrace/toolkit --title '' --body --repo=other/x",
+    "gh pr edit 1 --repo latentrace/financial-osint --title 'a b'x\\ --body 'c --repo other/x'",
+    "gh pr edit 1 --repo latentrace/financial-osint --title '' --body --repo=other/x",
     "gh pr list --search 'a''b'",
     "gh pr list --search \"a $$ b\"",
     "gh pr list --search x #c",
@@ -988,10 +988,10 @@ def test_powershell_argument_passing_refused(rest_repo, cmd):
     "gh pr view 1 --repo other/repo",
     "gh pr view 1 -R other/repo",
     "gh pr view 1 -Rother/repo",
-    "gh pr view 1 --repo=latentrace/toolkit-evil",
+    "gh pr view 1 --repo=latentrace/financial-osint-evil",
     "gh pr view https://github.com/other/r/pull/1",
-    "gh pr view https://github.com/latentrace/toolkit-evil/pull/1",
-    "gh pr view https://example.org/latentrace/toolkit/pull/1",
+    "gh pr view https://github.com/latentrace/financial-osint-evil/pull/1",
+    "gh pr view https://example.org/latentrace/financial-osint/pull/1",
     "gh run view 1 -R other/r",
     "gh run rerun 123",
     "gh run rerun 123 --failed",
@@ -1024,37 +1024,37 @@ def test_powershell_argument_passing_refused(rest_repo, cmd):
     "GH_HOST=example.org gh pr view 853",
     "gh api user",
     "gh api repos/other/r/pulls",
-    "gh api repos/latentrace/toolkit-evil/pulls",
-    "gh api repos/latentrace/toolkit/../../user",
-    "gh api repos/latentrace/toolkit/./hooks",
-    "gh api repos/latentrace/toolkit/hooks",
-    "gh api repos/latentrace/toolkit/keys",
-    "gh api repos/latentrace/toolkit/actions/secrets",
-    "gh api repos/latentrace/toolkit/actions/variables",
-    "gh api repos/latentrace/toolkit/pulls -f state=all",
-    "gh api repos/latentrace/toolkit/pulls -X POST",
-    "gh api -X GET repos/latentrace/toolkit/pulls -X DELETE",
-    "gh api -X GET repos/latentrace/toolkit/pulls -F q=@.env",
-    "gh api -X GET repos/latentrace/toolkit/pulls -f q=zq9-fixture-secret-771",
-    "gh api repos/latentrace/toolkit/pulls --input work/pr/body.md",
-    "gh api repos/latentrace/toolkit/pulls -H 'Accept: application/vnd.github.diff'",
-    "gh api repos/latentrace/toolkit/pulls --hostname example.org",
-    "gh api repos/latentrace/toolkit/pulls --verbose",
-    "gh api repos/latentrace/toolkit/pulls --jq env",
-    "gh api repos/latentrace/toolkit/pulls --jq 'input'",
-    "gh api repos/latentrace/toolkit/pulls repos/latentrace/toolkit/issues",
+    "gh api repos/latentrace/financial-osint-evil/pulls",
+    "gh api repos/latentrace/financial-osint/../../user",
+    "gh api repos/latentrace/financial-osint/./hooks",
+    "gh api repos/latentrace/financial-osint/hooks",
+    "gh api repos/latentrace/financial-osint/keys",
+    "gh api repos/latentrace/financial-osint/actions/secrets",
+    "gh api repos/latentrace/financial-osint/actions/variables",
+    "gh api repos/latentrace/financial-osint/pulls -f state=all",
+    "gh api repos/latentrace/financial-osint/pulls -X POST",
+    "gh api -X GET repos/latentrace/financial-osint/pulls -X DELETE",
+    "gh api -X GET repos/latentrace/financial-osint/pulls -F q=@.env",
+    "gh api -X GET repos/latentrace/financial-osint/pulls -f q=zq9-fixture-secret-771",
+    "gh api repos/latentrace/financial-osint/pulls --input work/pr/body.md",
+    "gh api repos/latentrace/financial-osint/pulls -H 'Accept: application/vnd.github.diff'",
+    "gh api repos/latentrace/financial-osint/pulls --hostname example.org",
+    "gh api repos/latentrace/financial-osint/pulls --verbose",
+    "gh api repos/latentrace/financial-osint/pulls --jq env",
+    "gh api repos/latentrace/financial-osint/pulls --jq 'input'",
+    "gh api repos/latentrace/financial-osint/pulls repos/latentrace/financial-osint/issues",
     "gh api graphql -f query=x",
-    "gh api repos/latentrace/toolkit/pulls | gh api -X PUT repos/latentrace/toolkit/pulls/1/merge",
+    "gh api repos/latentrace/financial-osint/pulls | gh api -X PUT repos/latentrace/financial-osint/pulls/1/merge",
     "hub pr show 853",
     # one word to the guard, several to gh, after the shell expands it
-    "gh api repos/latentrace/toolkit -q {.,-XDELETE}",
-    "gh api repos/latentrace/toolkit/issues/1/comments --jq={.,-XPOST,-fbody=hi}",
-    "gh api repos/latentrace/toolkit/issues/1/comments -X GET -q {.,-XPOST,-fbody=hi}",
-    "gh api repos/latentrace/toolkit -q {.,--hostname=evil.example}",
+    "gh api repos/latentrace/financial-osint -q {.,-XDELETE}",
+    "gh api repos/latentrace/financial-osint/issues/1/comments --jq={.,-XPOST,-fbody=hi}",
+    "gh api repos/latentrace/financial-osint/issues/1/comments -X GET -q {.,-XPOST,-fbody=hi}",
+    "gh api repos/latentrace/financial-osint -q {.,--hostname=evil.example}",
     "gh pr view 1 --json title -q {.,--repo=other/x}",
     "gh pr view 1 -t {.,-Rother/x}",
-    "gh api repos/latentrace/toolkit/pulls --jq $'\\x24ENV'",
-    "gh api repos/latentrace/toolkit/pulls --jq $'\\145nv'",
+    "gh api repos/latentrace/financial-osint/pulls --jq $'\\x24ENV'",
+    "gh api repos/latentrace/financial-osint/pulls --jq $'\\145nv'",
     "gh pr list | jq $'\\x24ENV'",
     "gh pr list | jq -n e{,}nv",
     "gh pr list | jq -n ENV",
@@ -1064,9 +1064,9 @@ def test_powershell_argument_passing_refused(rest_repo, cmd):
     "gh pr list | jq --args . a",
     "gh pr list | jq --argfile a /etc/passwd .",
     "gh pr list | jq . /etc/passwd",
-    "gh api repos/latentrace/toolkit/pulls | sort -S 1 --compress-program=sh",
-    "gh api repos/latentrace/toolkit/pulls | sort -T /tmp",
-    "gh api repos/latentrace/toolkit/pulls | sort -R",
+    "gh api repos/latentrace/financial-osint/pulls | sort -S 1 --compress-program=sh",
+    "gh api repos/latentrace/financial-osint/pulls | sort -T /tmp",
+    "gh api repos/latentrace/financial-osint/pulls | sort -R",
     "gh pr list | head ~/.config/gh/hosts.yml",
     "gh pr list | head -n1 /proc/self/environ",
     "gh pr list | head -n1 /proc/self/envi?on",
@@ -1097,30 +1097,30 @@ def test_gh_reads_refuse_everything_else(rest_repo, cmd):
 
 
 @pytest.mark.parametrize("cmd", [
-    "gh pr edit 1 --repo latentrace/toolkit --title {T,--repo=other/x}",
-    "gh pr edit 1 --repo latentrace/toolkit --title {T,--base=x}",
-    "gh pr create --repo latentrace/toolkit --base main --head claude/x --title {T,--base=develop} "
+    "gh pr edit 1 --repo latentrace/financial-osint --title {T,--repo=other/x}",
+    "gh pr edit 1 --repo latentrace/financial-osint --title {T,--base=x}",
+    "gh pr create --repo latentrace/financial-osint --base main --head claude/x --title {T,--base=develop} "
     "--body-file work/pr/body.md",
-    "gh pr edit 1 --repo latentrace/toolkit --title T* --body-file work/pr/body.md",
-    "gh pr edit 1 --repo latentrace/toolkit --title $'\\x41' --body-file work/pr/body.md",
-    "gh pr edit 1 --repo latentrace/toolkit --title \"v$@\" --body-file work/pr/body.md",
-    "gh api -X PATCH repos/latentrace/toolkit/pulls/5 -f title=$$",
+    "gh pr edit 1 --repo latentrace/financial-osint --title T* --body-file work/pr/body.md",
+    "gh pr edit 1 --repo latentrace/financial-osint --title $'\\x41' --body-file work/pr/body.md",
+    "gh pr edit 1 --repo latentrace/financial-osint --title \"v$@\" --body-file work/pr/body.md",
+    "gh api -X PATCH repos/latentrace/financial-osint/pulls/5 -f title=$$",
 ])
 def test_shell_expansion_refused_in_the_write_carve_outs_too(rest_repo, cmd):
     """Brace expansion refuses: bash turns
     `--title {T,--repo=other/x}` into `--title T --repo=other/x`, which names another
     repository. Quoted, the same characters are literal and pass."""
     assert ecode("Bash", command=cmd) == 2, cmd
-    quoted = ("gh pr edit 1 --repo latentrace/toolkit --title 'Fix {a,b} and x*? $@' "
+    quoted = ("gh pr edit 1 --repo latentrace/financial-osint --title 'Fix {a,b} and x*? $@' "
               "--body-file work/pr/body.md")
     assert ecode("Bash", command=quoted) == 0
 
 
 def test_gh_api_read_refusals_hold_with_enforcement_off(rest_repo):
-    for cmd in ("gh api user", "gh api repos/latentrace/toolkit/hooks",
-                "gh api repos/latentrace/toolkit/pulls -f state=all",
-                "gh api repos/latentrace/toolkit/pulls | gh api -X PUT repos/latentrace/toolkit/pulls/1/merge",
-                "gh pr view 853 | gh api -X PUT repos/latentrace/toolkit/pulls/853/merge"):
+    for cmd in ("gh api user", "gh api repos/latentrace/financial-osint/hooks",
+                "gh api repos/latentrace/financial-osint/pulls -f state=all",
+                "gh api repos/latentrace/financial-osint/pulls | gh api -X PUT repos/latentrace/financial-osint/pulls/1/merge",
+                "gh pr view 853 | gh api -X PUT repos/latentrace/financial-osint/pulls/853/merge"):
         data = {"tool_name": "Bash", "tool_input": {"command": cmd}}
         assert guard.decide(data, enforce=False)[0] == 2, cmd
 
@@ -1128,27 +1128,27 @@ def test_gh_api_read_refusals_hold_with_enforcement_off(rest_repo):
 # --- the acts that carry a pull request from opened to merged ---
 
 _ACTS = [
-    "gh api -X POST repos/latentrace/toolkit/issues/1054/comments -f body='Fixed in 1056: the held copy is committed.'",
-    "gh api -X POST repos/latentrace/toolkit/issues/1054/comments -F body=@work/pr/body.md",
-    "gh api --method POST repos/latentrace/toolkit/pulls/1054/comments/2468/replies -f body='Done in 1056.'",
-    "gh api -X POST repos/latentrace/toolkit/pulls/1054/comments/2468/replies --raw-field=body=Done",
-    "gh api -X POST repos/latentrace/toolkit/pulls/1054/ccr/comments/2468/resolve",
-    "gh api -X POST repos/latentrace/toolkit/pulls/1054/ccr/comments/2468/unresolve",
-    "gh api -X POST repos/latentrace/toolkit/pulls/1055/ccr/ready_for_review",
-    "gh api -X POST repos/latentrace/toolkit/pulls/1055/ccr/ready_for_review --silent",
-    "gh api -X POST repos/latentrace/toolkit/issues/1054/comments -f body=Done --jq .html_url",
-    "gh api -X POST repos/latentrace/toolkit/pulls/1055/ccr/convert_to_draft",
-    "gh api -X PATCH repos/latentrace/toolkit/pulls/1055 -f state=closed",
-    "gh api -X PATCH repos/latentrace/toolkit/pulls/1055 -f state=open",
-    "gh pr comment 1054 --repo latentrace/toolkit --body 'Fixed in 1056.'",
-    "gh pr comment 1054 -R latentrace/toolkit --body-file work/pr/body.md",
-    "gh issue comment 12 --repo latentrace/toolkit -b 'Tracked in the queue.'",
-    "gh pr ready 1055 --repo latentrace/toolkit",
-    "gh pr ready 1055 --repo latentrace/toolkit --undo",
-    "gh pr close 1055 --repo latentrace/toolkit --comment 'Superseded by 1056.'",
-    "gh pr reopen 1055 --repo latentrace/toolkit",
-    "gh run rerun 123456 --failed --repo latentrace/toolkit",
-    "gh run rerun 123456 --job 789 -R latentrace/toolkit",
+    "gh api -X POST repos/latentrace/financial-osint/issues/1054/comments -f body='Fixed in 1056: the held copy is committed.'",
+    "gh api -X POST repos/latentrace/financial-osint/issues/1054/comments -F body=@work/pr/body.md",
+    "gh api --method POST repos/latentrace/financial-osint/pulls/1054/comments/2468/replies -f body='Done in 1056.'",
+    "gh api -X POST repos/latentrace/financial-osint/pulls/1054/comments/2468/replies --raw-field=body=Done",
+    "gh api -X POST repos/latentrace/financial-osint/pulls/1054/ccr/comments/2468/resolve",
+    "gh api -X POST repos/latentrace/financial-osint/pulls/1054/ccr/comments/2468/unresolve",
+    "gh api -X POST repos/latentrace/financial-osint/pulls/1055/ccr/ready_for_review",
+    "gh api -X POST repos/latentrace/financial-osint/pulls/1055/ccr/ready_for_review --silent",
+    "gh api -X POST repos/latentrace/financial-osint/issues/1054/comments -f body=Done --jq .html_url",
+    "gh api -X POST repos/latentrace/financial-osint/pulls/1055/ccr/convert_to_draft",
+    "gh api -X PATCH repos/latentrace/financial-osint/pulls/1055 -f state=closed",
+    "gh api -X PATCH repos/latentrace/financial-osint/pulls/1055 -f state=open",
+    "gh pr comment 1054 --repo latentrace/financial-osint --body 'Fixed in 1056.'",
+    "gh pr comment 1054 -R latentrace/financial-osint --body-file work/pr/body.md",
+    "gh issue comment 12 --repo latentrace/financial-osint -b 'Tracked in the queue.'",
+    "gh pr ready 1055 --repo latentrace/financial-osint",
+    "gh pr ready 1055 --repo latentrace/financial-osint --undo",
+    "gh pr close 1055 --repo latentrace/financial-osint --comment 'Superseded by 1056.'",
+    "gh pr reopen 1055 --repo latentrace/financial-osint",
+    "gh run rerun 123456 --failed --repo latentrace/financial-osint",
+    "gh run rerun 123456 --job 789 -R latentrace/financial-osint",
 ]
 
 
@@ -1160,85 +1160,85 @@ def test_gh_pull_request_acts_pass_in_both_modes(rest_repo, cmd):
 
 
 def test_gh_pull_request_acts_powershell(rest_repo):
-    assert ecode("PowerShell", command="gh pr comment 1054 --repo latentrace/toolkit --body-file work/pr/body.md") == 0
-    assert ecode("PowerShell", command="gh pr ready 1055 --repo latentrace/toolkit") == 0
-    assert ecode("PowerShell", command="gh run rerun 123456 --failed --repo latentrace/toolkit") == 0
-    assert ecode("PowerShell", command="gh pr comment 1054 --repo latentrace/toolkit --body 'a\" --repo \"other/x'") == 2
+    assert ecode("PowerShell", command="gh pr comment 1054 --repo latentrace/financial-osint --body-file work/pr/body.md") == 0
+    assert ecode("PowerShell", command="gh pr ready 1055 --repo latentrace/financial-osint") == 0
+    assert ecode("PowerShell", command="gh run rerun 123456 --failed --repo latentrace/financial-osint") == 0
+    assert ecode("PowerShell", command="gh pr comment 1054 --repo latentrace/financial-osint --body 'a\" --repo \"other/x'") == 2
 
 
 @pytest.mark.parametrize("cmd", [
     # another repository, or no repository named for the porcelain
     "gh api -X POST repos/other/r/issues/1/comments -f body=x",
-    "gh api -X POST repos/latentrace/toolkit-evil/issues/1/comments -f body=x",
+    "gh api -X POST repos/latentrace/financial-osint-evil/issues/1/comments -f body=x",
     "gh pr comment 1 --body x",
     "gh pr comment 1 --repo other/r --body x",
     "gh run rerun 1 --failed",
     # the method, the endpoint or the fields are not exactly the act's
-    "gh api repos/latentrace/toolkit/issues/1/comments -f body=x",
-    "gh api -X PUT repos/latentrace/toolkit/issues/1/comments -f body=x",
-    "gh api -X POST repos/latentrace/toolkit/issues/1/comments",
-    "gh api -X POST repos/latentrace/toolkit/issues/1/comments -f body=",
-    "gh api -X POST repos/latentrace/toolkit/issues/1/comments -f body=x -f body=y",
-    "gh api -X POST repos/latentrace/toolkit/issues/1/comments -f body=x -f title=y",
-    "gh api -X POST repos/latentrace/toolkit/issues/1/comments -f body=x --jq env",
-    "gh api -X POST repos/latentrace/toolkit/issues/1/comments -f body=x --jq .id --jq .url",
-    "gh api -X POST repos/latentrace/toolkit/issues/1/comments -f body=x --silent=true",
-    "gh api -X POST repos/latentrace/toolkit/issues/1/comments -F body=x",
-    "gh api -X POST repos/latentrace/toolkit/issues/1/comments -F body=@.env",
-    "gh api -X POST repos/latentrace/toolkit/issues/1/comments -F body=@work/pr/trailer.md",
-    "gh api -X POST repos/latentrace/toolkit/issues/1/comments -f body=zq9-fixture-secret-771",
-    "gh api -X POST repos/latentrace/toolkit/issues/1/comments -f body=x -H 'Accept: y'",
-    "gh api -X POST repos/latentrace/toolkit/issues/1/comments -f body=x --hostname evil.example",
-    "gh api -X POST repos/latentrace/toolkit/issues/1/comments --input work/pr/body.md",
-    "gh api -X POST repos/latentrace/toolkit/issues/1/comments repos/latentrace/toolkit/issues/2/comments -f body=x",
-    "gh api -X POST repos/latentrace/toolkit/issues/0/comments -f body=x",
-    "gh api -X POST repos/latentrace/toolkit/issues/1/comments/../../../pulls/1/merge -f body=x",
-    "gh api -X PATCH repos/latentrace/toolkit/issues/comments/5 -f body=x",
-    "gh api -X DELETE repos/latentrace/toolkit/issues/comments/5",
-    "gh api -X POST repos/latentrace/toolkit/issues -f title=x -f body=y",
-    "gh api -X POST repos/latentrace/toolkit/pulls/1/ccr/ready_for_review -f draft=false",
-    "gh api -X PUT repos/latentrace/toolkit/pulls/1/ccr/ready_for_review",
-    "gh api -X POST repos/latentrace/toolkit/pulls/1/ccr/comments/2/resolve -f body=x",
-    "gh api -X PATCH repos/latentrace/toolkit/pulls/1 -f state=merged",
-    "gh api -X PATCH repos/latentrace/toolkit/pulls/1 -f state=closed -f base=dev",
-    "gh api -X PATCH repos/latentrace/toolkit/pulls/1 -F state=closed",
-    "gh api -X PATCH repos/latentrace/toolkit/issues/1 -f state=closed",
+    "gh api repos/latentrace/financial-osint/issues/1/comments -f body=x",
+    "gh api -X PUT repos/latentrace/financial-osint/issues/1/comments -f body=x",
+    "gh api -X POST repos/latentrace/financial-osint/issues/1/comments",
+    "gh api -X POST repos/latentrace/financial-osint/issues/1/comments -f body=",
+    "gh api -X POST repos/latentrace/financial-osint/issues/1/comments -f body=x -f body=y",
+    "gh api -X POST repos/latentrace/financial-osint/issues/1/comments -f body=x -f title=y",
+    "gh api -X POST repos/latentrace/financial-osint/issues/1/comments -f body=x --jq env",
+    "gh api -X POST repos/latentrace/financial-osint/issues/1/comments -f body=x --jq .id --jq .url",
+    "gh api -X POST repos/latentrace/financial-osint/issues/1/comments -f body=x --silent=true",
+    "gh api -X POST repos/latentrace/financial-osint/issues/1/comments -F body=x",
+    "gh api -X POST repos/latentrace/financial-osint/issues/1/comments -F body=@.env",
+    "gh api -X POST repos/latentrace/financial-osint/issues/1/comments -F body=@work/pr/trailer.md",
+    "gh api -X POST repos/latentrace/financial-osint/issues/1/comments -f body=zq9-fixture-secret-771",
+    "gh api -X POST repos/latentrace/financial-osint/issues/1/comments -f body=x -H 'Accept: y'",
+    "gh api -X POST repos/latentrace/financial-osint/issues/1/comments -f body=x --hostname evil.example",
+    "gh api -X POST repos/latentrace/financial-osint/issues/1/comments --input work/pr/body.md",
+    "gh api -X POST repos/latentrace/financial-osint/issues/1/comments repos/latentrace/financial-osint/issues/2/comments -f body=x",
+    "gh api -X POST repos/latentrace/financial-osint/issues/0/comments -f body=x",
+    "gh api -X POST repos/latentrace/financial-osint/issues/1/comments/../../../pulls/1/merge -f body=x",
+    "gh api -X PATCH repos/latentrace/financial-osint/issues/comments/5 -f body=x",
+    "gh api -X DELETE repos/latentrace/financial-osint/issues/comments/5",
+    "gh api -X POST repos/latentrace/financial-osint/issues -f title=x -f body=y",
+    "gh api -X POST repos/latentrace/financial-osint/pulls/1/ccr/ready_for_review -f draft=false",
+    "gh api -X PUT repos/latentrace/financial-osint/pulls/1/ccr/ready_for_review",
+    "gh api -X POST repos/latentrace/financial-osint/pulls/1/ccr/comments/2/resolve -f body=x",
+    "gh api -X PATCH repos/latentrace/financial-osint/pulls/1 -f state=merged",
+    "gh api -X PATCH repos/latentrace/financial-osint/pulls/1 -f state=closed -f base=dev",
+    "gh api -X PATCH repos/latentrace/financial-osint/pulls/1 -F state=closed",
+    "gh api -X PATCH repos/latentrace/financial-osint/issues/1 -f state=closed",
     # what stays Tier-C: merging, auto-merge, reviews, reruns by REST, workflows, deletes
-    "gh api -X PUT repos/latentrace/toolkit/pulls/1/ccr/auto_merge -f merge_method=squash",
-    "gh api -X PUT repos/latentrace/toolkit/pulls/1/merge",
-    "gh api -X POST repos/latentrace/toolkit/pulls/1/reviews -f event=APPROVE",
-    "gh api -X POST repos/latentrace/toolkit/actions/runs/1/rerun-failed-jobs",
-    "gh api -X POST repos/latentrace/toolkit/actions/workflows/suite.yml/dispatches -f ref=main",
-    "gh pr merge 1 --repo latentrace/toolkit --auto --squash",
-    "gh pr review 1 --repo latentrace/toolkit --approve",
-    "gh pr close 1 --repo latentrace/toolkit --delete-branch",
-    "gh pr close 1 --repo latentrace/toolkit -d",
-    "gh issue close 1 --repo latentrace/toolkit",
-    "gh issue create --repo latentrace/toolkit --title x --body y",
-    "gh run cancel 1 --repo latentrace/toolkit",
-    "gh run rerun 1 --repo latentrace/toolkit --job x",
-    "gh workflow run suite.yml --repo latentrace/toolkit",
+    "gh api -X PUT repos/latentrace/financial-osint/pulls/1/ccr/auto_merge -f merge_method=squash",
+    "gh api -X PUT repos/latentrace/financial-osint/pulls/1/merge",
+    "gh api -X POST repos/latentrace/financial-osint/pulls/1/reviews -f event=APPROVE",
+    "gh api -X POST repos/latentrace/financial-osint/actions/runs/1/rerun-failed-jobs",
+    "gh api -X POST repos/latentrace/financial-osint/actions/workflows/suite.yml/dispatches -f ref=main",
+    "gh pr merge 1 --repo latentrace/financial-osint --auto --squash",
+    "gh pr review 1 --repo latentrace/financial-osint --approve",
+    "gh pr close 1 --repo latentrace/financial-osint --delete-branch",
+    "gh pr close 1 --repo latentrace/financial-osint -d",
+    "gh issue close 1 --repo latentrace/financial-osint",
+    "gh issue create --repo latentrace/financial-osint --title x --body y",
+    "gh run cancel 1 --repo latentrace/financial-osint",
+    "gh run rerun 1 --repo latentrace/financial-osint --job x",
+    "gh workflow run suite.yml --repo latentrace/financial-osint",
     # the porcelain's own flags
-    "gh pr comment 1 --repo latentrace/toolkit",
-    "gh pr comment 1 --repo latentrace/toolkit --body x --body-file work/pr/body.md",
-    "gh pr comment 1 --repo latentrace/toolkit --body ''",
-    "gh pr comment 1 --repo latentrace/toolkit --edit-last --body x",
-    "gh pr comment 1 --repo latentrace/toolkit --web",
-    "gh pr comment 1 --repo latentrace/toolkit --body-file .env",
-    "gh pr comment 1 --repo latentrace/toolkit --body-file work/pr/trailer.md",
-    "gh pr comment 1 --repo latentrace/toolkit --body 'x Co-Authored-By: Claude <noreply@anthropi" "c.com>'",
-    "gh pr comment 1 --repo latentrace/toolkit --body zq9-fixture-secret-771",
-    "gh pr comment 1 --repo latentrace/toolkit --repo latentrace/toolkit --body x",
-    "gh pr comment claude/x --repo latentrace/toolkit --body x",
-    "gh pr ready --repo latentrace/toolkit",
-    "gh pr ready 1 --repo latentrace/toolkit --undo --undo",
-    "gh pr ready 1 --repo latentrace/toolkit --undo=true",
+    "gh pr comment 1 --repo latentrace/financial-osint",
+    "gh pr comment 1 --repo latentrace/financial-osint --body x --body-file work/pr/body.md",
+    "gh pr comment 1 --repo latentrace/financial-osint --body ''",
+    "gh pr comment 1 --repo latentrace/financial-osint --edit-last --body x",
+    "gh pr comment 1 --repo latentrace/financial-osint --web",
+    "gh pr comment 1 --repo latentrace/financial-osint --body-file .env",
+    "gh pr comment 1 --repo latentrace/financial-osint --body-file work/pr/trailer.md",
+    "gh pr comment 1 --repo latentrace/financial-osint --body 'x Co-Authored-By: Claude <noreply@anthropi" "c.com>'",
+    "gh pr comment 1 --repo latentrace/financial-osint --body zq9-fixture-secret-771",
+    "gh pr comment 1 --repo latentrace/financial-osint --repo latentrace/financial-osint --body x",
+    "gh pr comment claude/x --repo latentrace/financial-osint --body x",
+    "gh pr ready --repo latentrace/financial-osint",
+    "gh pr ready 1 --repo latentrace/financial-osint --undo --undo",
+    "gh pr ready 1 --repo latentrace/financial-osint --undo=true",
     # chained, or expanded by the shell
-    "gh pr comment 1 --repo latentrace/toolkit --body x; gh pr merge 1",
-    "gh pr comment 1 --repo latentrace/toolkit --body x && gh pr merge 1",
-    "gh pr comment 1 --repo latentrace/toolkit --body $(cat .env)",
-    "gh pr comment 1 --repo latentrace/toolkit --body {x,--repo=other/r}",
-    "gh api -X POST repos/latentrace/toolkit/issues/1/comments -f body=$GH_TOKEN",
+    "gh pr comment 1 --repo latentrace/financial-osint --body x; gh pr merge 1",
+    "gh pr comment 1 --repo latentrace/financial-osint --body x && gh pr merge 1",
+    "gh pr comment 1 --repo latentrace/financial-osint --body $(cat .env)",
+    "gh pr comment 1 --repo latentrace/financial-osint --body {x,--repo=other/r}",
+    "gh api -X POST repos/latentrace/financial-osint/issues/1/comments -f body=$GH_TOKEN",
 ])
 def test_gh_pull_request_acts_refuse_everything_else(rest_repo, cmd):
     assert ecode("Bash", command=cmd) == 2, cmd
@@ -1246,9 +1246,9 @@ def test_gh_pull_request_acts_refuse_everything_else(rest_repo, cmd):
 
 def test_gh_api_act_refusals_hold_with_enforcement_off(rest_repo):
     for cmd in ("gh api -X POST repos/other/r/issues/1/comments -f body=x",
-                "gh api -X PUT repos/latentrace/toolkit/pulls/1/ccr/auto_merge -f merge_method=squash",
-                "gh api -X POST repos/latentrace/toolkit/pulls/1/reviews -f event=APPROVE",
-                "gh api -X PATCH repos/latentrace/toolkit/pulls/1 -f state=merged"):
+                "gh api -X PUT repos/latentrace/financial-osint/pulls/1/ccr/auto_merge -f merge_method=squash",
+                "gh api -X POST repos/latentrace/financial-osint/pulls/1/reviews -f event=APPROVE",
+                "gh api -X PATCH repos/latentrace/financial-osint/pulls/1 -f state=merged"):
         data = {"tool_name": "Bash", "tool_input": {"command": cmd}}
         assert guard.decide(data, enforce=False)[0] == 2, cmd
 
@@ -1286,21 +1286,21 @@ def test_tier_d_additions_do_not_over_block():
 # Every form above that names the repository passes under each name, and
 # a third name in the same place stays refused.
 
-_RENAMED = [c for c in [_PR, _OPEN, "gh pr edit 144 --repo latentrace/toolkit --title T",
-                        "gh api -X PATCH repos/latentrace/toolkit/pulls/853 -f title=T"] + _READS + _ACTS
-            if "latentrace/toolkit" in c]
+_RENAMED = [c for c in [_PR, _OPEN, "gh pr edit 144 --repo latentrace/financial-osint --title T",
+                        "gh api -X PATCH repos/latentrace/financial-osint/pulls/853 -f title=T"] + _READS + _ACTS
+            if "latentrace/financial-osint" in c]
 
 
 @pytest.mark.parametrize("cmd", _RENAMED)
 def test_the_renamed_owner_passes_every_form_the_old_name_does(rest_repo, cmd):
-    for c in (cmd, cmd.replace("latentrace/toolkit", "latentrace/toolkit")):
+    for c in (cmd, cmd.replace("latentrace/financial-osint", "latentrace/financial-osint")):
         data = {"tool_name": "Bash", "tool_input": {"command": c}}
         assert guard.decide(data, enforce=True)[0] == 0, c
 
 
 @pytest.mark.parametrize("cmd", _RENAMED)
 def test_a_third_owner_name_stays_refused(rest_repo, cmd):
-    c = cmd.replace("latentrace/toolkit", "latentrace/other-repo")
+    c = cmd.replace("latentrace/financial-osint", "latentrace/other-repo")
     data = {"tool_name": "Bash", "tool_input": {"command": c}}
     assert guard.decide(data, enforce=True)[0] == 2, c
 
@@ -1308,5 +1308,5 @@ def test_a_third_owner_name_stays_refused(rest_repo, cmd):
 def test_the_rename_keeps_one_guard_repo_line():
     """The guard holds one GH_REPO line; the alias rides beside it."""
     text = _GUARD.read_text(encoding="utf-8")
-    assert text.count('\nGH_REPO = "latentrace/toolkit"\n') == 1
-    assert guard.GH_REPOS == ("latentrace/toolkit", "latentrace/toolkit")
+    assert text.count('\nGH_REPO = "latentrace/financial-osint"\n') == 1
+    assert guard.GH_REPOS == ("latentrace/financial-osint", "latentrace/financial-osint")

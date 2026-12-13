@@ -9,11 +9,11 @@ Four of the toolkit's skills are plain instructions, so they work in a ChatGPT p
 | lt-task-cards | How to write a to-do item that a stranger could pick up and finish |
 | lt-invisible-writing | An edit that makes prose read plainly |
 
-The rest of the toolkit runs programs on your computer, so it needs Claude Code or Codex. The [README](https://github.com/latentrace/toolkit#readme) covers those routes.
+The rest of the toolkit runs programs on your computer, so it needs Claude Code or Codex. The [README](https://github.com/latentrace/financial-osint#readme) covers those routes.
 
 ## Get the download
 
-1. Open the toolkit's [releases page](https://github.com/latentrace/toolkit/releases) and pick the newest release.
+1. Open the toolkit's [releases page](https://github.com/latentrace/financial-osint/releases) and pick the newest release.
 2. Under **Assets**, download the file named `latentrace-<version>-project.zip`, where `<version>` is the release number, such as 0.2.1.
 3. Extract the files. On Windows, right-click the file and choose **Extract All**. On a Mac, double-click it.
 

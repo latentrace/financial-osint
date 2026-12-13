@@ -28,7 +28,7 @@ import urllib.request
 # The toolkit's user agent belongs to its user: it names the toolkit
 # and its repository, and it carries the contact the user sets in LT_CONTACT, never a Latent Trace address.
 CONTACT_ENV = "LT_CONTACT"
-TOOLKIT_UA = "Mozilla/5.0 (compatible; latentrace-toolkit; +https://github.com/latentrace/toolkit)"
+TOOLKIT_UA = "Mozilla/5.0 (compatible; latentrace-toolkit; +https://github.com/latentrace/financial-osint)"
 
 
 class ContactRequired(RuntimeError):

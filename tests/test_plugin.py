@@ -129,7 +129,7 @@ def test_the_publisher_and_its_pages_are_the_organizations_own():
     data = json.loads(PLUGIN_JSON.read_text(encoding="utf-8"))
     assert data["author"]["name"] == DISPLAY_NAME
     assert data["homepage"] == "https://latentrace.org/toolkit"
-    assert data["repository"] == "https://github.com/latentrace/toolkit"
+    assert data["repository"] == "https://github.com/latentrace/financial-osint"
     assert json.loads(MARKETPLACE_JSON.read_text(encoding="utf-8"))["owner"]["name"] == DISPLAY_NAME
 
 
@@ -765,7 +765,7 @@ def page_text():
 
 def test_the_page_gives_the_two_commands():
     text = page_text()
-    assert "/plugin marketplace add latentrace/toolkit" in text
+    assert "/plugin marketplace add latentrace/financial-osint" in text
     assert "/plugin install latentrace@latentrace" in text
 
 
@@ -787,7 +787,7 @@ def test_the_page_pins_at_a_release_and_says_what_an_unpinned_install_gets():
     """`marketplace add owner/repo@<tag>` checks out the tag's commit (proved in Claude Code
     2.1.310), and an install without the tag follows the default branch."""
     text = page_text()
-    assert "/plugin marketplace add latentrace/toolkit@v" in text
+    assert "/plugin marketplace add latentrace/financial-osint@v" in text
     assert re.search(r"[Ww]ithout the tag, an install takes this repository's default branch", text)
     assert "/plugin marketplace remove latentrace" in text
 

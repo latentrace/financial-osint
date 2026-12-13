@@ -33,7 +33,7 @@ import sys
 import tempfile
 import time
 
-URL = "https://github.com/latentrace/toolkit.git"
+URL = "https://github.com/latentrace/financial-osint.git"
 REF = "refs/heads/main"
 BLOCK = "tools/hooks/hook_block.json"
 LAUNCH = "tools/hooks/guard_launch.py"

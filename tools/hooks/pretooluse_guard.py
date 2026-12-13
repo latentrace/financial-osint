@@ -20,7 +20,7 @@ What it blocks (the shell-string vectors a path-based deny rule cannot see):
     hard rule)
   - [enforce] bare `python`/`pip` as a command word (the interpreter hard rule is `py -3.13`
     for everything)
-  - [enforce] the gh/hub CLI, except one `gh pr create --repo latentrace/toolkit` (or latentrace/toolkit,
+  - [enforce] the gh/hub CLI, except one `gh pr create --repo latentrace/financial-osint` (or latentrace/financial-osint,
     the same repository since the 2026-12-04 rename; GH_REPOS) from a claude/* head
     into main or one `gh pr edit <n>` of title/body (_safe_gh), or the
     same two acts as one `gh api` REST call, with every other `gh api` call refused in
@@ -355,9 +355,9 @@ GH_RE = re.compile(r"\b(?:gh|hub)\s", re.I)
 # that changes only the title or body, on this repository. A pull request is a proposal; merge,
 # close, review, api, auth, secret, repo, release, workflow and every other subcommand stay
 # Tier-C, and hub stays blocked. Same construction as SAFE_PUSH_RE: the guard parses and decides.
-GH_REPO = "latentrace/toolkit"
+GH_REPO = "latentrace/financial-osint"
 # Both owner names reach this one repository and pass alike.
-GH_REPOS = (GH_REPO, "latentrace/toolkit")
+GH_REPOS = (GH_REPO, "latentrace/financial-osint")
 GH_REPO_RX = "(?:%s)" % "|".join(re.escape(r) for r in GH_REPOS)
 GH_API_REPO = r"^/?repos/" + GH_REPO_RX
 GH_HEAD_RE = re.compile(r"^claude/[A-Za-z0-9._-]+$")
@@ -548,8 +548,8 @@ _GH_API_FLAGS = {"-X": "method", "--method": "method", "-f": "raw", "--raw-field
 
 
 def _safe_gh_api(toks):
-    """True iff toks is exactly one permitted `gh api` call: POST repos/latentrace/toolkit/pulls (open)
-    or PATCH repos/latentrace/toolkit/pulls/<n> (title and body only). A typed field (-F) reads
+    """True iff toks is exactly one permitted `gh api` call: POST repos/latentrace/financial-osint/pulls (open)
+    or PATCH repos/latentrace/financial-osint/pulls/<n> (title and body only). A typed field (-F) reads
     a file or converts a value, so it is accepted only as body=@<file> and draft=true|false;
     every other field must be a raw one (-f), which gh sends as the literal text."""
     method, endpoint, jq, raw, body_file, draft = None, None, None, {}, None, None
@@ -612,7 +612,7 @@ def _safe_gh_api(toks):
 # A session may READ this repository's GitHub state. A read changes nothing on GitHub, so it is not Tier-C.
 # Permitted, in Bash optionally piped into head, tail, grep, jq, wc, cut, tr or sort:
 # `gh pr view|list|checks|diff|status`, `gh issue view|list|status` and `gh run list|view|watch`
-# on this repository, and `gh api` GET of an endpoint under repos/latentrace/toolkit. Everything that
+# on this repository, and `gh api` GET of an endpoint under repos/latentrace/financial-osint. Everything that
 # writes stays as it was: the two carve-outs above and nothing else, with `gh api` refused in every
 # mode outside them and these reads. Where GitHub's GraphQL is closed the platform answers 403 to the
 # GraphQL-backed porcelain (`gh pr view|list|checks|status`, `gh issue ...`); `gh run`,
@@ -700,7 +700,7 @@ def _gh_read_segments(cmd, posix=True):
 
 def _safe_gh_api_read(toks):
     """True iff toks is one `gh api` GET of this repository: no method or -X GET, one endpoint
-    under repos/latentrace/toolkit outside GH_API_READ_REFUSED, query fields only with an explicit GET
+    under repos/latentrace/financial-osint outside GH_API_READ_REFUSED, query fields only with an explicit GET
     (gh sends fields with no method as a POST), no typed field that reads a file, and no header,
     input file, hostname, verbose or other flag."""
     method, endpoint, fields, rest, i = None, None, False, toks[2:], 0
@@ -746,7 +746,7 @@ def _safe_gh_api_read(toks):
 
 def _safe_gh_porcelain_read(toks):
     """True iff toks is one read-only subcommand of GH_READ_PORCELAIN on this repository: a
-    --repo, if given, is latentrace/toolkit, a URL points into it, and a --jq or --template filter passes
+    --repo, if given, is latentrace/financial-osint, a URL points into it, and a --jq or --template filter passes
     _gh_read_filter_ok. Other flags are the subcommand's own; none of these subcommands writes."""
     if len(toks) < 3 or toks[2] not in GH_READ_PORCELAIN.get(toks[1], ()):
         return False
@@ -836,7 +836,7 @@ def _safe_gh_read(cmd, tool="Bash"):
 # The acts that carry a pull request
 # from opened to merged, on this repository only. Each is one exact method, endpoint and field set;
 # any text it posts passes _gh_leaks (no secret, no AI attribution) and a body file passes
-# _gh_body_file_ok; the porcelain forms name --repo latentrace/toolkit. The REST forms work where
+# _gh_body_file_ok; the porcelain forms name --repo latentrace/financial-osint. The REST forms work where
 # GraphQL is closed; the porcelain forms work elsewhere.
 #   comment on a pull request or an issue   POST issues/<n>/comments, one body
 #   reply to a review comment               POST pulls/<n>/comments/<id>/replies, one body
@@ -928,7 +928,7 @@ def _safe_gh_api_act(toks):
 
 def _safe_gh_porcelain_act(toks):
     """True iff toks is one _GH_ACT_PORCELAIN act on a numbered pull request, issue or run, naming
-    --repo latentrace/toolkit, with only that act's flags, each once. A comment carries its body (gh would
+    --repo latentrace/financial-osint, with only that act's flags, each once. A comment carries its body (gh would
     otherwise open an editor and hang the session), never a body and a body file together."""
     if len(toks) < 4 or (toks[1], toks[2]) not in _GH_ACT_PORCELAIN \
             or not re.match(r"^%s$" % GH_ACT_NUM, toks[3]):

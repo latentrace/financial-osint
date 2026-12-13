@@ -9,7 +9,7 @@ Google Antigravity installs the toolkit as a plugin, once for every project, fro
 **As a plugin.** You need Antigravity, its `agy` tool and a copy of this repository, which needs Git. Google's [getting-started page](https://antigravity.google/docs/getting-started) gives the ways to install `agy`. On Windows the CMD installer put `agy.exe` in `%LOCALAPPDATA%\agy\bin` and said that folder was not on the PATH. The run added it to the PATH for that terminal window. Then, from the folder that holds the clone:
 
 ```text
-git clone https://github.com/latentrace/toolkit
+git clone https://github.com/latentrace/financial-osint
 agy plugin validate toolkit
 agy plugin install toolkit
 ```

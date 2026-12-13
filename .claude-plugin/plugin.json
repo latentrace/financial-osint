@@ -8,7 +8,7 @@
     "email": "info@latentrace.org"
   },
   "homepage": "https://latentrace.org/toolkit",
-  "repository": "https://github.com/latentrace/toolkit",
+  "repository": "https://github.com/latentrace/financial-osint",
   "license": "Apache-2.0 AND CC-BY-4.0 AND MIT AND OFL-1.1 AND LicenseRef-LatentTrace-Mark",
   "icon": "./.claude-plugin/icon.png",
   "documentationUrl": "https://latentrace.org/toolkit",

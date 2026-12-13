@@ -36,7 +36,7 @@ PackageError = dp.PackageError
 
 GUIDE = "docs/project.md"
 REUSE = "REUSE.toml"
-HOME = "https://github.com/latentrace/toolkit"
+HOME = "https://github.com/latentrace/financial-osint"
 # The smallest file allowance either vendor publishes for a project, ChatGPT's Free plan (help.openai.com article
 # 10169521, read 2026-11-29), and Claude's cap on one project file (support.claude.com article 8241126, same day).
 MAX_PROJECT_FILES = 5

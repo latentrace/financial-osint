@@ -53,4 +53,4 @@ Security findings, remediation decisions and outstanding verification requiremen
 
 Users can inspect the public source code, review automated tests and verify published release artifacts.
 
-To report a vulnerability, please follow our [Security Policy](https://github.com/latentrace/toolkit/blob/main/SECURITY.md)
+To report a vulnerability, please follow our [Security Policy](https://github.com/latentrace/financial-osint/blob/main/SECURITY.md)

@@ -260,7 +260,7 @@ def test_the_release_builds_three_times_and_ships_the_checks():
 
 
 def test_the_plugin_comes_from_the_marketplace_s_own_ref():
-    """A marketplace added at a tag (`marketplace add latentrace/toolkit@v0.2.0`) reads its plugins at that tag. A plugin
+    """A marketplace added at a tag (`marketplace add latentrace/financial-osint@v0.2.0`) reads its plugins at that tag. A plugin
     source naming another repository or branch would install from there whatever the person pinned."""
     plugins = json.loads((ROOT / ".claude-plugin" / "marketplace.json").read_text(encoding="utf-8"))["plugins"]
     assert [p["source"] for p in plugins] == ["./"]

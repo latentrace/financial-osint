@@ -14,8 +14,8 @@ A test in the maintainers' suite runs each of the three hooks, a read of the dem
 
 | What you do | Host | What it receives | What checks it |
 |---|---|---|---|
-| Download the wheel | `github.com`, the release page of latentrace/toolkit | your network address and a request for one file | `SHA256SUMS` and the provenance attestation, as [SECURITY.md](https://github.com/latentrace/toolkit/blob/main/SECURITY.md) says |
-| Add the plugin | `github.com`, the latentrace/toolkit repository | a git fetch at the tag you name | TLS; the pin holds for as long as the tag is not moved |
+| Download the wheel | `github.com`, the release page of latentrace/financial-osint | your network address and a request for one file | `SHA256SUMS` and the provenance attestation, as [SECURITY.md](https://github.com/latentrace/financial-osint/blob/main/SECURITY.md) says |
+| Add the plugin | `github.com`, the latentrace/financial-osint repository | a git fetch at the tag you name | TLS; the pin holds for as long as the tag is not moved |
 | Install the wheel's dependencies | `pypi.org` and `files.pythonhosted.org` | package names and versions | the exact versions the wheel pins |
 
 | Install with uv on a machine that lacks Python 3.13 | `releases.astral.sh`, where uv fetches a Python build | a request for one file | uv's own handling of its download; the toolkit adds no check |

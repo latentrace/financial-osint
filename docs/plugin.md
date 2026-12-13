@@ -3,7 +3,7 @@
 The plugin puts this toolkit's skills, data catalogue and method documents in reach of a Claude Code session in any folder, with two guardrails running: an injection gate and a commit-claim guard. It takes two commands inside Claude Code, the same two on Windows and macOS:
 
 ```text
-/plugin marketplace add latentrace/toolkit@v0.2.1
+/plugin marketplace add latentrace/financial-osint@v0.2.1
 /plugin install latentrace@latentrace
 ```
 
@@ -81,11 +81,11 @@ To move to a newer release, read that release's notes first. Each release lists 
 
 ```text
 /plugin marketplace remove latentrace
-/plugin marketplace add latentrace/toolkit@v0.3.0
+/plugin marketplace add latentrace/financial-osint@v0.3.0
 /plugin install latentrace@latentrace
 ```
 
-[SECURITY.md](https://github.com/latentrace/toolkit/blob/main/SECURITY.md) says how to verify a release before you move to it.
+[SECURITY.md](https://github.com/latentrace/financial-osint/blob/main/SECURITY.md) says how to verify a release before you move to it.
 
 ## Remove it
 

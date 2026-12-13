@@ -51,7 +51,7 @@ if [ -n "$GUARD_SHA" ] && [ -f "$GUARD_HOME/versions/$GUARD_SHA/tools/hooks/guar
     || echo "remote_setup: WARN the installed guard's block was not merged again; the tracked hooks still run" >&2
 elif git init -q --bare "$GUARD_TMP/r.git" \
    && git -C "$GUARD_TMP/r.git" fetch -q --no-tags --depth 1 --filter=blob:none \
-        https://github.com/latentrace/toolkit.git +refs/heads/main:refs/heads/main \
+        https://github.com/latentrace/financial-osint.git +refs/heads/main:refs/heads/main \
    && git -C "$GUARD_TMP/r.git" show refs/heads/main:tools/hooks/guard_sync.py > "$GUARD_TMP/guard_sync.py"; then
   echo "remote_setup: B5 main reachable at $(git -C "$GUARD_TMP/r.git" rev-parse refs/heads/main)"
   python3 -I -S "$GUARD_TMP/guard_sync.py" --bootstrap --container --project "$(cd "$REPO_DIR" && pwd)" \
