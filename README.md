@@ -160,7 +160,7 @@ Run these inside Claude Code:
 With Git and Google's `agy` command-line tool installed:
 
 ```sh
-git clone https://github.com/latentrace/financial-osint
+git clone https://github.com/latentrace/financial-osint toolkit
 agy plugin validate toolkit
 agy plugin install toolkit
 ```
@@ -188,7 +188,7 @@ For developers and AI coding assistants that can work directly with a local repo
 
 ```sh
 git clone https://github.com/latentrace/financial-osint
-cd toolkit
+cd financial-osint
 python3 -m pip install -r requirements-test.txt
 python3 tools/lt.py doctor --profile solo
 python3 orient.py
