@@ -311,3 +311,21 @@ def test_nan_fill_raises_no_dtype_futurewarning(nodes_nan, apply_fn, diff):
     with warnings.catch_warnings():
         warnings.simplefilter("error", FutureWarning)
         apply_fn(nodes_nan, diff, TODAY)   # raises if the FutureWarning fires
+
+
+# ---------- pandas 3 string columns ----------
+
+@pytest.mark.parametrize("apply_fn,diff", [
+    (apply_a1, [{"org_id": "O90100", "status": "no_match", "cik": "", "source_id": "S90900"}]),
+    (apply_a2, [{"org_id": "O90100", "status": "no_match", "cik": "", "source_id": "S90902"}]),
+    (apply_a3, [{"org_id": "O90103", "cik": "777", "state_of_incorporation": "",
+                 "ein": "", "former_names": [], "source_id": "S90903"}]),
+])
+def test_noop_keeps_pandas3_string_columns(nodes, apply_fn, diff):
+    """Under pandas 3 a dtype=str read gives string columns, not object ones. Earlier versions build the
+    same type on request, so this runs the pandas 3 case under either: an apply that changes nothing hands
+    the columns back in the type they came in, and the frame equals the one it was given."""
+    import numpy as np
+    typed = nodes.astype(pd.StringDtype("python", na_value=np.nan))
+    out = apply_fn(typed, diff, TODAY)
+    pd.testing.assert_frame_equal(out, typed)

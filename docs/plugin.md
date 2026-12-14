@@ -3,11 +3,11 @@
 The plugin puts this toolkit's skills, data catalogue and method documents in reach of a Claude Code session in any folder, with two guardrails running: an injection gate and a commit-claim guard. It takes two commands inside Claude Code, the same two on Windows and macOS:
 
 ```text
-/plugin marketplace add latentrace/financial-osint@v0.2.2
+/plugin marketplace add latentrace/financial-osint@v0.2.3
 /plugin install latentrace@latentrace
 ```
 
-The `@v0.2.2` pins the plugin to that release, as [Which version you get](#which-version-you-get) explains.
+The `@v0.2.3` pins the plugin to that release, as [Which version you get](#which-version-you-get) explains.
 
 So far their command-line forms have run with Claude Code 2.1.310 on Windows, from a local copy of this repository. They have not yet run from the public address or on macOS, and the `/plugin` forms on this page come from Claude Code's documentation.
 

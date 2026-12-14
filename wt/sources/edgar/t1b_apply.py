@@ -30,9 +30,10 @@ def _as_object(out, *cols):
     column is inferred as float64 (all-NaN) by pandas; assigning a string into a
     float64 cell is a FutureWarning today and a hard ERROR in pandas 3.x. object
     dtype accepts the string; a NaN stays NaN (still a float, so _s() maps it to '').
-    A column already object (the dtype=str canonical read) is unchanged -- no-op."""
+    A column that already holds strings is left as it is: object under pandas 2 (the
+    dtype=str canonical read), the string type pandas 3 gives the same read."""
     for c in cols:
-        if c in out.columns:
+        if c in out.columns and not pd.api.types.is_string_dtype(out[c].dtype):
             out[c] = out[c].astype(object)
 
 
