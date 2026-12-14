@@ -9,13 +9,13 @@ OpenAI's Codex reads this toolkit's plugin as it stands: the same repository, th
 You need the Codex command-line tool, and Git, since adding a GitHub address clones the repository. With Git off the PATH, the same command failed for another GitHub repository. Then run:
 
 ```text
-codex plugin marketplace add latentrace/financial-osint@v0.2.1
+codex plugin marketplace add latentrace/financial-osint@v0.2.2
 codex plugin add latentrace@latentrace
 ```
 
-The `@v0.2.1` pins the plugin to that release: Codex 0.160.0 checked out a tag's commit, and not the branch head, in a test on a public repository. Without it you get the default branch as it stands that day. To move to a newer release, read its notes on hooks and settings, then run `codex plugin marketplace remove latentrace` and add the marketplace again at the new tag.
+The `@v0.2.2` pins the plugin to that release: Codex 0.160.0 checked out a tag's commit, and not the branch head, in a test on a public repository. Without it you get the default branch as it stands that day. To move to a newer release, read its notes on hooks and settings, then run `codex plugin marketplace remove latentrace` and add the marketplace again at the new tag.
 
-Start a new Codex session. The skills appear as `latentrace:lt-catalogue`, `latentrace:lt-research-triage` and so on, 16 in all. Four more in `skills/` serve work on this repository itself and do not load, as [the plugin's page](plugin.md) lists.
+Start a new Codex session. The skills appear as `latentrace:lt-catalogue`, `latentrace:lt-research-triage` and so on, 16 in all. Four more in this repository's `skills/` serve work on this repository itself and stay out of the plugin, as [the plugin's page](plugin.md) lists.
 
 From a clone of this repository, give its folder in place of the address: `codex plugin marketplace add <your clone>`, then the same `codex plugin add`.
 
@@ -27,7 +27,7 @@ On Windows, Codex reads a skill's files with a shell command. In a fresh Codex s
 
 ## What arrives, and what does not
 
-The plugin brings a copy of the whole toolkit: the skills, the data catalogue, the method documents and `AGENTS.md`. Codex lists each skill with its folder, and a path inside a skill is relative to the toolkit's own folder, two levels above it.
+The plugin brings a copy of the plugin's folder, `plugin/` in this repository: the skills, the data catalogue and the method documents the skills read. Codex lists each skill with its folder, and a path inside a skill is relative to the plugin's folder, two levels above it. The toolkit's code and `AGENTS.md` stay in the repository, so a step that runs that code needs a clone.
 
 It does not bring the catalogue server. Setting that up is one block in `~/.codex/config.toml`, in [the catalogue server's page](catalogue_server.md).
 

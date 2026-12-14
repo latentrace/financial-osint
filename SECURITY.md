@@ -39,19 +39,19 @@ The private newsroom systems this toolkit is exported from are not reachable thr
 You need the GitHub CLI (`gh`), signed in with `gh auth login`. In an empty folder:
 
 ```
-gh release download v0.2.1 --repo latentrace/financial-osint
+gh release download v0.2.2 --repo latentrace/financial-osint
 sha256sum -c SHA256SUMS
-gh attestation verify latentrace_toolkit-0.2.1-py3-none-any.whl --repo latentrace/financial-osint
-gh release verify v0.2.1 --repo latentrace/financial-osint
+gh attestation verify latentrace_toolkit-0.2.2-py3-none-any.whl --repo latentrace/financial-osint
+gh release verify v0.2.2 --repo latentrace/financial-osint
 ```
 
 On macOS, `shasum -a 256 -c SHA256SUMS` takes the place of `sha256sum`. On Windows, `sha256sum` comes with Git Bash. The checksum line should report the wheel as OK, and the last two should report the wheel and the release as verified. Then install the file you checked:
 
 ```
-uv tool install --python 3.13 ./latentrace_toolkit-0.2.1-py3-none-any.whl
+uv tool install --python 3.13 ./latentrace_toolkit-0.2.2-py3-none-any.whl
 ```
 
-The plugin is pinned when you add it at a tag, and the pin holds only while the repository's tag ruleset keeps tags from moving. `/plugin marketplace add latentrace/financial-osint@v0.2.1` in Claude Code, or `codex plugin marketplace add latentrace/financial-osint@v0.2.1` in Codex, checks out that release, and Claude Code's update keeps it there. To move to a new release, read its note on hooks and settings, remove the marketplace, and add it again at the new tag.
+The plugin is pinned when you add it at a tag, and the pin holds only while the repository's tag ruleset keeps tags from moving. `/plugin marketplace add latentrace/financial-osint@v0.2.2` in Claude Code, or `codex plugin marketplace add latentrace/financial-osint@v0.2.2` in Codex, checks out that release, and Claude Code's update keeps it there. To move to a new release, read its note on hooks and settings, remove the marketplace, and add it again at the new tag.
 
 ## Supported versions
 

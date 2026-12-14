@@ -9,6 +9,7 @@
 # The workflows, the release helper, the hashed locks and Dependabot's file: what builds and attests a release.
 /.github/                       @latentrace/maintainers
 # What runs at each session start, each shell command and each stop, and the manifests that install it.
+/plugin/                        @latentrace/maintainers
 /hooks/                         @latentrace/maintainers
 /.claude-plugin/                @latentrace/maintainers
 /.claude/                       @latentrace/maintainers

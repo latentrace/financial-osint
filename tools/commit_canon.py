@@ -12,7 +12,9 @@ ONE wrapper every agent-run commit routes through (Decision 1):
     staged canon to a gate-GREEN, delta-asserted apply -- the D1 path, where the run's ONE
     human approval (signed kickoff / in-session go) covers apply AND commit, and detection
     is the independent post-commit digest. gate.py must be GREEN over LIVE canon at the
-    boundary; a stale index.lock is preflighted (auto-clear only if provably stale); the
+    boundary, and every attribute cell a staged data/nodes_v2.csv fills or changes names its
+    source in the same change (wt.checkers.attr_source); a stale index.lock is
+    preflighted (auto-clear only if provably stale); the
     commit is BY PATHSPEC (a bare whole-index snapshot cannot sweep another lane's staged
     work). A NON-canon commit (code, docs, work/) needs only the hygiene. A dry run, and every
     refusal after staging, unstages what the run staged, so no enumerated set is left in the shared
@@ -37,6 +39,7 @@ from datetime import datetime
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))  # repo root on sys.path
 
 from wt.security import approval, commit_guard, contract_digest, gate  # noqa
+from wt.checkers import attr_source  # noqa  (an attribute value names its source)
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 
@@ -51,6 +54,7 @@ TOKEN_USED_LOG = ROOT / "work" / "adr018_partb" / "token_used.log"
 
 
 _BROAD_PATHSPECS = (".", "-A", "--all", ":/", "*")
+NODES_PATH = "data/nodes_v2.csv"
 
 
 def _add_argv(paths):
@@ -341,6 +345,16 @@ def main():
         if not g.green:
             _stop("REFUSED: gate.py is RED over live canon: %s" % "; ".join(g.failures), before)
         print("gate: GREEN (live canon, checked at the commit boundary)")
+
+    # ADR-045 (an earlier job Stage A): every node attribute cell the staged nodes file fills or changes
+    # names its Document in the same change, by a `filled=` tag with src=S###, an attr_provenance entry
+    # or an id_provenance entry. HEAD's file against the index's; refuses closed and unstages on a hit.
+    if NODES_PATH in canon:
+        hits = attr_source.unsourced_cells(_git(["show", "HEAD:" + NODES_PATH], check=False),
+                                           _git(["show", ":" + NODES_PATH]))
+        if hits:
+            _stop(_ascii("REFUSED: " + "\n".join(attr_source.refusal_lines(hits))), before)
+        print("attr-source: GREEN (every attribute cell the commit fills or changes names its source)")
 
     unrelated = unrelated_changes(_git(["status", "--porcelain"]), staged) if canon_staged else []
     clean = not unrelated

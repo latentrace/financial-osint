@@ -3,10 +3,10 @@
   prepare_commit.ps1 - stage AND pathspec-commit a SCOPED set of paths, ATOMICALLY.
   Runs from the maintainer's PowerShell terminal (where git works), never the sandbox.
 
-  Why atomic (2026-06-25): the terminal and Cowork lanes share ONE git index. A bare
+  Why atomic: the terminal and Cowork lanes share ONE git index. A bare
   `git commit` commits the WHOLE index, so leaving files staged-and-waiting lets a
-  concurrent terminal job OR the harness auto-commit sweep them under the wrong message
-  (the recurring commit-scope sweep, fd2cd7a/fadfa53). Staging then committing BY
+  concurrent terminal job OR the harness auto-commit sweep them under the wrong message.
+  Staging then committing BY
   PATHSPEC in the same run keeps the shared index clean: nothing lingers staged, and
   only the named paths land. Pathspec drops any file you forget to enumerate, so list
   EVERY file this commit owns. Refuses -A / "." (CRLF/LF phantom churn across data/*.csv).
@@ -41,7 +41,7 @@ if (-not $Message) {
   Write-Error 'refusing: -m "message" is required (atomic pathspec commit). For a no-commit review use -Preview.'
   exit 2
 }
-# old-usage guard: a commit message is never an existing path (catches the pre-2026-06-25
+# old-usage guard: a commit message is never an existing path (catches the
 # `prepare_commit.ps1 docs/ X.md` form that would bind a path to -Message)
 if (Test-Path -LiteralPath $Message) {
   Write-Error "refusing: -m value '$Message' is an existing path -- did you forget -m? Usage:  prepare_commit.ps1 -m ""message"" <paths>"

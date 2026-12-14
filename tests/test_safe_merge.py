@@ -845,3 +845,208 @@ def test_update_refuses_a_plan_that_names_no_edge(tmp_path):
         _run_update(tmp_path, {})
     with pytest.raises(safe_merge.SafeMergeRefused, match="names no edge"):
         safe_merge.plan_merge(_canon(), update={})
+
+
+# ===========================================================================
+# 9. attr_provenance rides the fold
+#
+# Since an earlier job every filled attribute cell carries an attr_provenance entry. A merge's fill
+# copies a victim's value into the survivor's empty cell and drops the victim row, so the fold carries
+# the victim's entries for each cell it fills: the entry that credits the value, and any `conflicting`
+# entry the victim holds for that column. A cell the survivor already holds, a column the plan does not
+# fill, and a "set" fill (a normalized value, a new write that names its own source) carry nothing.
+# ===========================================================================
+
+AP = "attr_provenance"
+AP_O1 = "taxNumber tie=tagged job=SEED date=2026-01-01 src=S1"
+AP_O2_J = "jurisdiction tie=tagged job=GLEIF date=2026-06-05 src=S1"
+AP_O2 = "; ".join(["leiCode tie=tagged job=GLEIF date=2026-06-05 src=S1", AP_O2_J,
+                   "legalForm tie=sole_source job=JOB-VMGCML-B date=2026-12-07 src=S1"])
+AP_O3_J = "jurisdiction tie=sole_source job=JOB-VMGCML-B date=2026-12-07 src=S2"
+AP_O3_JC = "jurisdiction:US-DE tie=conflicting job=JOB-VMGCML-B date=2026-12-07 src=S1"
+AP_O3_I = "incorporationDate tie=unattributed job=JOB-VMGCML-B date=2026-12-07 candidates=S1,S2"
+AP_O3_A = "address tie=read job=ADDR-READ date=2026-12-07 src=S2"
+AP_O3_T = "taxNumber tie=sole_source job=JOB-VMGCML-B date=2026-12-07 src=S2"
+AP_O3 = "; ".join([AP_O3_J, AP_O3_A, AP_O3_JC, AP_O3_T, AP_O3_I])
+FILL_ATTR = {"O3": ["subtype_legacy", "jurisdiction", "incorporationDate", "taxNumber"]}
+# what O1 holds after the fold: its own entry, then O3's entries for the two cells the fold filled, in
+# the order O3's cell lists them. taxNumber is O1's already (the fill is skipped); address is not filled.
+AP_O1_AFTER = "; ".join([AP_O1, AP_O3_J, AP_O3_JC, AP_O3_I])
+
+
+def _attr_canon(o1=AP_O1, o2=AP_O2, o3=AP_O3):
+    canon = _canon()
+    N = canon["nodes_v2.csv"]
+    N[0] = list(N[0]) + [AP]                       # a new list: HDR stays the fixture's 40 columns
+    for r in N[1:]:
+        r.append({"O1": o1, "O2": o2, "O3": o3}.get(r[0], ""))
+    h = N[0]
+    o3r = N[ids(N).index("O3") + 1]
+    for col, val in (("jurisdiction", "US-VA"), ("incorporationDate", "2001-02-03"),
+                     ("address", "1 Main St, Fairfax"), ("taxNumber", "99-9999999")):
+        o3r[h.index(col)] = val
+    return canon
+
+
+def _put(result, f, rid, col, val):
+    rows = result[f]
+    rows[ids(rows).index(rid) + 1][rows[0].index(col)] = val
+
+
+def _text(rows):
+    return safe_merge.serialize(rows).decode("utf-8")
+
+
+def test_the_fold_carries_the_victims_entries_for_each_cell_it_fills(tmp_path):
+    canon = _attr_canon()
+    res = _run(tmp_path, canon=canon, apply=True, fill=dict(FILL_ATTR))
+    assert res.applied
+    N = safe_apply.read_rows(tmp_path / "canon" / "nodes_v2.csv")
+    assert (cell(N, "O1", "jurisdiction"), cell(N, "O1", "incorporationDate")) == ("US-VA", "2001-02-03")
+    assert cell(N, "O1", "taxNumber") == "12-3456789"                      # populated: fill skipped
+    assert ("nodes_v2.csv", "O1", "taxNumber", "O3") in res.report["fills_skipped"]
+    assert cell(N, "O1", AP) == AP_O1_AFTER
+    # every covered cell O1 holds has an entry, and the commit boundary's check reads the change as clean
+    from wt.checkers import attr_source
+    have = {e.column for e in attr_source.parse_attr_provenance(cell(N, "O1", AP))}
+    filled = {c for c in attr_source.ATTR_COLUMNS if cell(N, "O1", c)}
+    assert filled <= have, filled - have
+    assert attr_source.unsourced_cells(_text(canon["nodes_v2.csv"]), _text(N)) == []
+
+
+def test_entries_for_cells_the_fold_does_not_fill_stay_behind(tmp_path):
+    _run(tmp_path, canon=_attr_canon(), apply=True, fill=dict(FILL_ATTR))
+    got = cell(safe_apply.read_rows(tmp_path / "canon" / "nodes_v2.csv"), "O1", AP)
+    assert AP_O3_A not in got                      # address: O3 holds it, the plan does not fill it
+    assert AP_O3_T not in got                      # taxNumber: O1 holds its own value
+    assert "leiCode" not in got and AP_O2_J not in got   # O2 fills nothing (do-not-carry)
+
+
+def test_a_survivor_with_no_entries_takes_the_carried_ones_alone(tmp_path):
+    _run(tmp_path, canon=_attr_canon(o1=""), apply=True, fill=dict(FILL_ATTR))
+    got = cell(safe_apply.read_rows(tmp_path / "canon" / "nodes_v2.csv"), "O1", AP)
+    assert got == "; ".join([AP_O3_J, AP_O3_JC, AP_O3_I])
+
+
+def test_two_victims_filling_one_column_carry_the_entries_of_the_one_that_filled_it(tmp_path):
+    res = _run(tmp_path, canon=_attr_canon(), apply=True,
+               do_not_carry={"O2": ["leiCode", "legalForm"]},
+               fill={"O2": ["jurisdiction"], "O3": ["jurisdiction"]})
+    assert res.applied
+    N = safe_apply.read_rows(tmp_path / "canon" / "nodes_v2.csv")
+    assert cell(N, "O1", "jurisdiction") == "GB"                           # O2 comes first in the plan
+    assert cell(N, "O1", AP) == "; ".join([AP_O1, AP_O2_J])
+    assert ("nodes_v2.csv", "O1", "jurisdiction", "O3") in res.report["fills_skipped"]
+
+
+def test_a_set_fill_carries_no_entry(tmp_path):
+    # a normalized value is a new write: its source is the caller's to name, never the victim's entry's
+    res = _run(tmp_path, canon=_attr_canon(), apply=True,
+               fill={"O3": {"jurisdiction": "US-VA (Virginia)"}})
+    assert res.applied
+    N = safe_apply.read_rows(tmp_path / "canon" / "nodes_v2.csv")
+    assert cell(N, "O1", "jurisdiction") == "US-VA (Virginia)" and cell(N, "O1", AP) == AP_O1
+
+
+def test_a_filled_cell_whose_victim_holds_no_entry_is_reported(tmp_path):
+    o3 = "; ".join([AP_O3_J, AP_O3_A, AP_O3_JC, AP_O3_T])          # no incorporationDate entry
+    res = _run(tmp_path, canon=_attr_canon(o3=o3), apply=True, fill=dict(FILL_ATTR))
+    assert res.applied
+    assert res.report["attr_unentried"] == [("nodes_v2.csv", "O1", "incorporationDate", "O3")]
+    got = cell(safe_apply.read_rows(tmp_path / "canon" / "nodes_v2.csv"), "O1", AP)
+    assert got == "; ".join([AP_O1, AP_O3_J, AP_O3_JC])
+
+
+def test_a_file_without_the_column_folds_as_before():
+    canon = _canon()                               # the fixture's nodes header ends at id_provenance
+    plan = safe_merge.plan_merge(canon, **_spec(fill=dict(FILL_ATTR)))
+    result, _, report = safe_merge.build_merge(canon, plan)
+    assert safe_merge.verify_merge(canon, result, plan, DELTAS) == []
+    assert report["attr_unentried"] == []
+
+
+@pytest.mark.parametrize("fault", [
+    lambda r: _put(r, "nodes_v2.csv", "O1", AP, AP_O1),                          # the carry never happened
+    lambda r: _put(r, "nodes_v2.csv", "O1", AP, AP_O1_AFTER + "; " + AP_O3_A),   # an entry for an unfilled cell
+    lambda r: _put(r, "nodes_v2.csv", "O1", AP, "; ".join([AP_O3_J, AP_O3_JC, AP_O3_I])),   # O1's own dropped
+    lambda r: _put(r, "nodes_v2.csv", "O1", AP, "; ".join([AP_O1, AP_O3_J, AP_O3_I])),      # the conflict lost
+])
+def test_the_verifier_holds_the_carry(fault):
+    canon = _attr_canon()
+    plan = safe_merge.plan_merge(canon, **_spec(fill=dict(FILL_ATTR)))
+    result, _, _ = safe_merge.build_merge(canon, plan)
+    assert safe_merge.verify_merge(canon, result, plan, DELTAS) == []
+    fault(result)
+    errs = safe_merge.verify_merge(canon, result, plan, DELTAS)
+    assert any("the fold carries" in e for e in errs), errs
+
+
+def test_a_third_party_rows_entries_never_change():
+    canon = _attr_canon()
+    _put(canon, "nodes_v2.csv", "O4", AP, "address tie=unattributed job=JOB-VMGCML-B date=2026-12-07")
+    plan = safe_merge.plan_merge(canon, **_spec(fill=dict(FILL_ATTR)))
+    result, _, _ = safe_merge.build_merge(canon, plan)
+    _put(result, "nodes_v2.csv", "O4", AP, "")
+    errs = safe_merge.verify_merge(canon, result, plan, DELTAS)
+    assert any("O4.attr_provenance" in e and "allowed set" in e for e in errs), errs
+
+
+@pytest.mark.parametrize("over, needle", [
+    (dict(fill={"O3": ["subtype_legacy", AP]}), "carried by the fold"),
+    (dict(fill={"O3": {AP: "jurisdiction tie=read job=X date=2026-12-07 src=S2"}}), "carried by the fold"),
+    (dict(union_cols=("alias", "topics", AP)), "union_cols may not include"),
+    (dict(fill=dict(FILL_ATTR)), "O3's attr_provenance does not parse"),
+])
+def test_attr_provenance_plans_refuse_closed(tmp_path, over, needle):
+    o3 = AP_O3 if "union_cols" in over or AP in str(over) else AP_O3 + "; jurisdiction tie=guessed job=X date=2026-12-07"
+    with pytest.raises(safe_merge.SafeMergeRefused) as ei:
+        safe_merge.plan_merge(_attr_canon(o3=o3), **_spec(**over))
+    assert needle in str(ei.value)
+
+
+def test_a_malformed_entry_on_a_victim_with_no_covered_fill_does_not_block_the_merge():
+    canon = _attr_canon(o2=AP_O2 + "; leiCode tie=guessed job=X date=2026-12-07")
+    plan = safe_merge.plan_merge(canon, **_spec(fill=dict(FILL_ATTR)))   # O2 fills nothing
+    result, _, _ = safe_merge.build_merge(canon, plan)
+    assert safe_merge.verify_merge(canon, result, plan, DELTAS) == []
+
+
+# ---------------------------------------------------------------------------
+# with the staged gate's attribute leg: the merge stages over a canon the gate
+# reads as a stage of HEAD (head_nodes_baseline stubbed to this fixture's nodes)
+# ---------------------------------------------------------------------------
+
+def _head_is_the_fixture(monkeypatch, canon_dir):
+    from wt.security import gate
+    rows = gate.nodes_rows(gate.load(str(canon_dir))["nodes_v2.csv"])
+    monkeypatch.setattr(gate, "head_nodes_baseline", lambda: rows)
+    monkeypatch.setattr(gate, "head_baseline", lambda: None)
+    monkeypatch.setattr(gate, "live_baseline", lambda: None)
+
+
+def test_a_carried_fill_passes_the_staged_gates_attribute_leg(tmp_path, monkeypatch):
+    cd = tmp_path / "canon"
+    _write_canon(cd, _attr_canon())
+    _head_is_the_fixture(monkeypatch, cd)
+    res = _run(tmp_path, fill=dict(FILL_ATTR))
+    assert res.ok and res.gate_green
+
+
+def test_a_set_fill_with_no_named_source_is_refused_at_the_stage(tmp_path, monkeypatch):
+    cd = tmp_path / "canon"
+    _write_canon(cd, _attr_canon())
+    before = _bytes(cd)
+    _head_is_the_fixture(monkeypatch, cd)
+    with pytest.raises(safe_merge.SafeMergeRefused, match="O1 jurisdiction"):
+        _run(tmp_path, apply=True, fill={"O3": {"jurisdiction": "US-VA (Virginia)"}})
+    assert _bytes(cd) == before
+
+
+def test_a_set_fill_whose_merged_line_names_its_source_passes_the_stage(tmp_path, monkeypatch):
+    cd = tmp_path / "canon"
+    _write_canon(cd, _attr_canon())
+    _head_is_the_fixture(monkeypatch, cd)
+    prov = dict(PROV, O3="[MERGED 2026-10-04: absorbed O3; ' - Fairfax' is the form's city (S3); "
+                         "src=S2; filled=jurisdiction]")
+    res = _run(tmp_path, provenance=prov, fill={"O3": {"jurisdiction": "US-VA (Virginia)"}})
+    assert res.ok and res.gate_green

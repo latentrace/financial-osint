@@ -1,12 +1,13 @@
 # A release, built here from a v* tag and nowhere else. UNVERIFIED on 2026-11-07: written before the public repository
 # has Actions, so no tag has run it yet.
 #
-# The build job runs the suite and builds the wheel and the project bundle (tools/project_bundle.py, the skills a reader
-# adds to a ChatGPT or Claude project) twice each from the tag's commit, holding only a read token. The publish job
-# waits in the `release` environment for a maintainer's approval, builds both a third time, stops unless all three of
-# each agree byte for byte, writes SHA256SUMS, signs a provenance attestation for both that names this workflow and the
-# commit, and publishes the release with the wheel, the project bundle, SHA256SUMS and the attestation bundle. With immutable releases on, nothing
-# attached can change after that and the tag cannot move.
+# The build job runs the suite and builds the wheel, the project bundle (tools/project_bundle.py, the skills a reader
+# adds to a ChatGPT or Claude project) and the plugin ZIP (tools/plugin_package.py, the plugin folder a reader uploads
+# to Claude) twice each from the tag's commit, holding only a read token. The publish job waits in the `release`
+# environment for a maintainer's approval, builds all three a third time, stops unless all three builds of each agree
+# byte for byte, writes SHA256SUMS, signs a provenance attestation for them that names this workflow and the commit,
+# and publishes the release with the wheel, the project bundle, the plugin ZIP, SHA256SUMS and the attestation bundle.
+# With immutable releases on, nothing attached can change after that and the tag cannot move.
 #
 # Every action is pinned to a full commit with its version in a comment, and every install comes from a hashed lock
 # under .github/requirements/ (tests/test_workflows.py holds both). A value from the event reaches a script through
@@ -34,6 +35,8 @@ jobs:
       sha256: ${{ steps.build.outputs.sha256 }}
       bundle: ${{ steps.bundle.outputs.bundle }}
       bundle_sha256: ${{ steps.bundle.outputs.sha256 }}
+      plugin: ${{ steps.plugin.outputs.plugin }}
+      plugin_sha256: ${{ steps.plugin.outputs.sha256 }}
     defaults:
       run:
         shell: bash
@@ -74,6 +77,15 @@ jobs:
           echo "bundle=$name" >> "$GITHUB_OUTPUT"
           echo "sha256=$digest" >> "$GITHUB_OUTPUT"
           echo "$digest  $name" >> "$GITHUB_STEP_SUMMARY"
+      - name: Build the plugin ZIP twice and compare
+        id: plugin
+        run: |
+          python tools/plugin_package.py --rev HEAD --out plugin_zip/a
+          python tools/plugin_package.py --rev HEAD --out plugin_zip/b
+          read -r digest name < <(python .github/release/release.py same plugin_zip/a plugin_zip/b '*-plugin.zip')
+          echo "plugin=$name" >> "$GITHUB_OUTPUT"
+          echo "sha256=$digest" >> "$GITHUB_OUTPUT"
+          echo "$digest  $name" >> "$GITHUB_STEP_SUMMARY"
 
   publish:
     needs: build
@@ -103,12 +115,16 @@ jobs:
           WANT_WHEEL: ${{ needs.build.outputs.wheel }}
           WANT_BUNDLE_SHA256: ${{ needs.build.outputs.bundle_sha256 }}
           WANT_BUNDLE: ${{ needs.build.outputs.bundle }}
+          WANT_PLUGIN_SHA256: ${{ needs.build.outputs.plugin_sha256 }}
+          WANT_PLUGIN: ${{ needs.build.outputs.plugin }}
         run: |
           export SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)"
           python -m pip wheel --no-deps --no-build-isolation --wheel-dir dist .
           python tools/project_bundle.py --rev HEAD --out dist
+          python tools/plugin_package.py --rev HEAD --out dist
           python .github/release/release.py sums dist SHA256SUMS
-          printf '%s  %s\n' "$WANT_BUNDLE_SHA256" "$WANT_BUNDLE" "$WANT_SHA256" "$WANT_WHEEL" | LC_ALL=C sort -k2 | diff - SHA256SUMS
+          printf '%s  %s\n' "$WANT_BUNDLE_SHA256" "$WANT_BUNDLE" "$WANT_PLUGIN_SHA256" "$WANT_PLUGIN" \
+            "$WANT_SHA256" "$WANT_WHEEL" | LC_ALL=C sort -k2 | diff - SHA256SUMS
           python .github/release/release.py notes "$GITHUB_REF_NAME" notes.md
       - name: Attest the wheel's provenance
         id: attest
@@ -117,14 +133,16 @@ jobs:
           subject-path: |
             dist/*.whl
             dist/*-project.zip
+            dist/*-plugin.zip
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
           BUNDLE: ${{ steps.attest.outputs.bundle-path }}
           WHEEL: ${{ needs.build.outputs.wheel }}
           PROJECT: ${{ needs.build.outputs.bundle }}
+          PLUGIN: ${{ needs.build.outputs.plugin }}
         run: |
           cp "$BUNDLE" "dist/$WHEEL.sigstore.json"
           gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "$GITHUB_REF_NAME" --notes-file notes.md \
-            "dist/$WHEEL" "dist/$PROJECT" SHA256SUMS "dist/$WHEEL.sigstore.json"
+            "dist/$WHEEL" "dist/$PROJECT" "dist/$PLUGIN" SHA256SUMS "dist/$WHEEL.sigstore.json"
           gh release edit "$GITHUB_REF_NAME" --draft=false

@@ -1,0 +1,12 @@
+The Latent Trace mark
+
+The file .claude-plugin/icon.png is the Latent Trace mark. The mark is a trademark of Latent Trace.
+Copyright 2026 Latent Trace. All rights reserved.
+
+The mark is licensed under neither Apache-2.0 nor CC BY 4.0, and no other licence in this repository
+covers it. Neither licence grants a right to use a trademark: Apache-2.0 says so in section 6, and
+CC BY 4.0 in section 2(b)(2).
+
+You may show the mark unchanged to refer to this toolkit, as a plugin directory does when it lists the
+plugin. Any other use, including in a fork or a derived work, needs written permission from Latent Trace,
+info@latentrace.org.

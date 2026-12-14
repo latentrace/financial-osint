@@ -159,11 +159,13 @@ def test_the_plugin_names_the_packages_holder_licence_and_contact():
     assert owner == data["author"]
 
 
-def test_the_marketplace_lists_the_repository_root_as_the_plugin():
+def test_the_marketplace_lists_the_plugin_folder_as_the_plugin():
+    """A marketplace install, and a plugin directory given the path plugin, copy that folder alone
+    (tests/test_plugin_folder.py holds what it carries)."""
     data = json.loads(MARKETPLACE_JSON.read_text(encoding="utf-8"))
     assert data["name"] == PLUGIN_NAME
     assert data["owner"]["name"]
-    assert [(p["name"], p["source"]) for p in data["plugins"]] == [(PLUGIN_NAME, "./")]
+    assert [(p["name"], p["source"]) for p in data["plugins"]] == [(PLUGIN_NAME, "./plugin")]
     assert data["plugins"][0]["displayName"] == DISPLAY_NAME
     assert data["plugins"][0].get("version", pyproject_version()) == pyproject_version()
 

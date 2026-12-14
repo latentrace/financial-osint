@@ -1,7 +1,7 @@
 # Source: The Accountability Project (publicaccountability.org)
 
-**STATE: CATALOGUED, NOT HYDRATED (2026-09-10).** No driver, no kickoff, no canonical
-write. This file is a registry entry recording what exists here. Nothing below has entered `data/*.csv`. Any live pull requires a
+**STATE: CATALOGUED, NOT HYDRATED (2026-09-10; collections page re-read 2026-12-09,
+catalogue row NET-07).** No driver, no kickoff, no canonical write. This file is a registry entry recording what exists here. Nothing below has entered `data/*.csv`. Any live pull requires a
 vetted hydration kickoff first.
 
 ## What it is
@@ -132,6 +132,51 @@ Note that Voter Registration, Property and Licenses are large collections with *
 representation in the Louisiana or US index pages read here**. They are presumably other
 states. Confirm per state before assuming a state index is the whole picture.
 
+### Re-read 2026-12-09 (the whole collections page)
+
+`/datasets/home/` was read in full on 2026-12-09 through the Firecrawl connector (a live
+fetch, HTTP 200; the page's text is 284,349 characters). It lists **359 datasets in 11
+collections**. The full list, one row per dataset with its id, collection, name, range,
+publisher and record count, is `docs/sources/accountability_project_datasets_2026-12-09.csv`.
+Read that file before fetching the page again.
+
+| Collection | Datasets | Records (as the page states) | On 2026-09-10 |
+|---|---|---|---|
+| Money in politics | 105 | 2.1 billion | 1.4 billion |
+| Government Spending | 40 | 292.8 million | 227.3 million |
+| Voter Registration | 41 | 176.1 million | 114.3 million |
+| Property | 38 | 92.2 million | 40.2 million |
+| Nonprofits | 7 | 78.7 million | 59.1 million |
+| Public employees | 47 | 34.6 million | 30.1 million |
+| Licenses | 18 | 26.2 million | 14.5 million |
+| Lobbying | 48 | 11.3 million | 8.8 million |
+| Business Ownership | 4 | 2.3 million | 2.3 million |
+| Compliance | 5 | 803,856 | 803,856 |
+| Medical Facilities | 6 | 212,597 | 212,597 |
+
+What changed since September, from the range and count fields on the page:
+
+- **The large federal sets were refreshed.** Federal campaign contributions (62) now reads
+  2007-2026 with 1,126,717,777 records, against 2007-2023 and 683,175,374. Federal campaign
+  payments (63) reads 2007-2026 with 676,340,392. Prime contracts (375) and prime grants (377)
+  read 2001-2026. Nonprofit directors and employees (76) reads 2014-2026 with 51,090,987, and
+  grants from nonprofits (77) 2014-2026 with 21,039,765. Federal lobbyist work (424) reads
+  1999-2026.
+- **The six Louisiana sets did not move.** Same ranges and same counts as on 2026-09-10.
+- **Age is uneven.** 125 of the 359 ranges end in 2026 or later and 155 end in 2020 or
+  earlier. The screening list (437) is still the 2022 copy, FAA aircraft (466) the 2023 copy
+  and the 1033 transfers (296) end in 2018. A range field is the site's own label and has
+  disagreed with the body text before (see the caveats), so check the entry before relying
+  on a year.
+- **Voter Registration holds 41 state voter files.** These carry private people's names and
+  home addresses. Nothing here is a reason to pull one; any use is a scoping decision first.
+- **The cleaning code's link moved.** Dataset entries now link
+  `https://github.com/The-Accountability-Project-Data/accountability_datacleaning`, not the
+  `irworkshop` path recorded above. Not opened; a repository is Tier D.
+
+The triage of 2026-09-10 stands for the two fronts it read. The refresh matters for a state
+question, where the state's own campaign-finance or lobbying copy may now run to 2026.
+
 ## Join keys
 
 None wired. TAP's own search surface is **name and address**, which is fuzzy by
@@ -157,7 +202,9 @@ snapshots, several of them years stale (see caveats).
 
 ## Quality caveats
 
-- **Staleness is the headline.** Despite a live-looking site, most federal copies are old:
+- **Staleness, as read on 2026-09-10** (the re-read of 2026-12-09 above found the FEC,
+  USAspending, IRS and lobbying sets refreshed to 2026; the rest of this bullet describes the
+  September state). Despite a live-looking site, most federal copies are old:
   FEC through 2023-02-08, USAspending derived sets through end of 2022, OPM federal employee
   status through 2020, 1033 transfers through 2018-06-30, NPI as of 2018-12-24, Plum Book
   2020 edition. The IRS nonprofit sets are the freshest, refreshed to 2025.

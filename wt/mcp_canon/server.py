@@ -47,7 +47,8 @@ columns on a Person row (IDENTITY_COLUMNS) come back only when the SQL names the
 passes `identity: true`; otherwise each value reads WITHHELD and the answer lists the columns.
 Identity work is Tier 3 and stays in session, so a subagent never needs them, and the
 session asks by name. `id_provenance` is among them because each of its entries repeats the
-identifier value it records.
+identifier value it records, and `attr_provenance` because each `conflicting` entry carries a second
+value for an attribute, a Person's address among them.
 
 The identity rule is held by value as well as by column. Live canon's
 `id_provenance` repeats the number it records and `innCode` values recur inside `notes`, so a
@@ -107,7 +108,7 @@ INSTRUCTIONS = (
     "Ask for a count or a group-by before rows, and name the columns you need: answers stop at a "
     "character ceiling (max_chars, default 20000) and say how many rows were held back. A Person's "
     "identity data (address, address_normalized, idNumber, innCode, ogrnCode, taxNumber, "
-    "nationality, id_provenance) reads <withheld> in every column of every table unless the SQL "
+    "nationality, id_provenance, attr_provenance) reads <withheld> in every column of every table unless the SQL "
     "names the column or the call passes identity: true."
 )
 DEFAULT_ROWS, MAX_ROWS, TIME_LIMIT_S = 50, 500, 5.0
@@ -115,8 +116,10 @@ MIN_CHARS, DEFAULT_CHARS, MAX_CHARS = 1000, 20000, 100000
 # id_provenance repeats each identifier it records (`idNumber:TR:<value> tie=...`, the format in
 # docs/ER_Anchor_Taxonomy.md), so it is withheld whole: a mask on the value alone would fail open
 # on the first entry written in another shape.
+# attr_provenance is withheld whole for the same reason: a `conflicting` entry carries its value,
+# URL-quoted, so a mask on the plain value would miss it.
 IDENTITY_COLUMNS = ("address", "address_normalized", "idNumber", "innCode", "ogrnCode",
-                    "taxNumber", "nationality", "id_provenance")
+                    "taxNumber", "nationality", "id_provenance", "attr_provenance")
 WITHHELD = "<withheld>"
 # Values scrubbed from every cell of a default answer: unique identifiers, and addresses long enough
 # not to match ordinary text. nationality (a two-letter code) is held by column only.

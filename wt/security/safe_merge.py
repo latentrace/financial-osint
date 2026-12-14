@@ -13,7 +13,8 @@ The caller supplies the adjudicated plan. Nothing here decides an identity:
                 segment naming the victim. Victims of one survivor may share a line; it lands once.
   fill          {victim: [cols]} copies the victim's value into an EMPTY survivor cell (skipped and
                 reported when the cell is populated), or {victim: {col: value}} writes a normalized
-                value there (refused when the cell is populated: addendum only).
+                value there (refused when the cell is populated: addendum only). attr_provenance is
+                never a fill column: the fold carries it (below).
   do_not_carry  {victim: [cols]}: the victim's values in these columns never reach a non-notes cell
                 of the survivor (an LEI joined by name to a namesake, a foreign jurisdiction).
   union_cols    "|"-list columns unioned victim -> survivor; default alias and topics, minus each
@@ -37,7 +38,13 @@ The caller supplies the adjudicated plan. Nothing here decides an identity:
 
 What it does: folds each victim into its survivor (fill, union, carried notes, the provenance line; an
 edge survivor takes the pair's maximum tier and the union of source_ids, merge_leg4's clean_edges
-convention), drops the victim rows, then remaps victim ids in the pointer columns of every remaining
+convention). Where nodes_v2 has attr_provenance, a copy fill also carries the victim's
+entries for that column, the one crediting the value and any `conflicting` one, appended to the
+survivor's cell in the victim's order. A cell the survivor already held, a column the
+plan does not fill, and a "set" fill carry none: a normalized value is a new write, and its source is the
+caller's to name (the [MERGED ...] line can carry src=S### and filled=<column>; the staged gate's check #8
+refuses it otherwise). A filled covered cell whose victim holds no crediting entry is listed in the
+report's attr_unentried. Then it drops the victim rows, then remaps victim ids in the pointer columns of every remaining
 row (edge source, target and source_ids; canonical_node_id; key_identifier) and in third-party notes.
 A survivor's notes are exempt for its own victims (they hold the provenance), and a [MERGED ...] or
 [DEDUP ...] segment anywhere is a dated record of what happened, kept as written.
@@ -46,7 +53,8 @@ What it asserts BEFORE any write (verify_merge, run again over the re-read files
 per-file delta, all five files named; every non-victim row present in its original order with the
 added rows after it; every changed cell in the set the plan allows, and a third-party cell equal to the
 remap of its old value; fills only into empty cells; no union token dropped; survivor notes append
-only; no do-not-carry value carried; zero residual victim references outside survivor notes and
+only; the survivor's attr_provenance is its old cell plus exactly the entries the fold carries, and a
+victim whose entries it carries parses under ADR-045's grammar; no do-not-carry value carried; zero residual victim references outside survivor notes and
 provenance segments; exactly one new provenance line per victim; no touched edge in a (source, target,
 verb) duplicate or turned into a self-loop. Then: each changed file round-trips byte-identical through
 csv (else the write would re-quote rows it never touched), gate.py GREEN over the staged five files,
@@ -67,6 +75,7 @@ import pathlib
 import re
 from collections import namedtuple
 
+from wt.checkers import attr_source
 from wt.security import contract_digest, gate, stranded_id
 from wt.security.safe_apply import (SafeApplyRefused, read_rows, refuse_packaged_canon, revert, scan_branches,
                                     stage_and_gate, write_bak, write_receipt, write_rows)
@@ -76,7 +85,8 @@ ROW_FILES = ("nodes_v2.csv", "documents_v2.csv", "deals_v2.csv")   # rows an edg
 EDGE_FILES = ("edges_v2.csv", "edges_v2_leaf.csv")
 ID_COL = stranded_id.ID_COL
 POINTER_COLS = ("source", "target", "source_ids", "canonical_node_id", "key_identifier")
-UNION_FORBIDDEN = set(POINTER_COLS) | {"id", "edge_id", "notes", "tier", "status", "name", "schema"}
+ATTR_PROVENANCE = attr_source.ATTR_PROVENANCE   # the fold owns it: never a fill or union column
+UNION_FORBIDDEN = set(POINTER_COLS) | {"id", "edge_id", "notes", "tier", "status", "name", "schema", ATTR_PROVENANCE}
 TIER_RANK = {"lead": 0, "tentative": 1, "corroborated": 2, "ground_truth": 3}
 VERB_COL = "relationship_canonical"
 PROV_START_RE = re.compile(r"\[(?:MERGED|DEDUP)\b")
@@ -309,6 +319,18 @@ def plan_merge(canon, *, nodes=None, edges=None, provenance=None, fill=None, do_
         if bad:
             errs.append("fill for %s names column(s) it may not fill: %s" % (v, ", ".join(bad)))
             continue
+        if ATTR_PROVENANCE in cmap:
+            errs.append("fill for %s names %s, which is carried by the fold for each cell it fills"
+                        % (v, ATTR_PROVENANCE))
+            continue
+        if (mode == "copy" and ATTR_PROVENANCE in cols[f] and kind.get(v) == "row"
+                and set(cmap) & set(attr_source.ATTR_COLUMNS)):
+            try:
+                attr_source.parse_attr_provenance(rows[f][v][cols[f][ATTR_PROVENANCE]])
+            except ValueError as e:
+                errs.append("%s's %s does not parse (%s); the fold cannot carry its entries"
+                            % (v, ATTR_PROVENANCE, e))
+                continue
         dnc = sorted(set(cmap) & set(do_not_carry.get(v, ())))
         if dnc:
             errs.append("fill for %s names do-not-carry column(s) %s" % (v, ", ".join(dnc)))
@@ -449,6 +471,42 @@ def _updates_for(plan, f, rid):
     return upd.get(rid, {}) if plan.update_file.get(rid) == f else {}
 
 
+def _attr_carry(plan, crow, cols, f, s):
+    """(cell, unentried): survivor `s`'s attr_provenance after the fold, and the covered cells it fills
+    from a victim holding no crediting entry, as (file, survivor, column, victim). Replays the fill in
+    plan order over the canon rows `crow`, as build_merge does: a copy fill lands only in a cell still
+    empty, so a later victim's value, and its entries, stay behind. Shared by build_merge and
+    verify_merge. ADR-045; F4 of an earlier job."""
+    c = cols[f]
+    old = crow[f][s][c[ATTR_PROVENANCE]]
+    cur = {col: crow[f][s][i] for col, i in c.items()}
+    have = set(attr_source.split_entries(old))
+    carried, unentried = [], []
+    for v in plan.victims_of.get((f, s), ()):
+        mode, cmap = plan.fills.get(v, ("copy", {}))
+        vr = crow[f][v]
+        filled = []
+        for col, val in cmap.items():
+            if mode == "set":
+                cur[col] = val
+            elif vr[c[col]] and not cur[col]:
+                cur[col] = vr[c[col]]
+                filled.append(col)
+        filled = [col for col in filled if col in attr_source.ATTR_COLUMNS]
+        if not filled:
+            continue
+        cell = vr[c[ATTR_PROVENANCE]]
+        for e in attr_source.split_entries(cell):
+            if attr_source.entry_column(e) in filled and e not in have:
+                have.add(e)
+                carried.append(e)
+        credits = {e.column for e in attr_source.parse_attr_provenance(cell) if e.tie != "conflicting"}
+        unentried += [(f, s, col, v) for col in filled if col not in credits]
+    if not carried:
+        return old, unentried
+    return "; ".join(([old.strip()] if old.strip() else []) + carried), unentried
+
+
 # --------------------------------------------------------------------------- build
 
 def build_merge(canon, plan):
@@ -494,10 +552,15 @@ def build_merge(canon, plan):
         f = plan.file_of[s]
         for col, vals in cmap.items():
             rows[f][s][cols[f][col]] = _union(rows[f][s][cols[f][col]], list(vals))
+    unentried = []
+    for (f, s) in plan.victims_of:
+        if f in ROW_FILES and ATTR_PROVENANCE in cols[f]:
+            rows[f][s][cols[f][ATTR_PROVENANCE]], miss = _attr_carry(plan, crow, cols, f, s)
+            unentried += miss
 
     mapping, rx = plan.survivor_of, plan.rx
     report = {"dropped": {}, "added": {}, "touched_edges": {}, "fills_skipped": skipped,
-              "history_kept": [], "updated": {}}
+              "history_kept": [], "updated": {}, "attr_unentried": unentried}
     for e in (getattr(plan, "update", None) or {}):
         report["updated"].setdefault(plan.update_file[e], []).append(e)
     for f in FILES:
@@ -610,6 +673,8 @@ def verify_merge(canon, result, plan, expected_deltas):
                         errs.append("%s: survivor notes are not append-only" % where)
                 elif role == "edge" and col in ("tier", "source_ids"):
                     pass   # value checked below, changed or not
+                elif role == "row" and col == ATTR_PROVENANCE:
+                    pass   # the fold's carry, checked below, changed or not
                 elif col in unionc:
                     old, new = set(filter(None, b[i].split("|"))), set(filter(None, a[i].split("|")))
                     src = set(plan.union_add.get(rid, {}).get(col, ()))
@@ -658,6 +723,11 @@ def verify_merge(canon, result, plan, expected_deltas):
             for col, vals in plan.union_add.get(s, {}).items():
                 if set(filter(None, vals)) - set(sa[c[col]].split("|")):
                     errs.append("%s %s.%s is missing the plan's added value(s)" % (f, s, col))
+            if ATTR_PROVENANCE in c:
+                want, _ = _attr_carry(plan, crow, cols, f, s)
+                if sa[c[ATTR_PROVENANCE]] != want:
+                    errs.append("%s %s.%s is %r, the fold carries %r"
+                                % (f, s, ATTR_PROVENANCE, sa[c[ATTR_PROVENANCE]], want))
         want_fill = {}
         for v in vs:
             mode, cmap = plan.fills.get(v, ("copy", {}))

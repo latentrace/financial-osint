@@ -1,0 +1,69 @@
+# The files the Claude plugin carries in plugin/. The release's export copies each one there, byte for byte, at the
+# same relative path, and tests/test_plugin_folder.py holds every copy equal to the file at the root. Edit a file at
+# the root, then copy it to plugin/ at the same path.
+#
+# A plugin directory installs only the plugin's own folder, so that folder holds what the plugin uses: the manifest
+# and icon, the README the directory lists, the licence files, the sixteen skills the manifest lists (their evals stay
+# at the root), the hooks and the three guard files they load, and the documents the skills and the README name. The
+# toolkit's code under tools/ and wt/, its tests and its demo data stay at the root: a skill step that runs them needs
+# a clone of this repository and the command-line install. The root keeps every file listed here, so Codex's and
+# Antigravity's routes and the root plugin.json read the repository as before.
+#
+# One glob a line. A line that starts with ! leaves out what the lines above it named.
+
+.claude-plugin/plugin.json
+.claude-plugin/icon.png
+README.md
+LICENSE
+LICENSE-docs
+NOTICE
+REUSE.toml
+LICENSES/**
+
+skills/lt-catalogue/**
+skills/lt-courtlistener-litigation/**
+skills/lt-editorial-judge/**
+skills/lt-entity-resolution/**
+skills/lt-ftm-schema/**
+skills/lt-graph-mutation/**
+skills/lt-hydration-kickoff/**
+skills/lt-investigation-scoping/**
+skills/lt-invisible-writing/**
+skills/lt-legal-desk/**
+skills/lt-legal-research/**
+skills/lt-prepublication-review/**
+skills/lt-registry-kit/**
+skills/lt-research-triage/**
+skills/lt-reverse-engineering/**
+skills/lt-task-cards/**
+!skills/*/evals/**
+
+hooks/**
+tools/hooks/pretooluse_guard.py
+tools/hooks/stop_commit_claim_guard.py
+tools/hooks/stop_handback_guard.py
+
+docs/PROJECT_INSTRUCTIONS.md
+docs/plugin.md
+docs/codex.md
+docs/antigravity.md
+docs/skills.md
+docs/project.md
+docs/catalogue_server.md
+docs/precautions.md
+docs/Network.md
+docs/Security_Review.md
+docs/Threat_Model.md
+docs/reading_legs.md
+docs/worked_hypothesis_brief.md
+docs/sources/Data_Catalogue.md
+docs/sources/COURTLISTENER_README.md
+docs/sources/FLIGHTRADAR24_README.md
+docs/sources/ONCHAIN_README.md
+docs/ER_Anchor_Taxonomy.md
+docs/Editorial_Judge_Reference.md
+docs/FtM_Schema_Map_2026-06-15.md
+docs/Investigation_Records_Map.md
+docs/ftm_model_reference.md
+inputs/vocab/relationship_canonical.csv
+demo/CASE.md

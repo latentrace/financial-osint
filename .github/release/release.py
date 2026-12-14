@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parents[2]
 TAG_RE = re.compile(r"v(\d+)\.(\d+)\.(\d+)", re.ASCII)
 # What runs on a person's machine without a command from them, or decides what does: the plugin's hooks, the guard
 # files they load by path, its manifests, and any project settings. A release that changes one of these says so first.
-WATCHED = ("hooks/", "tools/hooks/", ".claude-plugin/", ".claude/")
+WATCHED = ("plugin/", "hooks/", "tools/hooks/", ".claude-plugin/", ".claude/")
 
 
 def _git(*args, root=ROOT):
@@ -52,9 +52,9 @@ def sha256(path):
     return h.hexdigest()
 
 
-# What a release attaches and SHA256SUMS lists: the wheel, and the project bundle (tools/project_bundle.py) a reader adds
-# to a ChatGPT or Claude project.
-ASSETS = ("*.whl", "*-project.zip")
+# What a release attaches and SHA256SUMS lists: the wheel, the project bundle (tools/project_bundle.py) a reader adds
+# to a ChatGPT or Claude project, and the plugin ZIP (tools/plugin_package.py) a reader uploads to Claude.
+ASSETS = ("*.whl", "*-project.zip", "*-plugin.zip")
 
 
 def wheel_in(folder, pattern="*.whl"):
@@ -101,17 +101,17 @@ def notes(tag, root=ROOT):
     since = "since %s" % prev if prev else "in this first release"
     lines = ["## What runs on your machine", ""]
     if changes:
-        lines.append("Files under `hooks/`, `tools/hooks/`, `.claude-plugin/` and `.claude/` that changed %s. These decide "
+        lines.append("Files under `plugin/`, `hooks/`, `tools/hooks/`, `.claude-plugin/` and `.claude/` that changed %s. These decide "
                      "what runs at each session start, each shell command and each stop, so read them before you "
                      "update:" % since)
         lines.append("")
         lines += ["- `%s`" % c for c in changes]
     else:
-        lines.append("No file under `hooks/`, `tools/hooks/`, `.claude-plugin/` or `.claude/` changed %s." % since)
+        lines.append("No file under `plugin/`, `hooks/`, `tools/hooks/`, `.claude-plugin/` or `.claude/` changed %s." % since)
     lines += ["", "## Check what you downloaded", "",
               "```",
               "sha256sum -c SHA256SUMS",
-              "gh attestation verify <the wheel or the project bundle> --repo latentrace/financial-osint",
+              "gh attestation verify <the wheel, the project bundle or the plugin ZIP> --repo latentrace/financial-osint",
               "```", ""]
     return "\n".join(lines)
 

@@ -3,11 +3,11 @@
 The plugin puts this toolkit's skills, data catalogue and method documents in reach of a Claude Code session in any folder, with two guardrails running: an injection gate and a commit-claim guard. It takes two commands inside Claude Code, the same two on Windows and macOS:
 
 ```text
-/plugin marketplace add latentrace/financial-osint@v0.2.1
+/plugin marketplace add latentrace/financial-osint@v0.2.2
 /plugin install latentrace@latentrace
 ```
 
-The `@v0.2.1` pins the plugin to that release, as [Which version you get](#which-version-you-get) explains.
+The `@v0.2.2` pins the plugin to that release, as [Which version you get](#which-version-you-get) explains.
 
 So far their command-line forms have run with Claude Code 2.1.310 on Windows, from a local copy of this repository. They have not yet run from the public address or on macOS, and the `/plugin` forms on this page come from Claude Code's documentation.
 
@@ -15,13 +15,13 @@ You need Claude Code and Git. Adding the marketplace clones this repository, and
 
 ## What arrives
 
-- **The skills.** Sixteen skills named `lt-*`, which Claude Code loads when a request fits one. Their listing adds about 2,400 tokens to every session. `lt-catalogue` answers where a record lives. Four more sit in `skills/` and do not load by themselves, because they serve work on this repository itself: `lt-terminal-jobs`, `lt-session-wrap`, `lt-machine-setup` and `lt-deck`. A session reads one as a file when a task names it. Where the plugin is installed from a plugin directory, those four also appear as commands you can run by name, and their descriptions stay out of the session until you do.
-- **The documents.** The plugin's folder is this whole repository, about 9 MB, so `docs/sources/Data_Catalogue.md`, the method documents and `AGENTS.md` are all there. A notice at the start of each session tells the model where that folder is.
+- **The skills.** Sixteen skills named `lt-*`, which Claude Code loads when a request fits one. Their listing adds about 2,400 tokens to every session. `lt-catalogue` answers where a record lives. Four more sit in this repository's `skills/` and stay out of the plugin, because they serve work on this repository itself: `lt-terminal-jobs`, `lt-session-wrap`, `lt-machine-setup` and `lt-deck`. A session in a clone reads one as a file when a task names it.
+- **The documents.** The plugin's folder is `plugin/` in this repository. It holds the skills, the hooks, the documents the skills read, such as `docs/sources/Data_Catalogue.md` and the method documents, and the licence files, each a copy of the file at the same path in the repository's root, and `tools/plugin_files.txt` lists them. The toolkit's code under `tools/` and `wt/` is not in it. A notice at the start of each session tells the model where the folder is, and that a step that runs the toolkit's code needs a clone of this repository.
 - **The guardrails.** The injection gate reads shell commands before they run, and the commit-claim guard reads a reply as it ends.
 
 The plugin holds no server and no command-line tool, and it loads no sub-agent. The two reading legs under `.claude/agents/` load in a clone, and [their page](reading_legs.md) says how to bring them into your own project. Commands in the skills that import the `wt` package need the toolkit's command-line install, and [the catalogue server](catalogue_server.md) has its own setup. The rules on canonical tables and the interpreter pin apply to a clone of this repository, not to your project, so the plugin does not enforce them.
 
-The first time a skill reads a file in the toolkit's folder, Claude Code asks you, because the folder sits outside your project. The prompt offers to allow that file's folder for the session. `/add-dir` with the toolkit's path allows all of it at once. A session started with `claude -p` cannot ask, and the read fails unless you pass `--add-dir` with the path. The session notice gives the model the path, so you can ask for it.
+The first time a skill reads a file in the plugin's folder, Claude Code asks you, because the folder sits outside your project. The prompt offers to allow that file's folder for the session. `/add-dir` with the toolkit's path allows all of it at once. A session started with `claude -p` cannot ask, and the read fails unless you pass `--add-dir` with the path. The session notice gives the model the path, so you can ask for it.
 
 ## The guardrails need Python
 
@@ -77,7 +77,7 @@ In a clone, the project's own hooks run as well. They are stricter: they also re
 
 Adding the marketplace at a tag, as above, checks out that release, and it stays that release while the repository's tag ruleset keeps the tag from moving. Claude Code 2.1.310 did this in a test on a public repository, and its own update left the install on the tag's commit. Without the tag, an install takes this repository's default branch as it stands that day, and each update brings whatever the branch holds then, hooks included.
 
-To move to a newer release, read that release's notes first. Each release lists every file it changed under `hooks/`, `tools/hooks/`, `.claude-plugin/` and `.claude/`, which decide what runs at each session start, each shell command and each stop. Then add the marketplace again at the new tag:
+To move to a newer release, read that release's notes first. Each release lists every file it changed under `plugin/`, `hooks/`, `tools/hooks/`, `.claude-plugin/` and `.claude/`, which decide what runs at each session start, each shell command and each stop. Then add the marketplace again at the new tag:
 
 ```text
 /plugin marketplace remove latentrace

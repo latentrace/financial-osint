@@ -119,20 +119,25 @@ def test_the_walk_through_is_numbered_and_needs_no_terminal():
         assert command not in body, command
 
 
-def test_the_walk_through_downloads_this_release_and_no_branch():
-    zips = re.findall(r"\(https://github\.com/latentrace/financial-osint/archive/([^)]+)\)", README)
-    assert zips == ["refs/tags/v%s.zip" % VERSION]
-    assert "v%s ZIP" % VERSION in desktop()
+def test_the_walk_through_downloads_this_releases_plugin_zip_and_no_branch():
+    """The upload takes the plugin ZIP the release attaches (tools/plugin_package.py), not GitHub's archive of the tag,
+    which holds the root's manifest and the plugin folder's copy."""
+    assert not re.findall(r"\(https://github\.com/latentrace/financial-osint/archive/([^)]+)\)", README)
+    zips = re.findall(r"\(https://github\.com/latentrace/financial-osint/releases/download/([^)]+)\)", desktop())
+    assert zips == ["v%s/latentrace-%s-plugin.zip" % (VERSION, VERSION)]
+    assert "v%s plugin ZIP" % VERSION in desktop()
 
 
-def test_the_tree_is_one_the_upload_takes():
-    """Anthropic's pages on uploads (read 2026-11-24): one manifest, at the top of the archive or one folder down, no
-    top-level bin/, at most 5,000 files and 200 MB. GitHub's archive of a tag holds the tree under one folder."""
-    made = {".git", "__pycache__", ".pytest_cache", "work"}
-    files = [p for p in ROOT.rglob("*") if p.is_file() and not made & set(p.relative_to(ROOT).parts)]
+def test_the_plugin_folder_is_one_the_upload_takes():
+    """Anthropic's pages on uploads (read 2026-12-13): an archive that holds one .claude-plugin/plugin.json, at its top
+    or inside a single folder, at most 5,000 files and 200 MB. The plugin ZIP is the plugin folder with its manifest at
+    the top."""
+    made = {"__pycache__", ".pytest_cache"}
+    folder = ROOT / "plugin"
+    files = [p for p in folder.rglob("*") if p.is_file() and not made & set(p.relative_to(folder).parts)]
     manifests = [p for p in files if p.parts[-2:] == (".claude-plugin", "plugin.json")]
-    assert manifests == [ROOT / ".claude-plugin" / "plugin.json"]
-    assert not (ROOT / "bin").exists()
+    assert manifests == [folder / ".claude-plugin" / "plugin.json"]
+    assert not (folder / "bin").exists()
     assert len(files) <= 5000
     assert sum(p.stat().st_size for p in files) <= 200 * 1024 * 1024
 

@@ -2,10 +2,10 @@
 # prepare_commit.sh - stage AND pathspec-commit a SCOPED set of paths, ATOMICALLY.
 # Runs from the maintainer's terminal (where git works), never the sandbox.
 #
-# Why atomic (2026-06-25): the terminal and Cowork lanes share ONE git index; a bare
+# Why atomic: the terminal and Cowork lanes share ONE git index; a bare
 # `git commit` commits the WHOLE index, so leaving files staged-and-waiting lets a
-# concurrent terminal job or the harness auto-commit sweep them under the wrong message
-# (the recurring commit-scope sweep, fd2cd7a/fadfa53). Staging + committing BY PATHSPEC
+# concurrent terminal job or the harness auto-commit sweep them under the wrong message.
+# Staging + committing BY PATHSPEC
 # in one run keeps the shared index clean: nothing lingers staged, only the named paths
 # land. Pathspec drops any file you forget to enumerate, so list EVERY file this commit
 # owns. Refuses -A / "." (CRLF/LF phantom churn across data/*.csv).

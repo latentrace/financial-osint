@@ -34,9 +34,11 @@ def text_files(root):
 
 
 def test_no_private_graph_identifier_outside_the_demo_graph():
+    """plugin/ holds byte-for-byte copies of root files (tests/test_plugin_folder.py), so a copy keeps its root file's
+    place in ID_SPACE, and a file under plugin/ that copies no such path is read like any other."""
     hits = []
     for rel, text in text_files(ROOT):
-        if rel.startswith(ID_SPACE):
+        if rel.startswith(ID_SPACE) or (rel.startswith("plugin/") and rel[len("plugin/"):].startswith(ID_SPACE)):
             continue
         for n, line in enumerate(text.split("\n"), 1):
             for m in PATTERN.finditer(line):

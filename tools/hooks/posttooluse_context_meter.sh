@@ -8,7 +8,7 @@
 # session holds. It never blocks a call, and any error ends with exit 0. If NO interpreter is found,
 # exits 0 silently.
 #
-# Wired into .claude/settings.json by docs/security/patches/2026-10-31-context-meter-hook.patch.
+# Wired into .claude/settings.json.
 S="${CLAUDE_PROJECT_DIR:-.}/tools/context_meter.py"
 if command -v py >/dev/null 2>&1; then exec py -3.13 "$S" --hook
 elif command -v python3 >/dev/null 2>&1; then exec python3 "$S" --hook

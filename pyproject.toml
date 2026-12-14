@@ -8,7 +8,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "latentrace-toolkit"
-version = "0.2.1"
+version = "0.2.2"
 description = "The method, schema, source catalogue, guardrails and tools for accountability work with public records."
 readme = "README.md"
 requires-python = ">=3.13"

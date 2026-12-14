@@ -74,6 +74,10 @@ def main():
                "docs/PROJECT_INSTRUCTIONS.md, are relative to that folder and not to the working directory. Commands in "
                "those skills that import the wt package need the toolkit's command-line install, which docs/plugin.md "
                "describes." % root)
+    if not os.path.isfile(os.path.join(ROOT, "tools", "lt.py")):
+        context += (" This folder is the plugin's own: it holds the skills, the documents they read and the guardrails, "
+                    "and not the toolkit's code under tools/ and wt/. A step that runs that code needs a clone of "
+                    "https://github.com/latentrace/financial-osint, so say so instead of looking for the file here.")
     output = {"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": context}}
     off = guards_off()
     if off:

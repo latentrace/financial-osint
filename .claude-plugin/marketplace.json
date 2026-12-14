@@ -9,7 +9,7 @@
     {
       "name": "latentrace",
       "displayName": "Latent Trace",
-      "source": "./",
+      "source": "./plugin",
       "description": "Skills, a data catalogue and method documents for accountability work with public records, with an injection gate and a commit-claim guard.",
       "skills": [
         "./skills/lt-catalogue",

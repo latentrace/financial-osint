@@ -62,7 +62,8 @@ def apply_diff(nodes, diff, today):
             new_val, outcome = _add_regnum(out.at[i, "registrationNumber"], scheme, num)
             if outcome == "filled":
                 out.at[i, "registrationNumber"] = new_val
-                add = f"[ENRICHED {today}: src={src}; {scheme}:{num}; URL={url}]"
+                # filled= names the column the value went into (the commit boundary checks it)
+                add = f"[ENRICHED {today}: src={src}; {scheme}:{num}; filled=registrationNumber; URL={url}]"
             elif outcome == "already_present":
                 add = f"[ENRICHED {today}: src={src}; {scheme}:{num} already present]"
             else:

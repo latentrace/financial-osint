@@ -31,7 +31,7 @@ HASH_LINE = re.compile(r"^\s+--hash=sha256:[0-9a-f]{64}(?:\s+\\)?$")
 TRIGGERS = ("push", "pull_request", "workflow_dispatch")
 ON_KEY = re.compile(r"""^(["']?)on\1\s*:(.*)$""")
 # The paths where one merged change runs on every user's machine or decides what ships (CODEOWNERS says why).
-OWNED = ("/.github/", "/hooks/", "/.claude-plugin/", "/.claude/", "/tools/hooks/", "/tools/security/", "/docs/sources/",
+OWNED = ("/.github/", "/plugin/", "/hooks/", "/.claude-plugin/", "/.claude/", "/tools/hooks/", "/tools/security/", "/docs/sources/",
          "/pyproject.toml", "/requirements-test.txt", "/requirements-render.txt", "/CODEOWNERS")
 
 
@@ -263,7 +263,7 @@ def test_the_plugin_comes_from_the_marketplace_s_own_ref():
     """A marketplace added at a tag (`marketplace add latentrace/financial-osint@v0.2.0`) reads its plugins at that tag. A plugin
     source naming another repository or branch would install from there whatever the person pinned."""
     plugins = json.loads((ROOT / ".claude-plugin" / "marketplace.json").read_text(encoding="utf-8"))["plugins"]
-    assert [p["source"] for p in plugins] == ["./"]
+    assert [p["source"] for p in plugins] == ["./plugin"]
 
 
 def test_code_owners_name_the_paths_that_run_on_a_user_s_machine():

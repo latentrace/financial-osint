@@ -56,6 +56,27 @@ def test_matched_appends_enriched_note_preserving_prior_notes(nodes):
     assert "CIK=0001700000" in note and "S90401" in note
 
 
+def test_the_fill_tag_names_its_column_for_the_commit_boundary(nodes):
+    """ADR-045: the tag a fill appends credits the value at tools/commit_canon.py's attribute check."""
+    from wt.checkers.attr_source import credited
+    before = _row(nodes, "O93974")["notes"]
+    diff = [{"org_id": "O93974", "status": "matched", "cik": "0001700000",
+             "source_id": "S90401", "source_url": "https://www.sec.gov/x"}]
+    after = _row(apply_diff(nodes, diff, TODAY), "O93974")["notes"]
+    assert credited("registrationNumber", after[len(before):])
+
+
+def test_the_opencorporates_fill_tag_names_its_column_too(nodes):
+    from wt.checkers.attr_source import credited
+    from wt.sources.opencorporates.apply import apply_diff as oc_apply
+    before = _row(nodes, "O93974")["notes"]
+    diff = [{"org_id": "O93974", "status": "matched", "scheme": "US-DE", "company_number": "1234567",
+             "source_id": "S90402", "source_url": "https://opencorporates.com/x"}]
+    out = _row(oc_apply(nodes, diff, TODAY), "O93974")
+    assert "US-DE:1234567" in out["registrationNumber"]
+    assert credited("registrationNumber", out["notes"][len(before):])
+
+
 def test_no_match_leaves_external_ids_empty_but_records_attempt(nodes):
     diff = [{"org_id": "O93984", "status": "no_match", "cik": "",
              "reject_reasons": ["sibling_numeral:['ii']"]}]

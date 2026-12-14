@@ -1,0 +1,34 @@
+{
+  "name": "latentrace",
+  "displayName": "Latent Trace",
+  "version": "0.2.2",
+  "description": "Skills, a data catalogue and method documents for accountability work with public records, with an injection gate and a commit-claim guard.",
+  "author": {
+    "name": "Latent Trace",
+    "email": "info@latentrace.org"
+  },
+  "homepage": "https://latentrace.org/toolkit",
+  "repository": "https://github.com/latentrace/financial-osint",
+  "license": "Apache-2.0 AND CC-BY-4.0 AND MIT AND OFL-1.1 AND LicenseRef-LatentTrace-Mark",
+  "icon": "./.claude-plugin/icon.png",
+  "documentationUrl": "https://latentrace.org/toolkit",
+  "privacyPolicyUrl": "https://latentrace.org/privacy",
+  "skills": [
+    "./skills/lt-catalogue",
+    "./skills/lt-courtlistener-litigation",
+    "./skills/lt-editorial-judge",
+    "./skills/lt-entity-resolution",
+    "./skills/lt-ftm-schema",
+    "./skills/lt-graph-mutation",
+    "./skills/lt-hydration-kickoff",
+    "./skills/lt-investigation-scoping",
+    "./skills/lt-invisible-writing",
+    "./skills/lt-legal-desk",
+    "./skills/lt-legal-research",
+    "./skills/lt-prepublication-review",
+    "./skills/lt-registry-kit",
+    "./skills/lt-research-triage",
+    "./skills/lt-reverse-engineering",
+    "./skills/lt-task-cards"
+  ]
+}

@@ -7,7 +7,7 @@
 # It never blocks a call or stops a turn; an error prints one line of context naming it, and
 # every path exits 0. If NO interpreter is found, exits 0 silently.
 #
-# Wired into .claude/settings.json by docs/security/patches/2026-10-27-session-pins-hooks.patch.
+# Wired into .claude/settings.json.
 S="${CLAUDE_PROJECT_DIR:-.}/tools/session_pins.py"
 if command -v py >/dev/null 2>&1; then exec py -3.13 "$S" subagent --hook
 elif command -v python3 >/dev/null 2>&1; then exec python3 "$S" subagent --hook

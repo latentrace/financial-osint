@@ -22,6 +22,7 @@ from pathlib import Path
 import pandas as pd
 
 from wt import money, paths
+from wt.checkers import attr_source
 
 GateResult = namedtuple("GateResult", ["green", "failures", "lines"])
 
@@ -50,12 +51,14 @@ def _col(df, name):
     return df[name] if name in df.columns else pd.Series([], dtype=str)
 
 
-def run_checks(frames, baseline=None):
+def run_checks(frames, baseline=None, attr_baseline=None):
     """Run the structural invariants. Returns GateResult(green, failures, lines).
 
     `baseline` is the edge rows already in canon, for the fold check in #7: a mapping
     edge_id -> (relationship_canonical, amountUsd), or one such mapping per edge file name.
-    None reads it from the committed canon at git HEAD (head_baseline)."""
+    None reads it from the committed canon at git HEAD (head_baseline).
+    `attr_baseline` is the node rows already in canon, for the attribute-source check in #8: a
+    mapping node id -> row dict (nodes_rows). None reads it from git HEAD (head_nodes_baseline)."""
     n = frames["nodes_v2.csv"]
     e = frames["edges_v2.csv"]
     el = frames["edges_v2_leaf.csv"]
@@ -181,6 +184,20 @@ def run_checks(frames, baseline=None):
         ff, fl = fold_check(frames, baseline)
     failures += ff
     lines += fl
+
+    # 8. a node attribute value names its source (its BOUNDARY leg at the stage). A cell in attr_source.ATTR_COLUMNS that the stage fills or changes, against
+    #    the committed canon at git HEAD (or the live canon where git cannot read HEAD), names its
+    #    Document in what the stage adds, or the gate is RED. tools/commit_canon.py runs the same check
+    #    over HEAD and the index at the commit, so a run now learns of a missing source when it stages.
+    if attr_baseline is None:
+        base, source = head_nodes_baseline(), "git HEAD"
+        if base is None:
+            base, source = live_nodes_baseline(), "live canon"
+        af, al = attr_check(frames, base, from_head=True, source=source)
+    else:
+        af, al = attr_check(frames, attr_baseline)
+    failures += af
+    lines += al
 
     return GateResult(not failures, failures, lines)
 
@@ -326,6 +343,82 @@ def fold_check(frames, baseline, from_head=False, source="git HEAD"):
                             "money, with no [FOLD: <reason>] in notes: %s"
                             % (label, len(found), ", ".join("%s (%s)" % (f.row_id, f.value)
                                                             for f in found[:8])))
+    return failures, lines
+
+
+def nodes_rows(df):
+    """{node id: row dict} from a loaded nodes frame (load(), or a baseline read the same way)."""
+    if "id" not in df.columns:
+        return {}
+    return {r["id"]: r for r in df.to_dict("records")}
+
+
+def _nodes_frame(source):
+    """A nodes file read exactly as load() reads one, so the two sides of check #8 agree cell for cell."""
+    return pd.read_csv(source, dtype=str).fillna("")
+
+
+_HEAD_NODES = {}
+
+
+def head_nodes_baseline(root=None):
+    """{node id: row dict} of data/nodes_v2.csv at git HEAD, read as load() reads a file, cached per HEAD
+    sha; None when git or the file at HEAD cannot be read. Check #8's "already in canon"."""
+    root = str(root or paths.ROOT)
+    try:
+        sha = subprocess.run(["git", "-C", root, "rev-parse", "HEAD"], capture_output=True,
+                             text=True, timeout=30)
+        if sha.returncode:
+            return None
+        sha = sha.stdout.strip()
+        if sha not in _HEAD_NODES:
+            blob = subprocess.run(["git", "-C", root, "show", "%s:data/nodes_v2.csv" % sha],
+                                  capture_output=True, timeout=120)
+            if blob.returncode:
+                return None
+            _HEAD_NODES[sha] = nodes_rows(_nodes_frame(io.BytesIO(blob.stdout)))
+        return _HEAD_NODES[sha]
+    except (OSError, subprocess.SubprocessError, ValueError, pd.errors.ParserError):
+        return None
+
+
+_LIVE_NODES = {}
+
+
+def live_nodes_baseline(data_dir=None):
+    """{node id: row dict} of the live nodes file at `data_dir` (default wt.paths.DATA), cached per file
+    size and mtime; None when it cannot be read. Check #8's baseline where git cannot read HEAD."""
+    f = (Path(data_dir) if data_dir is not None else paths.DATA) / "nodes_v2.csv"
+    try:
+        st = f.stat()
+        key = (str(f), st.st_size, st.st_mtime_ns)
+        if key not in _LIVE_NODES:
+            _LIVE_NODES[key] = nodes_rows(_nodes_frame(f))
+        return _LIVE_NODES[key]
+    except (OSError, UnicodeDecodeError, ValueError, pd.errors.ParserError):
+        return None
+
+
+def attr_check(frames, baseline, from_head=False, source="git HEAD"):
+    """(failures, lines) for check #8 over the staged nodes frame. `baseline` as in run_checks; None (not
+    readable) checks nothing and says so in a line, since reading every live cell as staged would turn the
+    gate RED on canon a commit already took. With `from_head`, the frame must be a stage of that canon (at
+    least STAGE_OF_HEAD_SHARE of its node ids present), as in fold_check: a test canon is not one."""
+    failures, lines = [], []
+    if baseline is None:
+        return failures, ["[attr-source] no baseline (git HEAD nodes not readable); 0 staged cells checked"]
+    after = nodes_rows(frames["nodes_v2.csv"])
+    if from_head:
+        lines.append("[attr-source] baseline=%s" % source)
+        whole, short = _BASELINE_WORDS.get(source, (source, source))
+        present = len(set(baseline) & set(after))
+        if baseline and present < STAGE_OF_HEAD_SHARE * len(baseline):
+            return failures, lines + ["[attr-source] not a stage of %s (%d of %d %s node ids present); "
+                                      "0 staged cells checked" % (whole, present, len(baseline), short)]
+    hits = attr_source.unsourced_rows(baseline, after)
+    lines.append("[attr-source] unsourced=%d" % len(hits))
+    if hits:
+        failures.append("nodes attr-source: " + " ".join(ln.strip() for ln in attr_source.refusal_lines(hits)))
     return failures, lines
 
 

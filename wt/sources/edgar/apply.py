@@ -39,7 +39,8 @@ def apply_diff(nodes, diff, today):
             new_val, outcome = _add_cik(out.at[i, "registrationNumber"], cik)
             if outcome == "filled":
                 out.at[i, "registrationNumber"] = new_val
-                add = f"[ENRICHED {today}: src={src}; CIK={cik}; URL={url}]"
+                # filled= names the column the value went into (the commit boundary checks it)
+                add = f"[ENRICHED {today}: src={src}; CIK={cik}; filled=registrationNumber; URL={url}]"
             elif outcome == "already_present":
                 add = f"[ENRICHED {today}: src={src}; CIK={cik} already present]"
             else:
