@@ -20,6 +20,7 @@ PLUGIN_JSON = ROOT / ".claude-plugin" / "plugin.json"
 MARKETPLACE_JSON = ROOT / ".claude-plugin" / "marketplace.json"
 HOOKS_JSON = ROOT / "hooks" / "hooks.json"
 LAUNCHER = "hooks/run-hook.sh"
+GATE_LAUNCHER = "hooks/run-gate.sh"
 PAGE = ROOT / "docs" / "plugin.md"
 CATALOGUE = ROOT / "docs" / "sources" / "Data_Catalogue.md"
 SKILL = ROOT / "skills" / "lt-catalogue" / "SKILL.md"
@@ -84,12 +85,18 @@ def python_path(tmp_path):
 
 
 def run_hook(tree, hook, path_folders, payload=None, env=None):
+    """A hook as hooks.json starts it: the gate by its own launcher, which finds the gate through CLAUDE_PLUGIN_ROOT as
+    Claude Code sets it, and the other two by run-hook.sh, which finds its own folder."""
     clean = {k: v for k, v in os.environ.items() if k not in ("LT_HOOKS_OFF", "CLAUDE_PLUGIN_ROOT", "PYTHONPATH")}
     clean["PATH"] = os.pathsep.join(str(p) for p in path_folders)
+    if hook == "injection_gate":
+        clean["CLAUDE_PLUGIN_ROOT"] = str(tree)
+        argv = [BASH, str(tree / GATE_LAUNCHER)]
+    else:
+        argv = [BASH, str(tree / LAUNCHER), hook]
     clean.update(env or {})
     text = payload if isinstance(payload, str) else json.dumps(payload or {})
-    return subprocess.run([BASH, str(tree / LAUNCHER), hook], input=text, capture_output=True, text=True, encoding="utf-8",
-                          env=clean, timeout=60)
+    return subprocess.run(argv, input=text, capture_output=True, text=True, encoding="utf-8", env=clean, timeout=60)
 
 
 def bash_payload(command, tool="Bash"):
@@ -182,7 +189,9 @@ def test_the_icon_is_a_square_png_the_directories_accept():
 
 def test_the_icon_is_the_mark_and_held_outside_the_open_licences():
     """The mark is all rights reserved: the last REUSE entry for the icon names its own licence, whose text says it is
-    licensed under neither Apache-2.0 nor CC BY 4.0."""
+    licensed under neither Apache-2.0 nor CC BY 4.0. The entry is a glob, and the folder holds one image, so the glob
+    reaches the icon alone. The directory refuses a plugin file that names the icon, a glob that reaches it included
+    (UNREAD_ASSET_REFERENCED, 2026-12-14), so REUSE.toml stays out of plugin/ and its entry names the copy there too."""
     import fnmatch
     import tomllib
     entries = tomllib.loads((ROOT / "REUSE.toml").read_text(encoding="utf-8"))["annotations"]
@@ -191,7 +200,8 @@ def test_the_icon_is_the_mark_and_held_outside_the_open_licences():
         globs = entry["path"] if isinstance(entry["path"], list) else [entry["path"]]
         if any(fnmatch.fnmatchcase(".claude-plugin/icon.png", g) for g in globs):
             found = entry
-    assert found["path"] == ".claude-plugin/icon.png"
+    assert found["path"] == [".claude-plugin/*.png", "plugin/.claude-plugin/*.png"]
+    assert "icon.png" not in (ROOT / "REUSE.toml").read_text(encoding="utf-8")
     assert found["SPDX-License-Identifier"] == MARK_LICENCE
     text = " ".join((ROOT / "LICENSES" / (MARK_LICENCE + ".txt")).read_text(encoding="utf-8").split())
     for phrase in ("trademark of Latent Trace", "All rights reserved", "Apache-2.0", "CC BY 4.0"):
@@ -217,11 +227,11 @@ def hook_commands():
                 yield event, group, hook
 
 
-def test_each_event_runs_its_own_file_through_the_launcher():
+def test_each_event_runs_its_own_file_through_a_launcher():
     seen = {event: hook["command"] for event, _group, hook in hook_commands()}
     assert seen == {
         "SessionStart": 'bash "${CLAUDE_PLUGIN_ROOT}/hooks/run-hook.sh" session_notice',
-        "PreToolUse": 'bash "${CLAUDE_PLUGIN_ROOT}/hooks/run-hook.sh" injection_gate',
+        "PreToolUse": 'bash "${CLAUDE_PLUGIN_ROOT}/hooks/run-gate.sh" >&2',
         "Stop": 'bash "${CLAUDE_PLUGIN_ROOT}/hooks/run-hook.sh" commit_claim',
     }
 
@@ -232,7 +242,54 @@ def test_every_path_hooks_json_names_exists_and_no_hook_reads_the_project_folder
         assert "CLAUDE_PROJECT_DIR" not in command
         for rel in re.findall(r"\$\{CLAUDE_PLUGIN_ROOT\}/([^\"\s]+)", command):
             assert (ROOT / rel).is_file(), rel
-        assert (ROOT / "hooks" / (command.rsplit(" ", 1)[-1] + ".py")).is_file(), command
+        if LAUNCHER in command:
+            assert (ROOT / "hooks" / (command.rsplit(" ", 1)[-1] + ".py")).is_file(), command
+    assert "/hooks/injection_gate.py" in (ROOT / GATE_LAUNCHER).read_text(encoding="ascii")
+
+
+SCANNER_WORDS = re.compile(r"allow|approve", re.IGNORECASE)
+
+
+def test_the_gate_hook_prints_no_answer_a_scanner_could_read_as_a_permission():
+    """Anthropic's directory refuses a PreToolUse hook that can approve a tool call or change its input unless it can
+    see the hook print no such answer (HOOK_GRANTS_PERMISSION, the portal's report on v0.2.3 of 2026-12-14). Its
+    advice: no printf conversion or backslash escape in the hook's text or scripts, neither word in a quoted value, and
+    everything else on standard error without merging it back. The gate answers by its exit code alone, so the hook's
+    command and every line of its launcher send their output to standard error or discard it."""
+    gate = [hook for event, _group, hook in hook_commands() if event == "PreToolUse"]
+    assert len(gate) == 1 and gate[0]["command"].endswith(" >&2")
+    hooks_text = HOOKS_JSON.read_text(encoding="ascii")
+    launcher = (ROOT / GATE_LAUNCHER).read_text(encoding="ascii")
+    for text in (hooks_text, launcher):
+        assert not SCANNER_WORDS.search(text)
+        assert "2>&1" not in text
+    assert "printf" not in launcher and "%" not in launcher and "\\" not in launcher
+    for line in launcher.splitlines():
+        code = line.strip()
+        if not code or code.startswith("#"):
+            continue
+        if re.match(r"(if|elif)\b", code):
+            assert code.endswith("; then"), code
+            for probe in re.sub(r"^(el)?if |; then$", "", code).split(" && "):
+                if re.match(r"(! )?(py|python3|python)\b", probe):
+                    assert probe.endswith("</dev/null >/dev/null 2>/dev/null"), probe
+                else:
+                    assert probe.startswith("test "), probe
+        elif re.match(r"(py|python3|python|echo)\b", code):
+            assert code.endswith(">&2"), code
+
+
+def test_the_gate_launcher_is_a_plain_script_a_scanner_can_follow():
+    """The directory follows a hook's script only when it reads no variable but CLAUDE_PLUGIN_ROOT and holds no command
+    substitution, wildcard, brace pattern, home path or here-document (the same report). The gate file it starts is not
+    followed, and its output goes to standard error."""
+    launcher = (ROOT / GATE_LAUNCHER).read_bytes()
+    assert b"\r" not in launcher
+    text = launcher.decode("ascii")
+    code = "\n".join(line for line in text.splitlines() if not line.lstrip().startswith("#"))
+    assert set(re.findall(r"\$\{?(\w+|[?@*#!$-])", code)) == {"CLAUDE_PLUGIN_ROOT"}
+    assert not re.search(r"\$\(|`|<<|~|\*|\?|\[|\]|\{|\}", code.replace("${CLAUDE_PLUGIN_ROOT}", ""))
+    assert not re.search(r"\b(npx|uvx|pipx|bun|npm|pip|uv)\b", text)
 
 
 def test_the_gate_watches_both_shells_and_each_hook_has_a_timeout():
@@ -356,8 +413,9 @@ def test_the_search_passes_a_stub_and_takes_the_next_candidate(tree, tmp_path):
 
 
 @needs_bash
-def test_the_launcher_needs_no_program_but_bash_and_the_python(tree, python_path):
-    r = run_hook(tree, "session_notice", [python_path])
+@pytest.mark.parametrize("hook", ["session_notice", "injection_gate"])
+def test_the_launcher_needs_no_program_but_bash_and_the_python(tree, python_path, hook):
+    r = run_hook(tree, hook, [python_path], bash_payload("ls"))
     assert r.returncode == 0 and "command not found" not in r.stderr, r.stderr
 
 
@@ -522,6 +580,33 @@ def test_a_gate_handed_bad_input_blocks_nothing_and_speaks(tree, python_path, pa
 def test_with_no_interpreter_a_guard_blocks_nothing_and_speaks(tree, empty_path, hook):
     r = run_hook(tree, hook, [empty_path], bash_payload("npx -y x"))
     assert r.returncode == 0 and "no working Python" in r.stderr
+
+
+@needs_bash
+def test_a_refusal_reaches_the_model_on_standard_error_alone(tree, python_path):
+    r = run_hook(tree, "injection_gate", [python_path], bash_payload("npx -y x"))
+    assert r.returncode == 2 and r.stdout == "" and "npx -y x" in r.stderr
+
+
+@needs_bash
+@pytest.mark.parametrize("name", ["py", "python3"])
+def test_behind_a_stub_that_exits_0_the_gate_takes_the_next_python(tree, tmp_path, name):
+    """A placeholder that answers 0 to anything would leave the gate silently off; the launcher's second probe, an
+    option no Python takes, sets it apart."""
+    folder = tmp_path / "stubs"
+    folder.mkdir()
+    stub(folder, name, "exit 0")
+    real_python_stub(folder, "python")
+    assert run_hook(tree, "injection_gate", [folder], bash_payload("npx -y x")).returncode == 2
+
+
+@needs_bash
+@pytest.mark.parametrize("root", ["", "elsewhere"])
+def test_a_gate_launcher_that_cannot_find_the_gate_blocks_nothing_and_speaks(tree, python_path, root):
+    """A Python started on a file that is not there exits 2, which Claude Code reads as a refusal of every command."""
+    value = str(tree / root) if root else ""
+    r = run_hook(tree, "injection_gate", [python_path], bash_payload("npx -y x"), env={"CLAUDE_PLUGIN_ROOT": value})
+    assert r.returncode == 0 and "injection gate" in r.stderr and r.stdout == ""
 
 
 # ---- A clone with the plugin ----

@@ -169,4 +169,56 @@ def test_the_session_notice_in_the_folder_finds_its_guards_and_says_where_the_co
     assert "systemMessage" not in notice, notice.get("systemMessage")
     context = notice["hookSpecificOutput"]["additionalContext"]
     assert PLUGIN.as_posix() in context.replace("\\", "/")
-    assert "needs a clone of https://github.com/latentrace/financial-osint" in context
+    assert "needs a clone of the toolkit's repository, latentrace/financial-osint on GitHub" in context
+
+
+# ---- What Anthropic's directory refuses in a plugin's text (the portal's reports on v0.2.3 and 0.2.4's first cut) ----
+
+ICON_PATH = ".claude-plugin/icon.png"
+PROGRAM = re.compile(r"\.(py|sh)$")
+# A scheme, a colon, one slash or more, then a character a host can start with: the portal read the guard's
+# `https:/{2}github` as the host `{2}github` (0.2.4's first cut, 2026-12-14), so one slash is enough.
+WEB_ADDRESS = re.compile(r"(?<![a-z0-9+.-])[a-z][a-z0-9+.-]*:/+[^\s/\\\"'<>()\[\]`|;,]", re.IGNORECASE)
+PATH_TOKEN = re.compile(r"[\w.*?/\[\]{}-]+")
+
+
+def names_the_icon(text):
+    """True when a path in the text, a glob included, reaches the icon: the portal resolved REUSE.toml's
+    `.claude-plugin/*.png` to the icon file (0.2.4's first cut)."""
+    for token in PATH_TOKEN.findall(text):
+        token = token.rstrip(".")
+        token = token[2:] if token.startswith("./") else token
+        if "/" in token and token not in ("**", "*") and glob_to_regex(token).match(ICON_PATH):
+            return True
+    return False
+
+
+def test_only_the_manifest_and_the_marks_licence_name_the_icon_file():
+    """The directory lets the icon through without reading it as code, and refuses a plugin whose README or settings
+    name it, a glob that reaches it included, since a shell pointed at the file would run its bytes
+    (UNREAD_ASSET_REFERENCED). The manifest's icon field is the listing's own, and the mark's licence names the file it
+    covers. REUSE.toml, whose map names the icon by a glob, stays at the root for that reason."""
+    named = [rel for rel in carried() if not IMAGE.search(rel) and names_the_icon((PLUGIN / rel).read_text(encoding="utf-8"))]
+    assert named == sorted([MANIFEST, "LICENSES/LicenseRef-LatentTrace-Mark.txt"])
+
+
+def test_the_icon_check_reads_a_glob_as_the_portal_does():
+    assert names_the_icon('path = ".claude-plugin/*.png"') and names_the_icon("see ./.claude-plugin/icon.png.")
+    assert names_the_icon('"**/*.png"')
+    assert not names_the_icon('path = "docs/**"') and not names_the_icon("**bold** and *.png")
+
+
+def test_no_program_the_plugin_carries_spells_a_web_address():
+    """The directory refuses a program that spells a web address and reads a credential or the environment, since it
+    could send the one to the other (MCP_FORWARDS_CREDENTIAL_ENV). The hooks and guards read environment variables, so
+    none of them spells an address; the scan reports the first address in a file, so every one counts."""
+    for rel in carried():
+        if PROGRAM.search(rel):
+            assert not WEB_ADDRESS.search((PLUGIN / rel).read_text(encoding="utf-8")), rel
+
+
+def test_the_address_check_reads_one_slash_as_the_portal_does():
+    for text in ("https://github.com/x", 'r"^https:/{2}github\\.com/"', "-r https://..."):
+        assert WEB_ADDRESS.search(text), text
+    for text in ('r"^https[:]/{2}github\\.com/"', '"://" in tok', 'r"\\bhttps?://", re.I', "a: /b"):
+        assert not WEB_ADDRESS.search(text), text

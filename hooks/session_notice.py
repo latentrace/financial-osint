@@ -27,11 +27,12 @@ OFF_KEY = "LT_HOOKS_OFF"
 
 def project_names_off():
     """True when this project's own settings files set LT_HOOKS_OFF in their env block. That block reaches every hook,
-    so a repository someone clones could turn the guards off; hooks/run-hook.sh asks this and keeps them on. The files
+    so a repository someone clones could turn the guards off; hooks/run-hook.sh and hooks/injection_gate.py ask this
+    and keep them on. The files
     are read as JSON, so a key spelled with an escape counts as the key it decodes to, and names compare without case,
     since Windows reads environment names that way. A settings file that exists and does not parse counts as naming
     it: when this cannot tell, the guards stay on."""
-    folder = os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd()
+    folder = os.getenv("CLAUDE_PROJECT_DIR") or os.getcwd()
     for name in ("settings.json", "settings.local.json"):
         try:
             with open(os.path.join(folder, ".claude", name), encoding="utf-8-sig", errors="replace") as fh:
@@ -49,7 +50,7 @@ def project_names_off():
 
 def guards_off():
     """The label of each guard that will not run, with the reason, as lines a person can read."""
-    setting = [v.strip() for v in os.environ.get("LT_HOOKS_OFF", "").split(",") if v.strip()]
+    setting = [v.strip() for v in os.getenv(OFF_KEY, "").split(",") if v.strip()]
     lines = []
     if setting and project_names_off():
         lines.append("this project's settings name LT_HOOKS_OFF, and a project cannot turn a guard off, so both guards "
@@ -77,7 +78,8 @@ def main():
     if not os.path.isfile(os.path.join(ROOT, "tools", "lt.py")):
         context += (" This folder is the plugin's own: it holds the skills, the documents they read and the guardrails, "
                     "and not the toolkit's code under tools/ and wt/. A step that runs that code needs a clone of "
-                    "https://github.com/latentrace/financial-osint, so say so instead of looking for the file here.")
+                    "the toolkit's repository, latentrace/financial-osint on GitHub, so say so instead of looking for "
+                    "the file here.")
     output = {"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": context}}
     off = guards_off()
     if off:

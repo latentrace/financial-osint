@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
-# Runs one of this plugin's hooks with a Python that works. hooks/hooks.json calls it with the hook's name.
+# Runs the session notice or the commit-claim guard with a Python that works. hooks/hooks.json calls it with the hook's
+# name. The injection gate has a launcher of its own, hooks/run-gate.sh, which prints nothing on standard output.
 #
 # A name on the PATH proves nothing: on Windows, python3 can be the Microsoft Store's stub, which exits 49 with no output.
 # So each candidate runs a line of Python and must print the word it was asked to print. A candidate that fails reads as
 # absent. This file uses bash builtins alone, since it has to speak on a machine with nothing else to run.
 #
 # With no Python, the session notice says the guardrails are off and names the one command that turns them on, every
-# session until they are on, and the two guards write a line to stderr and block nothing.
+# session until they are on, and the commit-claim guard writes a line to stderr and blocks nothing, as the gate's own
+# launcher does.
 
 hook="${1:-}"
 FLOOR="(3, 9)"
@@ -46,7 +48,7 @@ speak_guardrails_off() {
 }
 
 case "$hook" in
-    session_notice|injection_gate|commit_claim) ;;
+    session_notice|commit_claim) ;;
     *)
         printf 'Latent Trace toolkit: no hook is named "%s"; nothing ran.\n' "$hook" >&2
         exit 0

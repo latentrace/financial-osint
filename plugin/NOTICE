@@ -2,7 +2,8 @@ Latent Trace toolkit
 Copyright 2026 Latent Trace
 
 Documents, the catalogue and the pattern library are licensed under CC BY 4.0 (LICENSE-docs). Everything else,
-code and skills included, is licensed under the Apache License, Version 2.0 (LICENSE). REUSE.toml maps each path.
+code and skills included, is licensed under the Apache License, Version 2.0 (LICENSE), except the mark, the plugin's
+icon, which is held as all rights reserved (LICENSES/). REUSE.toml, in the repository's root, maps each path.
 
 This toolkit is built on open records, open repositories and free-to-use sources. It makes no claim about the
 accuracy of anything. Check every source yourself.

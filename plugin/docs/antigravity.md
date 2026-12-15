@@ -22,7 +22,7 @@ Pick one route. Installing the plugin and opening a clone together was not tried
 
 ## Check it
 
-After the install, `agy plugin list --json` should show an entry, `latentrace`, enabled, at version 0.2.3, with 20 skills.
+After the install, `agy plugin list --json` should show an entry, `latentrace`, enabled, at version 0.2.4, with 20 skills.
 
 Start a new session in a folder that holds no copy of the toolkit and ask where to look up a legal entity identifier. The answer should name CORP-03, GLEIF, from the toolkit's data catalogue, and the catalogue file it read should sit under `~/.gemini/config/plugins/latentrace`. In the run it read `docs/sources/Data_Catalogue.md` from that folder. A clone would answer from its own copy, so ask in an empty folder.
 

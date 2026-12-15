@@ -4,7 +4,7 @@ Every host the toolkit contacts, grouped by what you do to make it. None of them
 
 ## What contacts nothing
 
-- **The plugin's three hooks.** `hooks/run-hook.sh` starts `hooks/session_notice.py`, `hooks/injection_gate.py` or `hooks/commit_claim.py`, which import only Python's `json`, `os`, `sys` and `importlib` and load two guard files by path, `tools/hooks/pretooluse_guard.py` and `tools/hooks/stop_commit_claim_guard.py`, which import no network module either.
+- **The plugin's three hooks.** `hooks/run-hook.sh` starts `hooks/session_notice.py` or `hooks/commit_claim.py`, and `hooks/run-gate.sh` starts `hooks/injection_gate.py`. The three import only Python's `json`, `os`, `sys` and `importlib` and load two guard files by path, `tools/hooks/pretooluse_guard.py` and `tools/hooks/stop_commit_claim_guard.py`, which import no network module either.
 - **Reading the demo graph.** `state.py` on `demo/data/` reads five CSV files.
 - **The catalogue server.** `lt mcp catalogue` runs a package, `wt/mcp_catalogue`, that imports no network module and nothing outside Python's standard library (`tests/test_mcp_catalogue.py::test_the_package_imports_no_network_module_and_nothing_third_party`).
 
@@ -71,11 +71,11 @@ Your AI client sends your questions, and what a skill reads, to its model provid
 
 ## What has been measured
 
-Reading the code finds the calls it makes, and a connection log finds the ones it misses. The candidate for release 0.2.0 was installed on 2026-11-21 in a disposable Linux environment, by an account with no credentials, under two logs. Releases 0.2.1, 0.2.2 and 0.2.3 were installed the same way, 0.2.1 on 2026-12-03 and the other two before they were tagged, and their logs showed what is listed below. Python's audit hooks logged each connection, name lookup and new process in every Python process that reads `PYTHONPATH`. A sample of the kernel's TCP table every 20 milliseconds covered everything else, the hooks among them. Each log caught a planted connection before its results were read.
+Reading the code finds the calls it makes, and a connection log finds the ones it misses. The candidate for release 0.2.0 was installed on 2026-11-21 in a disposable Linux environment, by an account with no credentials, under two logs. Releases 0.2.1 to 0.2.4 were installed the same way, 0.2.1 on 2026-12-03 and the other three before they were tagged, and their logs showed what is listed below. Python's audit hooks logged each connection, name lookup and new process in every Python process that reads `PYTHONPATH`. A sample of the kernel's TCP table every 20 milliseconds covered everything else, the hooks among them. Each log caught a planted connection before its results were read.
 
 - **Installing.** Building the wheel and installing it with uv reached `pypi.org`, `files.pythonhosted.org` and `releases.astral.sh`, and no other host. The wheel was a local file, so the download from the release page was not in the log.
 - **The plugin's three hooks**, started the way `hooks/hooks.json` starts them, **a read of the demo graph**, and **the catalogue server** with each of its three tools called once: no connection and no name lookup.
 - **`lt --help`, `lt source list`, `lt run` and `lt doctor`:** no connection leaving the machine. `lt run` refused, with no vault program and no token present. `lt doctor` tried port 7687 on the same machine, as the table above says, and started git three times.
 - **No stage reached a Latent Trace host.**
 
-Not measured: a live Claude Code session with the plugin loaded, any source driver, `lt doctor --online`, `orient.py`, the dossier build, and any run on Windows or macOS. The sample can miss a connection shorter than its interval, and it reads TCP only. The maintainers' release records for 0.2.0, 0.2.1, 0.2.2 and 0.2.3 hold each command and what it showed.
+Not measured: a live Claude Code session with the plugin loaded, any source driver, `lt doctor --online`, `orient.py`, the dossier build, and any run on Windows or macOS. The sample can miss a connection shorter than its interval, and it reads TCP only. The maintainers' release records for 0.2.0 to 0.2.4 hold each command and what it showed.

@@ -45,6 +45,17 @@ def test_each_path_class_reads_the_licence_the_rule_gives_it():
         assert licence_of(path) == licence, path
 
 
+def test_the_plugin_folders_copies_read_the_licence_of_the_root_file():
+    """plugin/ holds copies of root files and no REUSE.toml of its own, since a plugin directory refuses a plugin file
+    that names the icon and the map names it by a glob. So this map names each copy with its original's licence."""
+    plugin = ROOT / "plugin"
+    copies = [p.relative_to(plugin).as_posix() for p in plugin.rglob("*")
+              if p.is_file() and "__pycache__" not in p.parts]
+    assert copies and "REUSE.toml" not in copies
+    for rel in copies:
+        assert licence_of("plugin/" + rel) == licence_of(rel), rel
+
+
 def test_third_party_paths_keep_their_own_terms_and_the_notice_names_them():
     assert licence_of("docs/ftm_model_reference.md") == "MIT"
     assert licence_of("tools/dossier_build/fonts/ChakraPetch-Bold.ttf") == "OFL-1.1"

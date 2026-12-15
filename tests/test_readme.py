@@ -177,9 +177,12 @@ def test_the_page_says_what_the_plugin_runs_sends_and_fetches():
 
 
 def test_the_licences_name_the_mark_as_held_apart():
+    """The mark is named as the plugin's icon and not by its file: Anthropic's directory refuses a README that names an
+    image it lets through unread (UNREAD_ASSET_REFERENCED, 2026-12-14)."""
     licences = section("## Licences")
-    assert "`.claude-plugin/icon.png`" in licences and "all rights reserved" in licences
+    assert "icon" in licences and "all rights reserved" in licences
     assert "LICENSES/LicenseRef-LatentTrace-Mark.txt" in licences
+    assert "icon.png" not in README
 
 
 def test_the_acknowledgements_credit_each_project_by_name_and_link():
@@ -314,13 +317,16 @@ def test_the_skills_guide_lists_every_shipped_skill_and_every_link_resolves():
 
 
 def test_the_readme_guardrail_hooks_match_hooks_json():
-    """Both README.md and docs/skills.md list the exact hook scripts wired in hooks/hooks.json."""
+    """Both README.md and docs/skills.md list the exact hook scripts wired in hooks/hooks.json: the name run-hook.sh is
+    given, or the gate its own launcher starts."""
     hooks_cfg = json.loads((ROOT / "hooks" / "hooks.json").read_text(encoding="utf-8"))["hooks"]
+    gate = re.search(r"/hooks/(\w+)\.py", (ROOT / "hooks" / "run-gate.sh").read_text(encoding="utf-8")).group(1)
     names = []
     for entries in hooks_cfg.values():
         for entry in entries:
             for hook in entry["hooks"]:
-                names.append(hook["command"].split()[-1])
+                command = hook["command"]
+                names.append(gate if "/hooks/run-gate.sh" in command else command.split()[-1])
     assert names == ["session_notice", "injection_gate", "commit_claim"]
     guide = (ROOT / "docs" / "skills.md").read_text(encoding="utf-8")
     for name in names:

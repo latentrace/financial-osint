@@ -27,8 +27,8 @@ checked it and it carries its citation and an as-of date. "Escalation" names the
 What each column of the register asks, and the thirteen risk classes, sit in files under
 `references/`, beside this file. Open a file before ruling on anything it covers.
 
-1. **Confirm the gate is due.** The package goes outward, and the editorial judge's verification
-   pass is recorded against the bytes in hand ("When it runs"). Take the document and every
+1. **Confirm the gate is due.** The package goes outward, and the editorial judge has recorded its verification
+   pass against the bytes in hand ("When it runs"). Take the document and every
    companion that travels with it (the annex, the cover email, the figures), each with its digest.
 2. **Build the party register**, one row for every person and entity named or identifiable ("The
    register", [party-register.md](references/party-register.md)).

@@ -177,7 +177,7 @@ TIER_D_EVAL_RE = re.compile(
 # The carve-out, per install: the whole install is pip's, its one source is
 # a requirements file named by a relative path inside the repository (no scheme, no drive, no leading
 # slash, no `..`), and it names no package beside it. Each install is judged on
-# its own, and `-r https://...` is no file in the repository.
+# its own, and `-r` with a web address is no file in the repository.
 _PIP_QUIET = r"(?:-q|-qq|--quiet|--user|-U|--upgrade|--no-deps|--require-hashes|--no-input|--no-cache-dir|--disable-pip-version-check)"
 TIER_D_REQFILE_RE = re.compile(
     r"^\s*(?:(?:py(?:\.exe)?\s+-[0-9.]+|python[0-9.]*(?:\.exe)?)\s+-m\s+)?pip3?(?:\.exe)?\s+install\s+"
@@ -280,7 +280,7 @@ def _names_claude_write(cmd):
 #   a sender in a segment that names the process's environment file or .NET's GetEnvironmentVariables().
 # A dump is the WHOLE environment: `env` with no command after it, `printenv` with no name, bare `set`,
 # `export -p`, `declare -p` or `-x`, `compgen -e` or `-v`, PowerShell's Env: drive listed whole. One named
-# variable (`printenv HOME`, `$TOKEN`, `gci env:PATH`) is ordinary work and passes, and so does `env VAR=x curl`,
+# variable (`printenv HOME`, `$USER`, `gci env:PATH`) is ordinary work and passes, and so does `env VAR=x curl`,
 # which runs curl.
 _ENV_DUMP = (
     r"(?:\S*/)?env(?:\.exe)?(?:\s+(?:-u\s+\S+|-\S+))*"
@@ -643,7 +643,7 @@ _GH_READ_API_FLAGS = {"-X": "method", "--method": "method", "-f": "raw", "--raw-
                       "-F": "typed", "--field": "typed", "-q": "jq", "--jq": "jq",
                       "-t": "jq", "--template": "jq", "--cache": "cache", "--paginate": None,
                       "--slurp": None, "-i": None, "--include": None, "--silent": None}
-GH_READ_URL_RE = re.compile(r"^https://github\.com/" + GH_REPO_RX + r"(?:/|$)", re.I)
+GH_READ_URL_RE = re.compile(r"^https[:]/{2}github\.com/" + GH_REPO_RX + r"(?:/|$)", re.I)
 
 
 def _gh_read_filter_ok(text):

@@ -9,11 +9,11 @@ OpenAI's Codex reads this toolkit's plugin as it stands: the same repository, th
 You need the Codex command-line tool, and Git, since adding a GitHub address clones the repository. With Git off the PATH, the same command failed for another GitHub repository. Then run:
 
 ```text
-codex plugin marketplace add latentrace/financial-osint@v0.2.3
+codex plugin marketplace add latentrace/financial-osint@v0.2.4
 codex plugin add latentrace@latentrace
 ```
 
-The `@v0.2.3` pins the plugin to that release: Codex 0.160.0 checked out a tag's commit, and not the branch head, in a test on a public repository. Without it you get the default branch as it stands that day. To move to a newer release, read its notes on hooks and settings, then run `codex plugin marketplace remove latentrace` and add the marketplace again at the new tag.
+The `@v0.2.4` pins the plugin to that release: Codex 0.160.0 checked out a tag's commit, and not the branch head, in a test on a public repository. Without it you get the default branch as it stands that day. To move to a newer release, read its notes on hooks and settings, then run `codex plugin marketplace remove latentrace` and add the marketplace again at the new tag.
 
 Start a new Codex session. The skills appear as `latentrace:lt-catalogue`, `latentrace:lt-research-triage` and so on, 16 in all. Four more in this repository's `skills/` serve work on this repository itself and stay out of the plugin, as [the plugin's page](plugin.md) lists.
 
