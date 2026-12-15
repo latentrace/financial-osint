@@ -9,6 +9,9 @@
 # a clone of this repository and the command-line install. The root keeps every file listed here, so Codex's and
 # Antigravity's routes and the root plugin.json read the repository as before.
 #
+# REUSE.toml stays at the root. Its map names the icon by a glob, a plugin directory refuses a plugin file that names
+# the icon (a glob that reaches it included), and the map names the folder's copies by their paths under plugin/.
+#
 # One glob a line. A line that starts with ! leaves out what the lines above it named.
 
 .claude-plugin/plugin.json
@@ -17,7 +20,6 @@ README.md
 LICENSE
 LICENSE-docs
 NOTICE
-REUSE.toml
 LICENSES/**
 
 skills/lt-catalogue/**

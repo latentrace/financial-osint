@@ -189,9 +189,9 @@ def test_the_icon_is_a_square_png_the_directories_accept():
 
 def test_the_icon_is_the_mark_and_held_outside_the_open_licences():
     """The mark is all rights reserved: the last REUSE entry for the icon names its own licence, whose text says it is
-    licensed under neither Apache-2.0 nor CC BY 4.0. The entry is a glob, so REUSE.toml names no image file (the
-    directory refuses a setting that names one, UNREAD_ASSET_REFERENCED, 2026-12-14), and the folder holds one image,
-    so the glob reaches the icon alone."""
+    licensed under neither Apache-2.0 nor CC BY 4.0. The entry is a glob, and the folder holds one image, so the glob
+    reaches the icon alone. The directory refuses a plugin file that names the icon, a glob that reaches it included
+    (UNREAD_ASSET_REFERENCED, 2026-12-14), so REUSE.toml stays out of plugin/ and its entry names the copy there too."""
     import fnmatch
     import tomllib
     entries = tomllib.loads((ROOT / "REUSE.toml").read_text(encoding="utf-8"))["annotations"]
@@ -200,7 +200,7 @@ def test_the_icon_is_the_mark_and_held_outside_the_open_licences():
         globs = entry["path"] if isinstance(entry["path"], list) else [entry["path"]]
         if any(fnmatch.fnmatchcase(".claude-plugin/icon.png", g) for g in globs):
             found = entry
-    assert found["path"] == ".claude-plugin/*.png"
+    assert found["path"] == [".claude-plugin/*.png", "plugin/.claude-plugin/*.png"]
     assert "icon.png" not in (ROOT / "REUSE.toml").read_text(encoding="utf-8")
     assert found["SPDX-License-Identifier"] == MARK_LICENCE
     text = " ".join((ROOT / "LICENSES" / (MARK_LICENCE + ".txt")).read_text(encoding="utf-8").split())

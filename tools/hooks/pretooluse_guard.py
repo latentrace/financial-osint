@@ -643,7 +643,7 @@ _GH_READ_API_FLAGS = {"-X": "method", "--method": "method", "-f": "raw", "--raw-
                       "-F": "typed", "--field": "typed", "-q": "jq", "--jq": "jq",
                       "-t": "jq", "--template": "jq", "--cache": "cache", "--paginate": None,
                       "--slurp": None, "-i": None, "--include": None, "--silent": None}
-GH_READ_URL_RE = re.compile(r"^https:/{2}github\.com/" + GH_REPO_RX + r"(?:/|$)", re.I)
+GH_READ_URL_RE = re.compile(r"^https[:]/{2}github\.com/" + GH_REPO_RX + r"(?:/|$)", re.I)
 
 
 def _gh_read_filter_ok(text):
