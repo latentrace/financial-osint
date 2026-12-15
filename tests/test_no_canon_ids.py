@@ -25,7 +25,7 @@ ID_SPACE = (
 
 def text_files(root):
     for p in sorted(root.rglob("*")):
-        if ".git" in p.parts or not p.is_file():
+        if ".git" in p.parts or ".pytest_cache" in p.parts or "__pycache__" in p.parts or not p.is_file():
             continue
         data = p.read_bytes()
         if b"\x00" in data[:8000]:
