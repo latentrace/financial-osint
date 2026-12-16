@@ -5,7 +5,7 @@ which filing types, and what is missing. Reads `documents_v2.csv`; writes only
 under --out; fetches nothing; mints nothing.
 
     python3 -m wt.sources.fara.run_fara_doc_coverage [--out work/<job>/] \
-        [--wanted work/<job>/wanted_urls.txt] [--reg 6399,7545] [--missing-type Supplemental-Statement]
+        [--wanted work/<job>/wanted_urls.txt] [--reg 90435,90436] [--missing-type Supplemental-Statement]
 
 Why it is read-only. The pull it plans is kickoff-gated
 (`lt-hydration-kickoff`), so the plan is the deliverable here and the fetch is a

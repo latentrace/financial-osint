@@ -10,7 +10,7 @@ apply). 36 clusters / 41 victims tiered safe in leg-1 (pure case / punctuation /
 word-order / annotation-variant; no security/SICAV/family/LP-vs-LLC markers;
 all schema=Organization; disjoint from Job-9's verify-tier clusters).
 
-This is the SECOND safe-tier batch; the first (9 clusters) is wt/graph/merge_safe.py
+This is the SECOND safe-tier batch; the first (9 clusters) belongs to an earlier dedup applier
 (left untouched, with its frozen test). Scope is selected per-run by --clusters so
 the same driver serves the pilot (5 clusters incl. C072/C073) then the remainder.
 

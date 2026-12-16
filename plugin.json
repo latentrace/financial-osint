@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "latentrace",
-  "version": "0.2.6",
+  "version": "0.2.7",
   "description": "Skills, a data catalogue and method documents for accountability work with public records.",
   "author": {
     "name": "Latent Trace",

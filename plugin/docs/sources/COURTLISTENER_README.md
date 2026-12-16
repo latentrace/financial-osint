@@ -62,14 +62,8 @@ run_court.py --dry-run      # offline wiring (0 matched)
                             # WARNING: --dry-run REWRITES the 3 extract CSVs with empties.
                             #          Never run it after hand-building extracts.
 [connector] search -> resolve docket -> /parties -> /attorneys
-_assemble_court_extracts.py # -> court_nodes_diff / court_parties_extract / court_counsel_extract
-build_court_mint.py         # stage node/edge diffs (counsel layer)
-apply_court_mint.py         # backup + append-only apply + [COURTLISTENER] note addendum
-wire_court_cases.py         # party<->case edges
-add_agency_heads.py         # official-capacity defendant persons
-merge_deal_event.py         # Deal/Event dedup
-fix_party_schema.py         # Person->Org reschema
-mint_amici.py               # amicus counsel
+# The first build's one-off scripts (extract assembly, staging, gated apply, party edges, dedup,
+# amicus counsel) ran next, in that order. They stay in the maintainers' records.
 ```
 Every apply backs up to `*.pre_<step>.bak` and writes a `CHANGELOG_v1_to_v2.md` entry.
 
@@ -127,12 +121,8 @@ Every apply backs up to `*.pre_<step>.bak` and writes a `CHANGELOG_v1_to_v2.md` 
 ## 8. File map
 - Clients/parse/resolve (don't change logic): `court_client.py`, `court_parse.py`
   (normalizer FIXED), `court_resolver.py`, `run_court.py` (driver, hardened), `apply_court.py`.
-- Extract builders: `_assemble_court_extracts.py` → `court_{nodes_diff, parties_extract,
-  counsel_extract}.csv`.
-- Mint/mutate (one-offs, kept for provenance): `build_court_mint.py`, `apply_court_mint.py`,
-  `wire_court_cases.py`, `add_agency_heads.py`, `merge_deal_event.py`, `fix_party_schema.py`,
-  `mint_amici.py`. Their diffs: `court_mint_*`, `court_wire_*`, `court_agency_head_*`,
-  `court_amici_*`, `court_mint_reconcile.csv`.
+- Extracts: `court_{nodes_diff, parties_extract, counsel_extract}.csv`.
+- Mint/mutate: the first build's one-off scripts and their diffs stay in the maintainers' records.
 - Tests: `test_court_parse.py`, `test_court_resolver.py`, `test_apply_court.py` (13).
 - Provenance log: `CHANGELOG_v1_to_v2.md`. Backups: `*.pre_<step>.bak`.
 

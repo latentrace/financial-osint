@@ -60,7 +60,7 @@ Append a row whenever a gate is rejected, deferred, held, or corrected. Until th
 dispatcher writes it automatically, the maintainer (or a session, on request) appends by hand.
 
 ## The bridge
-`tools/loops/kickout_to_goldens.py`:
+A private script does this:
 1. Validates every `reason` against the vocabulary above (the vocab guard; an
    unknown reason is a hard error). This is what keeps the log structured.
 2. For entity-identity rows carrying both node IDs and a DISTINCT/SAME verdict,
@@ -71,7 +71,7 @@ dispatcher writes it automatically, the maintainer (or a session, on request) ap
 
 ## Hard rule (the reason it stages, never writes)
 The bridge MUST NOT append to `tests/fixtures/eval_golden_pairs.csv`. That fixture
-is frozen and `tests/test_adjudication_eval.py` asserts an exact
+is frozen and a private test asserts an exact
 composition (14 rows, 9 canary / 4 measured / 1 watch) plus a matching
 `StubJudge._VERDICTS` map. Promotion of a candidate is a deliberate, reviewed change
 that, in one commit, (a) adds the fixture row, (b) updates `EXPECTED_TIER_COUNTS`,

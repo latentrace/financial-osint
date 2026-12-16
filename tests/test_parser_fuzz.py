@@ -173,7 +173,7 @@ def test_fuzz_fara_automap_and_extract_never_raise():
         rows = [_record(rng, row_keys) for _ in range(4)]
         calls.append(((h, rows),
                       (lambda r=rows, c=colmap:
-                       extract_for_registrants(r, c, {"7070": "O90001"}))))
+                       extract_for_registrants(r, c, {"90432": "O90001"}))))
     _no_crash("fara automap/extract", calls)
 
 

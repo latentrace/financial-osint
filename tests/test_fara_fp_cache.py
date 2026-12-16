@@ -63,9 +63,9 @@ def _fp(reg, name, country):
     return {"REG_NUMBER": reg, "FP_NAME": name, "COUNTRY_NAME": country}
 
 
-ROWS = {"7070": [_fp("7070", "REPUBLIC OF EXAMPLE, MINISTRY OF TRADE", "EXAMPLE"),
-                 _fp("7070", "ACME HOLDINGS PLC", "UNITED KINGDOM")],
-        "3492": [_fp("3492", "GOVERNMENT OF ELSEWHERE", "ELSEWHERE")]}
+ROWS = {"90432": [_fp("90432", "REPUBLIC OF EXAMPLE, MINISTRY OF TRADE", "EXAMPLE"),
+                 _fp("90432", "ACME HOLDINGS PLC", "UNITED KINGDOM")],
+        "90431": [_fp("90431", "GOVERNMENT OF ELSEWHERE", "ELSEWHERE")]}
 
 
 def _regs_file(tmp_path, regs):
@@ -76,72 +76,72 @@ def _regs_file(tmp_path, regs):
 
 
 def test_load_registrants_reads_the_served_list(tmp_path):
-    p = _regs_file(tmp_path, [("7070", "Balfour Partners"), ("3492", "Aiken Grange")])
+    p = _regs_file(tmp_path, [("90432", "Example Partners"), ("90431", "Sample Advisors")])
     regs = load_registrants(p)
-    assert regs == [("7070", "Balfour Partners"), ("3492", "Aiken Grange")]
+    assert regs == [("90432", "Example Partners"), ("90431", "Sample Advisors")]
 
 
 def test_cache_records_rows_tries_and_persisting_404_as_empty_file(tmp_path):
-    # 7070: 404, 404, 200 (the live flake); 3492: 200 first try;
-    # 9999: 404 on every one of the eight tries -> empty list, tries 8, file present.
-    sess = _Sess({"7070": [404, 404, 200], "3492": [200], "9999": [404] * 8}, ROWS)
+    # 90432: 404, 404, 200 (the live flake); 90431: 200 first try;
+    # 90439: 404 on every one of the eight tries -> empty list, tries 8, file present.
+    sess = _Sess({"90432": [404, 404, 200], "90431": [200], "90439": [404] * 8}, ROWS)
     client = _client(sess)
-    regs = [("7070", "Balfour Partners"), ("3492", "Aiken Grange"), ("9999", "Ghost LLC")]
+    regs = [("90432", "Example Partners"), ("90431", "Sample Advisors"), ("90439", "Ghost LLC")]
     outdir = tmp_path / "fp_cache"
     summary = cache_all(regs, outdir, client=client)
 
     assert summary["cached"] == 3 and summary["errors"] == 0
-    b = json.loads((outdir / "7070.json").read_text(encoding="utf-8"))
-    assert b["reg_number"] == "7070" and b["registrant_name"] == "Balfour Partners"
+    b = json.loads((outdir / "90432.json").read_text(encoding="utf-8"))
+    assert b["reg_number"] == "90432" and b["registrant_name"] == "Example Partners"
     assert [r["FP_NAME"] for r in b["rows"]] == [
         "REPUBLIC OF EXAMPLE, MINISTRY OF TRADE", "ACME HOLDINGS PLC"]
     assert b["tries"] == 3 and b["statuses"] == [404, 404, 200]
     assert b["fetched_at"].endswith("Z")
-    a = json.loads((outdir / "3492.json").read_text(encoding="utf-8"))
+    a = json.loads((outdir / "90431.json").read_text(encoding="utf-8"))
     assert a["tries"] == 1 and len(a["rows"]) == 1
-    g = json.loads((outdir / "9999.json").read_text(encoding="utf-8"))
+    g = json.loads((outdir / "90439.json").read_text(encoding="utf-8"))
     assert g["rows"] == [] and g["tries"] == 8 and g["statuses"] == [404] * 8
     assert not (outdir / "errors.jsonl").exists()
 
 
 def test_cache_resumes_without_refetching(tmp_path):
-    sess = _Sess({"7070": [200], "3492": [200]}, ROWS)
+    sess = _Sess({"90432": [200], "90431": [200]}, ROWS)
     client = _client(sess)
-    regs = [("7070", "Balfour Partners"), ("3492", "Aiken Grange")]
+    regs = [("90432", "Example Partners"), ("90431", "Sample Advisors")]
     outdir = tmp_path / "fp_cache"
     cache_all(regs, outdir, client=client)
-    assert sess.calls == ["7070", "3492"]
+    assert sess.calls == ["90432", "90431"]
     # second pass: every file present -> zero HTTP calls, all counted as skipped
     summary = cache_all(regs, outdir, client=client)
-    assert sess.calls == ["7070", "3492"]
+    assert sess.calls == ["90432", "90431"]
     assert summary["skipped"] == 2 and summary["cached"] == 0
 
 
 def test_cache_truncated_file_is_refetched(tmp_path):
-    sess = _Sess({"7070": [200]}, ROWS)
+    sess = _Sess({"90432": [200]}, ROWS)
     client = _client(sess)
     outdir = tmp_path / "fp_cache"
     outdir.mkdir()
-    (outdir / "7070.json").write_text('{"reg_number": "7070", "rows": [', encoding="utf-8")
-    summary = cache_all([("7070", "Balfour Partners")], outdir, client=client)
-    assert summary["cached"] == 1 and sess.calls == ["7070"]
-    assert json.loads((outdir / "7070.json").read_text(encoding="utf-8"))["tries"] == 1
+    (outdir / "90432.json").write_text('{"reg_number": "90432", "rows": [', encoding="utf-8")
+    summary = cache_all([("90432", "Example Partners")], outdir, client=client)
+    assert summary["cached"] == 1 and sess.calls == ["90432"]
+    assert json.loads((outdir / "90432.json").read_text(encoding="utf-8"))["tries"] == 1
 
 
 def test_transport_exhaust_goes_to_errors_ledger_not_a_file(tmp_path):
     # a 503 storm past the client's 5 tries raises from the frozen transport
     # (HTTPError on the last try; RuntimeError on a non-error exhaust); the mode
     # records it and leaves NO cache file so a resume retries exactly that registrant
-    sess = _Sess({"7070": [503] * 5, "3492": [200]}, ROWS)
+    sess = _Sess({"90432": [503] * 5, "90431": [200]}, ROWS)
     client = _client(sess)
-    regs = [("7070", "Balfour Partners"), ("3492", "Aiken Grange")]
+    regs = [("90432", "Example Partners"), ("90431", "Sample Advisors")]
     outdir = tmp_path / "fp_cache"
     summary = cache_all(regs, outdir, client=client, max_consecutive_errors=3)
     assert summary["errors"] == 1 and summary["cached"] == 1
-    assert not (outdir / "7070.json").exists() and (outdir / "3492.json").exists()
+    assert not (outdir / "90432.json").exists() and (outdir / "90431.json").exists()
     ledger = [json.loads(l) for l in
               (outdir / "errors.jsonl").read_text(encoding="utf-8").splitlines()]
-    assert ledger[0]["reg_number"] == "7070" and "HTTPError: 503" in ledger[0]["error"]
+    assert ledger[0]["reg_number"] == "90432" and "HTTPError: 503" in ledger[0]["error"]
 
 
 def test_consecutive_errors_stop_the_loop(tmp_path):
@@ -155,9 +155,9 @@ def test_consecutive_errors_stop_the_loop(tmp_path):
 
 
 def test_build_csv_flattens_the_cache(tmp_path):
-    sess = _Sess({"7070": [200], "3492": [200], "9999": [404] * 8}, ROWS)
+    sess = _Sess({"90432": [200], "90431": [200], "90439": [404] * 8}, ROWS)
     client = _client(sess)
-    regs = [("7070", "Balfour Partners"), ("3492", "Aiken Grange"), ("9999", "Ghost LLC")]
+    regs = [("90432", "Example Partners"), ("90431", "Sample Advisors"), ("90439", "Ghost LLC")]
     outdir = tmp_path / "fp_cache"
     cache_all(regs, outdir, client=client)
     out = tmp_path / "fp_active_all.csv"
@@ -165,18 +165,18 @@ def test_build_csv_flattens_the_cache(tmp_path):
     with open(out, newline="", encoding="utf-8") as fh:
         rows = list(csv.DictReader(fh))
     assert n == 3 and len(rows) == 3
-    assert rows[0] == {"reg_number": "3492", "registrant_name": "Aiken Grange",
+    assert rows[0] == {"reg_number": "90431", "registrant_name": "Sample Advisors",
                        "foreign_principal": "GOVERNMENT OF ELSEWHERE", "country": "ELSEWHERE"}
-    assert {r["reg_number"] for r in rows} == {"3492", "7070"}   # 9999 empty: no row
+    assert {r["reg_number"] for r in rows} == {"90431", "90432"}   # 90439 empty: no row
 
 
 def test_probe_returns_rows_and_prints_ascii(tmp_path, capsys):
-    sess = _Sess({"7070": [404, 200]}, ROWS)
+    sess = _Sess({"90432": [404, 200]}, ROWS)
     client = _client(sess)
-    rows = run_probe(client, "7070")
+    rows = run_probe(client, "90432")
     assert len(rows) == 2 and rows[0]["COUNTRY_NAME"] == "EXAMPLE"
     out = capsys.readouterr().out
-    assert "7070" in out and "tries=2" in out and out.isascii()
+    assert "90432" in out and "tries=2" in out and out.isascii()
 
 
 def test_module_main_is_wired_but_needs_both_flags():

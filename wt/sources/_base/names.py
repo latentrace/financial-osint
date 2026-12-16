@@ -20,8 +20,7 @@ Cyrillic, Greek, Georgian, Armenian, Arabic, Hebrew, Turkish or accented name
 has tokens instead of none or fragments, and a run of letters the fold keeps
 as written (Chinese, Japanese, Korean, Thai, ...) is a token of its own, so
 two copies of one native-script name match. An ASCII name never enters the
-fold, so its tokens and key are byte-identical to what they were
-(tests/test_script_fold.py).
+fold, so its tokens and key are byte-identical to what they were.
 """
 import re
 

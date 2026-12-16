@@ -20,7 +20,6 @@ Schedule-A receipt by donor surname + the edge's stated amount, mint an
 | `run_fec.py` | Driver: `--validate`, `--dry-run`, or live run. Writes the three audit CSVs. |
 | `apply_fec.py` | **Gated** append-only apply. Matched → mint `fec_schedule_a` doc (ground_truth) + UNION S-id into `source_ids` + `[FEC]` note + `suggest_tier=ground_truth`. review/ambiguous/no_match → `[ENRICH_ATTEMPT]` note only. |
 | `run_apply_fec.py` | Single-receipt apply driver (idempotent via the `[FEC ` note guard). |
-| `run_fec_aggregate.py` | Aggregate apply driver (pins donor TOTAL with include/exclude name tokens to exclude spouses). |
 | `committee_overrides.csv` | edge_id → verified committee_id + source_url. Skips the unreliable name gate. |
 | `test_fec_core.py` (7) + `test_apply_fec.py` (3) | `python -m pytest -q` → **expect 10 passed**. |
 
@@ -39,7 +38,7 @@ python -m pytest -q          # 10 passed
 python -m wt.sources.fec.run_fec --validate # GATE: confirms key set + a known committee resolves + schedule_a returns
 python -m wt.sources.fec.run_fec --dry-run  # offline wiring: 0 matched
 python -m wt.sources.fec.run_fec            # live: pins receipts; surfaces ambiguous/review, never guesses
-# apply is SEPARATE and gated — run_apply_fec.py / run_fec_aggregate.py, with backups + state.py after
+# apply is SEPARATE and gated — run_apply_fec.py, with backups + state.py after
 ```
 
 Outputs (audit logs, NOT canonical): `fec_extract.csv`, `fec_edges_diff.csv`, `fec_ineligible.csv`.
@@ -57,7 +56,7 @@ Outputs (audit logs, NOT canonical): `fec_extract.csv`, `fec_edges_diff.csv`, `f
 
 ## Contribution pinning gotchas (`match_contribution`)
 
-- Edges often state an **aggregate** amount that matches no single receipt → use `run_fec_aggregate.py` (donor TOTAL, with include/exclude tokens to drop spouses).
+- Edges often state an **aggregate** amount that matches no single receipt → use the donor TOTAL (with include/exclude tokens to drop spouses).
 - Donors filed under **entity names** fail surname match — attribute to the person, state the entity in-note.
 - Same surname ≠ same person.
 

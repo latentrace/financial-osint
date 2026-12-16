@@ -113,7 +113,7 @@ _NICK = {"tony": "anthony", "bob": "robert", "rob": "robert", "bill": "william",
          "jimmy": "james", "mike": "michael", "ed": "edward", "ted": "edward",
          "tom": "thomas", "dave": "david", "dan": "daniel", "chris": "christopher",
          "joe": "joseph", "steve": "steven", "ken": "kenneth", "ron": "ronald",
-         "nick": "nicholas", "kash": "kashyap"}
+         "nick": "nicholas"}
 
 
 def _canon(t):
@@ -127,7 +127,7 @@ def _first_ok(x, g):
 
 def _person_matches(our_name, cand_name):
     """Surname must match exactly; each given name compatible by prefix or a
-    known nickname mapping (Pam~Pamela by prefix; Bill~William by map)."""
+    known nickname mapping (Jan~Jane by prefix; Bill~William by map)."""
     a = _ptoks(our_name)
     b = set(_ptoks(cand_name))
     if len(a) < 2 or not b:

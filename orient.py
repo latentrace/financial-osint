@@ -193,7 +193,7 @@ def compact_loopmine(text):
 
 class _Deferred:
     """The serial schedule: the call runs when orient asks for its result, at the place it always
-    ran. WT_ORIENT_SERIAL=1 selects it, and tests/test_orient_concurrent.py compares against it."""
+    ran. WT_ORIENT_SERIAL=1 selects it, and a private test compares against it."""
 
     def __init__(self, fn, args, kwargs):
         self._call = (fn, args, kwargs)

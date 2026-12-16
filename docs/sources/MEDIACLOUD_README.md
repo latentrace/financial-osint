@@ -2,8 +2,7 @@
 
 > Code: `wt/sources/mediacloud/`. Catalogue row: `NET-19` in `docs/sources/data_catalogue.csv`.
 > Tests:
-> `tests/test_mediacloud.py` (offline, frozen fixtures under `tests/fixtures/mediacloud/`,
-> rebuilt by `make_raw.py` there). Built 2026-10-03 and 2026-10-04, after a Northeastern poster that used Media
+> private, offline, over frozen fixtures. Built 2026-10-03 and 2026-10-04, after a Northeastern poster that used Media
 > Cloud to compare national and state coverage of AI data centers.
 
 ## What it is
