@@ -20,7 +20,7 @@ THIS MODULE'S POSTURE (fail-closed, never ship a forgeable token as a boundary):
     prompt injection because the maintainer types it after reading the human-readable [APPROVE]).
     A forgeable secret is therefore NEVER treated as a live boundary.
 
-OS-level key protection is the recommended hardening (see docs/security/ADR018_PartB_apply.md);
+OS-level key protection is the recommended hardening (see the Part B apply note);
 until the maintainer provisions it, no token is honored and Part B autonomy is inert. ASCII-only.
 """
 import hashlib

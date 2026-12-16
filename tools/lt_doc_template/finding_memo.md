@@ -5,7 +5,7 @@
 <!-- One page, written before any draft, saved as <stem>.finding.md beside the document. It is a working
 paper for the maintainer and never goes to a partner. Guidance sits in comments like this one; delete nothing, write
 under each heading. `python3 -m wt.checkers.finding_memo <document.md>` reads it. The order of work is
-docs/Latent_Trace_Deliverable_Architecture_2026-09-11.md, section 9b.
+section 9b of the house deliverable standard.
 One session owns this memo: the one that wrote it, unless a hand-over names another. A job that feeds it
 writes its results to its own attachment and names the owner in its stanza; the owner folds each job's
 results into the standings, the ledger and the zeros table when that job lands, without being asked, and

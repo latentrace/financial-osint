@@ -6,7 +6,7 @@ populated from the hard gates we already run -- the Loop-Honesty hard-signal inv
 It is the durable, queryable record BEHIND the post-commit phone digest:
 "for this commit, what was claimed, what verified it, who approved, how to reverse."
 
-Design + open questions (backfill? its own ADR?): docs/plans/2026-06-28-DRAFT-verdict-ledger.md.
+Design + open questions (backfill? its own ADR?): an earlier draft design note.
 
 Posture (non-negotiable): this RECORDS verdicts; it never MAKES one. It is detection +
 audit, never a gate (the autonomy boundary/012/018 unchanged). append_row refuses-closed on an

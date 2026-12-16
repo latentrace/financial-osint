@@ -1,0 +1,9 @@
+{
+  "title": "Latent Trace toolkit",
+  "upload_type": "software",
+  "description": "The method, schema, source catalogue, guardrails and tools for accountability work with public records. Code is Apache-2.0; documents, the catalogue and the pattern library are CC BY 4.0. REUSE.toml maps every path, including third-party material.",
+  "creators": [{ "name": "Latent Trace" }],
+  "license": "other-open",
+  "notes": "Licence: Apache-2.0 AND CC-BY-4.0 AND MIT AND OFL-1.1 AND LicenseRef-LatentTrace-Mark. REUSE.toml gives each path's licence: https://github.com/latentrace/financial-osint/blob/main/REUSE.toml",
+  "keywords": ["investigative journalism", "public records", "OSINT", "FollowTheMoney"]
+}

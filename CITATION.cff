@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use this toolkit, please cite it as below."
+type: software
+title: "Latent Trace toolkit"
+abstract: "The method, schema, source catalogue, guardrails and tools for accountability work with public records. Licence: Apache-2.0 AND CC-BY-4.0 AND MIT AND OFL-1.1 AND LicenseRef-LatentTrace-Mark; REUSE.toml in the repository gives each path's licence."
+authors:
+  - name: "Latent Trace"
+    website: "https://latentrace.org"
+repository-code: "https://github.com/latentrace/financial-osint"
+url: "https://latentrace.org/toolkit"
+version: "0.2.6"
+date-released: "2026-12-16"
+keywords:
+  - investigative journalism
+  - public records
+  - OSINT
+  - FollowTheMoney

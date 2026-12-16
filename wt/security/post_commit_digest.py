@@ -121,7 +121,7 @@ def main(argv=None):
             text = ("!!! COMMIT SCOPE ANOMALY (possible harness git-add-all sweep) !!!\n  "
                     + anomaly + "\n  Verify HEAD scope. The atomic pathspec prepare_commit (#2)"
                     " assumes the harness does NOT git-add-all;\n  this alert means that"
-                    " assumption may have broken. See docs/security/CommitScopeGuard_apply.md.\n\n"
+                    " assumption may have broken.\n\n"
                     + text)
         log = log_path()
         log.parent.mkdir(parents=True, exist_ok=True)

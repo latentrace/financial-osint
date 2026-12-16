@@ -154,7 +154,7 @@ def test_bypass3_dotgit_writes_in_staged_deny_rules():
 # ---------------------------------------------------------------------------
 
 def test_commit_scope_anomaly_flags_canon_plus_cowork_governance():
-    files = ["data/nodes_v2.csv", "docs/structure/Latent_Trace_Bylaws_2026-06-25_AsAmended.md"]
+    files = ["data/nodes_v2.csv", "docs/structure/Bylaws_2026-01-01.md"]
     assert commit_guard.commit_scope_anomaly(files)
 
 
@@ -163,7 +163,7 @@ def test_commit_scope_anomaly_flags_canon_plus_board():
 
 
 def test_commit_scope_anomaly_flags_canon_plus_root_binary():
-    assert commit_guard.commit_scope_anomaly(["data/nodes_v2.csv", "Latent_Trace_Funding_Plan_2026-06-24.pdf"])
+    assert commit_guard.commit_scope_anomaly(["data/nodes_v2.csv", "Board_Packet_2026-01-01.pdf"])
 
 
 def test_commit_scope_anomaly_flags_windows_separators():
@@ -174,7 +174,7 @@ def test_commit_scope_anomaly_clean_on_a_gated_canon_commit():
     # the legitimate canon-write footprint: data CSVs + CHANGELOG + kickoff + deltas + handoff
     files = ["data/nodes_v2.csv", "data/edges_v2.csv", "CHANGELOG_v1_to_v2.md",
              "docs/kickoffs/Kickoff_X_2026-06-25.md", "inputs/deltas_log.csv",
-             "docs/session-handoffs/Session_Handoff_2026-06-25.md"]
+             "docs/session-handoffs/Session_Handoff_2026-01-01.md"]
     assert commit_guard.commit_scope_anomaly(files) == ""
 
 

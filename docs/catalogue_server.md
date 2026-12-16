@@ -19,7 +19,7 @@ Quit the app first, since it rewrites its settings file when it restarts. The fi
   "mcpServers": {
     "latentrace-catalogue": {
       "command": "uvx",
-      "args": ["--python", "3.13", "--from", "https://github.com/latentrace/financial-osint/releases/download/v0.2.5/latentrace_toolkit-0.2.5-py3-none-any.whl", "lt", "mcp", "catalogue"]
+      "args": ["--python", "3.13", "--from", "https://github.com/latentrace/financial-osint/releases/download/v0.2.6/latentrace_toolkit-0.2.6-py3-none-any.whl", "lt", "mcp", "catalogue"]
     }
   }
 }
@@ -35,7 +35,7 @@ The file is `~/.cursor/mcp.json` for every project, or `.cursor/mcp.json` for on
     "latentrace-catalogue": {
       "type": "stdio",
       "command": "uvx",
-      "args": ["--python", "3.13", "--from", "https://github.com/latentrace/financial-osint/releases/download/v0.2.5/latentrace_toolkit-0.2.5-py3-none-any.whl", "lt", "mcp", "catalogue"]
+      "args": ["--python", "3.13", "--from", "https://github.com/latentrace/financial-osint/releases/download/v0.2.6/latentrace_toolkit-0.2.6-py3-none-any.whl", "lt", "mcp", "catalogue"]
     }
   }
 }
@@ -51,7 +51,7 @@ The file is `.vscode/mcp.json` for one workspace, or the `mcp.json` in your user
     "latentrace-catalogue": {
       "type": "stdio",
       "command": "uvx",
-      "args": ["--python", "3.13", "--from", "https://github.com/latentrace/financial-osint/releases/download/v0.2.5/latentrace_toolkit-0.2.5-py3-none-any.whl", "lt", "mcp", "catalogue"]
+      "args": ["--python", "3.13", "--from", "https://github.com/latentrace/financial-osint/releases/download/v0.2.6/latentrace_toolkit-0.2.6-py3-none-any.whl", "lt", "mcp", "catalogue"]
     }
   }
 }
@@ -66,7 +66,7 @@ The file is `.mcp.json` at the root of a project.
   "mcpServers": {
     "latentrace-catalogue": {
       "command": "uvx",
-      "args": ["--python", "3.13", "--from", "https://github.com/latentrace/financial-osint/releases/download/v0.2.5/latentrace_toolkit-0.2.5-py3-none-any.whl", "lt", "mcp", "catalogue"]
+      "args": ["--python", "3.13", "--from", "https://github.com/latentrace/financial-osint/releases/download/v0.2.6/latentrace_toolkit-0.2.6-py3-none-any.whl", "lt", "mcp", "catalogue"]
     }
   }
 }
@@ -81,7 +81,7 @@ Codex does not hold your first question until the server is up. In those tests, 
 ```toml
 [mcp_servers.latentrace-catalogue]
 command = "uvx"
-args = ["--python", "3.13", "--from", "https://github.com/latentrace/financial-osint/releases/download/v0.2.5/latentrace_toolkit-0.2.5-py3-none-any.whl", "lt", "mcp", "catalogue"]
+args = ["--python", "3.13", "--from", "https://github.com/latentrace/financial-osint/releases/download/v0.2.6/latentrace_toolkit-0.2.6-py3-none-any.whl", "lt", "mcp", "catalogue"]
 startup_timeout_sec = 60
 ```
 

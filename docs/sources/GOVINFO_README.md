@@ -1,8 +1,8 @@
 # Source: GovInfo (Government Publishing Office): operator guide
 
 > Code: `wt/sources/govinfo/`. Catalogue row: `LEGIS-01` in
-> `docs/sources/data_catalogue.csv`. Connector stance: `docs/security/MCP_Capability_Register.md`
-> (GovInfo MCP row). Tests: `tests/test_govinfo.py` and `tests/test_sources_rawcache.py`
+> `docs/sources/data_catalogue.csv`. Connector stance: the MCP capability
+> register's GovInfo row. Tests: `tests/test_govinfo.py` and `tests/test_sources_rawcache.py`
 > (offline, frozen fixtures under `tests/fixtures/govinfo/`). Built 2026-09-30.
 
 ## What it is

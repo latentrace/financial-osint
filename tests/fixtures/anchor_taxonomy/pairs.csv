@@ -17,8 +17,8 @@ F11f2,LegalEntity,distinct,corroboration,,two registered offices at one date,a s
 F11g,LegalEntity,same,lead,,an id assigned by exact-name match against the issuer's own record under another name,tests/fixtures/eval_golden_pairs.csv GP-006 reason; skills/lt-entity-resolution/SKILL.md
 F12,LegalEntity,conflict,decisive,,one CIK on two nodes with two LEIs,the taxonomy job's probe output: one CIK on two nodes
 F13,LegalEntity,same,lead,,names and country only,a lessons row of 2026-09-08 on a sweep
-F14,Security,same,decisive,,one EVM address in its checksummed and lower-case encodings,docs/Crypto_Forensics_Recon_2026-10-03.md 4.2; the EIP-55 test vectors
-F15,Security,distinct,decisive,,two lower-case EVM addresses one character apart (the class the thesis text against the frozen CSV showed),docs/Crypto_Forensics_Recon_2026-10-03.md 3.2
-F16,Security,same,lead,ocr_variant,a checksummed EVM address with one character altered fails EIP-55 and is the OCR variant of the valid one,docs/Crypto_Forensics_Recon_2026-10-03.md 3.2
-F17,Security,same,lead,,two wallet records sharing only an exchange label and a name,docs/Crypto_Forensics_Recon_2026-10-03.md section 2 (the label lead)
+F14,Security,same,decisive,,one EVM address in its checksummed and lower-case encodings,a crypto forensics recon, 4.2; the EIP-55 test vectors
+F15,Security,distinct,decisive,,two lower-case EVM addresses one character apart (the class the thesis text against the frozen CSV showed),a crypto forensics recon, 3.2
+F16,Security,same,lead,ocr_variant,a checksummed EVM address with one character altered fails EIP-55 and is the OCR variant of the valid one,a crypto forensics recon, 3.2
+F17,Security,same,lead,,two wallet records sharing only an exchange label and a name,a crypto forensics recon, section 2 (the label lead)
 F18,Security,same,decisive,,one Solana address (a synthetic 32-byte key) on two records,a published reproduction package's README

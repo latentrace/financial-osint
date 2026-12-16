@@ -1,4 +1,4 @@
-"""shard_logs.py - an earlier job (spec docs/Concurrent_Bookkeeping_Logs_Spec_2026-06-21.md,
+"""shard_logs.py - an earlier job (spec: an earlier design note,
 Recommendation A): per-session sharded bookkeeping files, merged/rendered at orient, so
 concurrent close-outs stop racing the three shared read-modify-write files
 (inputs/deltas_log.csv, work/RUNNING.md, the day's Session_Handoff_<date>.md) and a

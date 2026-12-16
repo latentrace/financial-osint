@@ -6,7 +6,7 @@ The public core lives in the news-atom-lite fork (`claims.md`, `claims.schema.js
 
 ## What it adds, and what it does not reopen
 
-`docs/Latent_Trace_Deliverable_Architecture_2026-09-11.md` stands, along with the source labels, the lead lane, allegations in the verb and the no-dash rule it builds on. The seven-column source ledger (ID, Record, Custodian, Date, Establishes, Status, Location) stays record-level, in the back matter, as it is.
+The house deliverable standard stands, along with the source labels, the lead lane, allegations in the verb and the no-dash rule it builds on. The seven-column source ledger (ID, Record, Custodian, Date, Establishes, Status, Location) stays record-level, in the back matter, as it is.
 
 The claim ledger is one level finer: one row per claim, each tied to the records behind it, with the verbatim excerpt, pinpoint and file hash. It is the data layer for two items the architecture lists as SPEC (carded): the "sentence-to-record drill-down" and, through the claims' `evidence`, part of "the annex generator's ledger to the seven columns".
 

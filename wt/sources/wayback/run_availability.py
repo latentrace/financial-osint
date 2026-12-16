@@ -3,7 +3,7 @@ documents_v2 row, staged to work/wayback_diff.csv. Fetch-only — Job 3b.
 
     py -3.13 -m wt.sources.wayback.run_availability [--dry-run N]
 
-Kickoff: docs/kickoffs/Kickoff_Wayback_2026-06-11.md (SIGNED; hazards §4 and
+Kickoff: the Wayback kickoff (SIGNED; hazards §4 and
 batch plan §6 bind). Terminal lane: sandbox egress to archive.org is
 proxy-blocked (kickoff §3 probe).
 

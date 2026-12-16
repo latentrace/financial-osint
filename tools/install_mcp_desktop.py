@@ -4,7 +4,7 @@
     py -3.13 tools/install_mcp_desktop.py            # merge the block; a .bak of the config first
     py -3.13 tools/install_mcp_desktop.py --dry-run  # print the merged config; write nothing
 
-The block is the one in docs/canon_beat_book.md section 8: the read-only canon MCP server
+The block is this: the read-only canon MCP server
 (wt/mcp_canon/server.py) over the projection (work/canon.db), run with the pinned interpreter
 (`py -3.13` on a local machine, `python3` elsewhere). The config is read as JSON, the one entry under
 `mcpServers` is set, every other entry is kept, and the file is written back UTF-8 with a
