@@ -67,6 +67,17 @@ def test_a_citation_file_that_disagrees_with_the_tag_stops_the_release(tmp_path)
     assert release.check_tag("v0.2.0", folder) == ["CITATION.cff says no version line, the tag says 0.2.0"]
 
 
+def test_a_registry_entry_that_disagrees_with_the_tag_stops_the_release(tmp_path):
+    """server.json names the version a client installs from PyPI, so both of its versions join the manifests."""
+    folder = tree(tmp_path)
+    entry = {"version": "0.2.0", "packages": [{"identifier": "x-mcp", "version": "0.2.0"}]}
+    (folder / "server.json").write_text(json.dumps(entry), encoding="utf-8")
+    assert release.check_tag("v0.2.0", folder) == []
+    entry["packages"][0]["version"] = "0.1.9"
+    (folder / "server.json").write_text(json.dumps(entry), encoding="utf-8")
+    assert release.check_tag("v0.2.0", folder) == ["server.json, x-mcp says 0.1.9, the tag says 0.2.0"]
+
+
 def test_two_matching_builds_pass_and_a_byte_of_difference_stops(tmp_path):
     for sub, body in (("a", b"wheel"), ("b", b"wheel"), ("c", b"wheel!")):
         (tmp_path / sub).mkdir()

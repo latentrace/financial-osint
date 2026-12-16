@@ -669,7 +669,7 @@ def test_the_package_imports_no_network_module_and_nothing_third_party():
             elif isinstance(node, ast.ImportFrom) and node.module:
                 names.add(node.module.split(".")[0])
     assert not names & STDLIB_NETWORK
-    assert names - {"tools", "wt"} <= set(sys.stdlib_module_names)
+    assert names <= set(sys.stdlib_module_names)
 
 
 RAISER = """

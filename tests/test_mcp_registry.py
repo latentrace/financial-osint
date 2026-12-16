@@ -1,9 +1,10 @@
 """The official MCP Registry manifest (server.json), held on the files.
 
-The catalogue server is distributed as a signed GitHub release wheel and runs locally over stdio, with no PyPI package
-and no hosted server. server.json therefore follows the registry's custom-installation pattern (websiteUrl pointing to
-docs/catalogue_server.md, no packages or remotes) and stays in version lockstep with the other manifests. Nothing here
-contacts the registry or uses a key."""
+The catalogue server runs locally over stdio from its own PyPI package (tools/catalogue_package.py), and there is no
+hosted server. server.json therefore declares that one package, at the release's version, and no remote, and stays in
+version lockstep with the other manifests. It names no registryBaseUrl: VS Code's gallery install fails on one for a
+pypi package. It passes uv `--python 3.13`, since uvx on a machine whose own Python is older otherwise refuses the
+package in place of fetching one. Nothing here contacts the registry or uses a key."""
 import fnmatch
 import json
 import re
@@ -25,6 +26,9 @@ SCHEMA_PROPERTIES = (
     "$schema", "_meta", "description", "icons", "name", "packages", "remotes", "repository", "title", "version",
     "websiteUrl",
 )
+PACKAGE = "latentrace-financial-osint-mcp"
+ICON = ".claude-plugin/icon.png"
+RAW_PREFIX = "https://raw.githubusercontent.com/latentrace/financial-osint/"
 NAME_PATTERN = r"^[a-zA-Z0-9.-]+/[a-zA-Z0-9._-]+$"
 
 
@@ -54,9 +58,14 @@ def manifest_faults(data, expected_version):
     website = str(data.get("websiteUrl", ""))
     if not website.startswith("https://") or website != BLOB_PREFIX + WEBSITE_PATH:
         out.append("websiteUrl must point to %s%s" % (BLOB_PREFIX, WEBSITE_PATH))
-    for disallowed in ("packages", "remotes"):
-        if disallowed in data:
-            out.append("declares %s; this server uses the websiteUrl custom-installation pattern" % disallowed)
+    want = {"registryType": "pypi", "identifier": PACKAGE, "version": expected_version, "runtimeHint": "uvx",
+            "runtimeArguments": [{"type": "named", "name": "--python", "value": "3.13"}], "transport": {"type": "stdio"}}
+    if data.get("packages") != [want]:
+        out.append("packages must be the one entry %r" % want)
+    if [i.get("src") for i in data.get("icons", [])] != ["%sv%s/%s" % (RAW_PREFIX, expected_version, ICON)]:
+        out.append("icons must be the one mark at the release's tag")
+    if "remotes" in data:
+        out.append("declares remotes; this server runs on the reader's own machine")
     return out
 
 
@@ -78,7 +87,7 @@ def declared_versions():
     }
 
 
-def test_server_json_meets_schema_and_custom_install_rules():
+def test_server_json_meets_schema_and_package_rules():
     version = tomllib.loads(PYPROJECT.read_text(encoding="utf-8"))["project"]["version"]
     assert manifest_faults(manifest(), version) == []
 
@@ -89,13 +98,18 @@ def test_server_json_names_the_org_namespace_and_display_title():
     assert data["title"] == "Latent Trace Financial OSINT"
 
 
-def test_server_json_version_matches_all_manifests_and_guide_wheel():
+def test_server_json_version_matches_all_manifests_and_the_guide():
     versions = declared_versions()
     assert len(set(versions.values())) == 1, versions
     version = versions["server.json"]
     guide = (ROOT / WEBSITE_PATH).read_text(encoding="utf-8")
-    wheel = "releases/download/v%s/latentrace_toolkit-%s-py3-none-any.whl" % (version, version)
-    assert wheel in guide
+    assert "%s@%s" % (PACKAGE, version) in guide
+
+
+def test_the_package_entry_is_the_package_the_release_builds_and_the_icon_is_in_the_tree():
+    from tools import catalogue_package
+    assert catalogue_package.NAME == PACKAGE
+    assert (ROOT / ICON).read_bytes()[16:24] == (1024).to_bytes(4, "big") * 2
 
 
 def test_server_json_website_target_exists_in_this_tree():
@@ -109,14 +123,16 @@ def test_server_json_reads_the_licence_the_rule_gives_it():
     assert licence_of("server.json") == "Apache-2.0"
 
 
-def test_manifest_faults_catches_overlong_description_drift_and_packages():
+def test_manifest_faults_catches_overlong_description_drift_and_a_wrong_package():
     base = manifest()
     version = base["version"]
     too_long = dict(base, description="x" * 101)
     assert any("description" in f for f in manifest_faults(too_long, version))
     drifted = dict(base, version="0.0.0")
     assert any("version" in f for f in manifest_faults(drifted, version))
-    with_pkg = dict(base, packages=[{"registryType": "pypi", "identifier": "x", "transport": {"type": "stdio"}}])
-    assert any("packages" in f for f in manifest_faults(with_pkg, version))
+    entry = base["packages"][0]
+    for wrong in (dict(entry, identifier="x"), dict(entry, version="0.0.0"), dict(entry, registryBaseUrl="https://pypi.org")):
+        assert any("packages" in f for f in manifest_faults(dict(base, packages=[wrong]), version)), wrong
+    assert any("packages" in f for f in manifest_faults({k: v for k, v in base.items() if k != "packages"}, version))
     with_remote = dict(base, remotes=[{"type": "streamable-http", "url": "https://example.org/mcp"}])
     assert any("remotes" in f for f in manifest_faults(with_remote, version))

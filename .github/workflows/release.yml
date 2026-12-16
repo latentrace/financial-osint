@@ -1,13 +1,19 @@
-# A release, built here from a v* tag and nowhere else. UNVERIFIED on 2026-11-07: written before the public repository
-# has Actions, so no tag has run it yet.
+# A release, built here from a v* tag and nowhere else. The build and publish jobs have made the releases since v0.2.1.
+# The pypi job is new in v0.2.8.
 #
 # The build job runs the suite and builds the wheel, the project bundle (tools/project_bundle.py, the skills a reader
-# adds to a ChatGPT or Claude project) and the plugin ZIP (tools/plugin_package.py, the plugin folder a reader uploads
-# to Claude) twice each from the tag's commit, holding only a read token. The publish job waits in the `release`
-# environment for a maintainer's approval, builds all three a third time, stops unless all three builds of each agree
-# byte for byte, writes SHA256SUMS, signs a provenance attestation for them that names this workflow and the commit,
-# and publishes the release with the wheel, the project bundle, the plugin ZIP, SHA256SUMS and the attestation bundle.
-# With immutable releases on, nothing attached can change after that and the tag cannot move.
+# adds to a ChatGPT or Claude project), the plugin ZIP (tools/plugin_package.py, the plugin folder a reader uploads
+# to Claude) and the catalogue server's own wheel (tools/catalogue_package.py) twice each from the tag's commit,
+# holding only a read token. The publish job waits in the `release` environment for a maintainer's approval, builds
+# all four a third time, stops unless all three builds of each agree byte for byte, writes SHA256SUMS, signs a
+# provenance attestation for them that names this workflow and the commit, and publishes the release with the two
+# wheels, the project bundle, the plugin ZIP, SHA256SUMS and the attestation bundle. With immutable releases on,
+# nothing attached can change after that and the tag cannot move.
+#
+# The pypi job runs last, in the `pypi` environment, for a second approval, since PyPI never lets an uploaded file be
+# replaced. It takes the catalogue server's wheel from the published release, checks it against SHA256SUMS and the
+# build job's digest, and uploads that file by Trusted Publishing, so no token is stored. The toolkit's own wheel
+# never goes to PyPI.
 #
 # Every action is pinned to a full commit with its version in a comment, and every install comes from a hashed lock
 # under .github/requirements/ (tests/test_workflows.py holds both). A value from the event reaches a script through
@@ -37,6 +43,8 @@ jobs:
       bundle_sha256: ${{ steps.bundle.outputs.sha256 }}
       plugin: ${{ steps.plugin.outputs.plugin }}
       plugin_sha256: ${{ steps.plugin.outputs.sha256 }}
+      catalogue: ${{ steps.catalogue.outputs.wheel }}
+      catalogue_sha256: ${{ steps.catalogue.outputs.sha256 }}
     defaults:
       run:
         shell: bash
@@ -86,6 +94,18 @@ jobs:
           echo "plugin=$name" >> "$GITHUB_OUTPUT"
           echo "sha256=$digest" >> "$GITHUB_OUTPUT"
           echo "$digest  $name" >> "$GITHUB_STEP_SUMMARY"
+      - name: Build the catalogue server's wheel twice and compare
+        id: catalogue
+        run: |
+          export SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)"
+          for n in a b; do
+            python tools/catalogue_package.py --rev HEAD --out "$RUNNER_TEMP/catalogue_$n"
+            python -m pip wheel --no-deps --no-build-isolation --wheel-dir "catalogue/$n" "$RUNNER_TEMP/catalogue_$n"
+          done
+          read -r digest name < <(python .github/release/release.py same catalogue/a catalogue/b)
+          echo "wheel=$name" >> "$GITHUB_OUTPUT"
+          echo "sha256=$digest" >> "$GITHUB_OUTPUT"
+          echo "$digest  $name" >> "$GITHUB_STEP_SUMMARY"
 
   publish:
     needs: build
@@ -117,14 +137,18 @@ jobs:
           WANT_BUNDLE: ${{ needs.build.outputs.bundle }}
           WANT_PLUGIN_SHA256: ${{ needs.build.outputs.plugin_sha256 }}
           WANT_PLUGIN: ${{ needs.build.outputs.plugin }}
+          WANT_CATALOGUE_SHA256: ${{ needs.build.outputs.catalogue_sha256 }}
+          WANT_CATALOGUE: ${{ needs.build.outputs.catalogue }}
         run: |
           export SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)"
           python -m pip wheel --no-deps --no-build-isolation --wheel-dir dist .
           python tools/project_bundle.py --rev HEAD --out dist
           python tools/plugin_package.py --rev HEAD --out dist
+          python tools/catalogue_package.py --rev HEAD --out "$RUNNER_TEMP/catalogue"
+          python -m pip wheel --no-deps --no-build-isolation --wheel-dir dist "$RUNNER_TEMP/catalogue"
           python .github/release/release.py sums dist SHA256SUMS
           printf '%s  %s\n' "$WANT_BUNDLE_SHA256" "$WANT_BUNDLE" "$WANT_PLUGIN_SHA256" "$WANT_PLUGIN" \
-            "$WANT_SHA256" "$WANT_WHEEL" | LC_ALL=C sort -k2 | diff - SHA256SUMS
+            "$WANT_SHA256" "$WANT_WHEEL" "$WANT_CATALOGUE_SHA256" "$WANT_CATALOGUE" | LC_ALL=C sort -k2 | diff - SHA256SUMS
           python .github/release/release.py notes "$GITHUB_REF_NAME" notes.md
       - name: Attest the release files' provenance
         id: attest
@@ -141,8 +165,39 @@ jobs:
           WHEEL: ${{ needs.build.outputs.wheel }}
           PROJECT: ${{ needs.build.outputs.bundle }}
           PLUGIN: ${{ needs.build.outputs.plugin }}
+          CATALOGUE: ${{ needs.build.outputs.catalogue }}
         run: |
           cp "$BUNDLE" "dist/$WHEEL.sigstore.json"
           gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "$GITHUB_REF_NAME" --notes-file notes.md \
-            "dist/$WHEEL" "dist/$PROJECT" "dist/$PLUGIN" SHA256SUMS "dist/$WHEEL.sigstore.json"
+            "dist/$WHEEL" "dist/$CATALOGUE" "dist/$PROJECT" "dist/$PLUGIN" SHA256SUMS "dist/$WHEEL.sigstore.json"
           gh release edit "$GITHUB_REF_NAME" --draft=false
+
+  pypi:
+    needs: [build, publish]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: pypi
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Take the catalogue server's wheel from the release and check it
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CATALOGUE: ${{ needs.build.outputs.catalogue }}
+          WANT_SHA256: ${{ needs.build.outputs.catalogue_sha256 }}
+        run: |
+          gh release download "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --dir release \
+            --pattern "$CATALOGUE" --pattern SHA256SUMS
+          cd release
+          grep -Fx "$WANT_SHA256  $CATALOGUE" SHA256SUMS | sha256sum -c -
+          mkdir ../upload
+          mv "$CATALOGUE" ../upload/
+      - name: Upload that file to PyPI by Trusted Publishing
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          packages-dir: upload
+          print-hash: true

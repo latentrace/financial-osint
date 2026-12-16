@@ -32,7 +32,8 @@ def _git(*args, root=ROOT):
 
 def versions(root=ROOT):
     """The version each manifest declares; a release needs them to agree with each other and with the tag. CITATION.cff
-    joins them when it stands, read by its one top-level version line, so the release job needs no YAML parser."""
+    joins them when it stands, read by its one top-level version line, so the release job needs no YAML parser, and so
+    does server.json, whose package entry names the version a client installs."""
     project = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
     plugin = json.loads((root / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))["version"]
     found = {"pyproject.toml": project, ".claude-plugin/plugin.json": plugin}
@@ -40,6 +41,12 @@ def versions(root=ROOT):
     if cff.is_file():
         m = re.search(r'^version:[ \t]*"?([^"\s]+)"?[ \t]*$', cff.read_text(encoding="utf-8"), re.M)
         found["CITATION.cff"] = m.group(1) if m else "no version line"
+    listing = root / "server.json"
+    if listing.is_file():
+        server = json.loads(listing.read_text(encoding="utf-8"))
+        found["server.json"] = server["version"]
+        for package in server.get("packages", []):
+            found["server.json, %s" % package["identifier"]] = package.get("version", "no version")
     return found
 
 
@@ -58,7 +65,7 @@ def sha256(path):
     return h.hexdigest()
 
 
-# What a release attaches and SHA256SUMS lists: the wheel, the project bundle (tools/project_bundle.py) a reader adds
+# What a release attaches and SHA256SUMS lists: the toolkit's wheel and the catalogue server's, the project bundle (tools/project_bundle.py) a reader adds
 # to a ChatGPT or Claude project, and the plugin ZIP (tools/plugin_package.py) a reader uploads to Claude.
 ASSETS = ("*.whl", "*-project.zip", "*-plugin.zip")
 
@@ -117,7 +124,7 @@ def notes(tag, root=ROOT):
     lines += ["", "## Check what you downloaded", "",
               "```",
               "sha256sum -c SHA256SUMS",
-              "gh attestation verify <the wheel, the project bundle or the plugin ZIP> --repo latentrace/financial-osint",
+              "gh attestation verify <a wheel, the project bundle or the plugin ZIP> --repo latentrace/financial-osint",
               "```", ""]
     return "\n".join(lines)
 

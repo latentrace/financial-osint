@@ -108,16 +108,15 @@ def test_each_client_row_names_a_driver_that_ships(cat):
     assert cat.get_source(rows[0]["id"])["client"]["driver"] == rows[0]["driver"]
 
 
-def test_the_page_names_the_wheel_this_pyproject_builds():
+def test_the_page_names_the_version_this_pyproject_declares():
     """A release moves the version, and the page's five blocks must move with it: four JSON and Codex's TOML."""
-    project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
-    name, version = project["name"].replace("-", "_"), project["version"]
-    address = "https://github.com/latentrace/financial-osint/releases/download/v%s/%s-%s-py3-none-any.whl" % (version, name, version)
-    assert PAGE.read_text(encoding="utf-8").count(address) == 5
+    version = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
+    found = re.findall(r'"latentrace-financial-osint-mcp@([^"]+)"', PAGE.read_text(encoding="utf-8"))
+    assert found == [version] * 5
 
 
 def test_the_page_gives_the_same_command_for_every_client():
     text = PAGE.read_text(encoding="utf-8")
     commands = re.findall(r'"command": "(\S+)",\s+"args": (\[[^\]]+\])', text)
     assert len(commands) == 4 and len(set(commands)) == 1
-    assert commands[0][0] == "uvx" and '"lt", "mcp", "catalogue"' in commands[0][1]
+    assert commands[0][0] == "uvx" and "latentrace-financial-osint-mcp@" in commands[0][1]

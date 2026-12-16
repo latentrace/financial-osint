@@ -2,11 +2,38 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "org.latentrace/financial-osint",
   "title": "Latent Trace Financial OSINT",
-  "description": "Discover public-record sources for tracing money, corporate ownership and influence.",
+  "description": "Local catalogue of public-record, corporate registry, sanctions and money-tracing sources.",
   "repository": {
     "url": "https://github.com/latentrace/financial-osint",
     "source": "github"
   },
   "websiteUrl": "https://github.com/latentrace/financial-osint/blob/main/docs/catalogue_server.md",
-  "version": "0.2.7"
+  "icons": [
+    {
+      "src": "https://raw.githubusercontent.com/latentrace/financial-osint/v0.2.8/.claude-plugin/icon.png",
+      "mimeType": "image/png",
+      "sizes": [
+        "1024x1024"
+      ]
+    }
+  ],
+  "version": "0.2.8",
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "latentrace-financial-osint-mcp",
+      "version": "0.2.8",
+      "runtimeHint": "uvx",
+      "runtimeArguments": [
+        {
+          "type": "named",
+          "name": "--python",
+          "value": "3.13"
+        }
+      ],
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
 }

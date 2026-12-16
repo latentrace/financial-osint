@@ -241,19 +241,35 @@ def test_a_release_comes_only_from_a_version_tag():
 
 
 def test_only_the_approved_job_can_write():
-    """The suite and the two builds run with a read token. Write access, the signing token and the attestation store
-    belong to the one job that waits in the `release` environment for a maintainer."""
+    """The suite and the two builds run with a read token. Write access and the attestation store belong to the one job
+    that waits in the `release` environment for a maintainer, and the upload to PyPI, which waits in its own, holds the
+    signing token alone."""
     jobs = re.split(r"(?m)^  (?=[a-z][a-z-]*:\n)", RELEASE.read_text(encoding="utf-8").split("\njobs:\n", 1)[1])
     by = {j.split(":", 1)[0]: j for j in jobs if j.strip()}
-    assert set(by) == {"build", "publish"}
+    assert set(by) == {"build", "publish", "pypi"}
     assert "contents: read" in by["build"] and not re.search(r": write\b", by["build"])
     assert "environment: release" in by["publish"]
     assert sorted(re.findall(r"(?m)^      ([a-z-]+): write$", by["publish"])) == ["attestations", "contents", "id-token"]
+    assert "environment: pypi" in by["pypi"] and "needs: [build, publish]" in by["pypi"]
+    assert re.findall(r"(?m)^      ([a-z-]+): write$", by["pypi"]) == ["id-token"]
+
+
+def test_the_upload_takes_the_checked_file_from_the_release_and_no_stored_token():
+    """PyPI never lets a file be replaced, so the job builds nothing: it takes the published file, stops unless its digest is
+    the one the build job and SHA256SUMS give, and uploads that one file."""
+    job = RELEASE.read_text(encoding="utf-8").split("\n  pypi:\n", 1)[1]
+    assert "gh release download" in job and 'grep -Fx "$WANT_SHA256  $CATALOGUE" SHA256SUMS | sha256sum -c -' in job
+    assert job.index("sha256sum -c") < job.index("pypa/gh-action-pypi-publish@")
+    assert "pip wheel" not in job and "checkout" not in job and "password" not in job and "secrets." not in job
+    assert "packages-dir: upload" in job and "repository-url" not in job and "skip-existing" not in job
 
 
 def test_the_release_builds_three_times_and_ships_the_checks():
     text = RELEASE.read_text(encoding="utf-8")
-    assert text.count("pip wheel --no-deps --no-build-isolation") == 3
+    assert len(re.findall(r"pip wheel --no-deps --no-build-isolation --wheel-dir dist\S* \.\n", text)) == 3
+    assert "for n in a b; do" in text and text.count("tools/catalogue_package.py --rev HEAD") == 2
+    assert '--wheel-dir "catalogue/$n" "$RUNNER_TEMP/catalogue_$n"' in text and '--wheel-dir dist "$RUNNER_TEMP/catalogue"' in text
+    assert "release.py same catalogue/a catalogue/b" in text
     assert "release.py same dist/a dist/b" in text and 'diff - SHA256SUMS' in text
     assert "actions/attest-build-provenance@" in text
     assert re.search(r"gh release create .*--draft", text) and "SHA256SUMS" in text.split("gh release create", 1)[1]

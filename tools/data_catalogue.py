@@ -62,9 +62,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from wt.mcp_catalogue.table import (API_KEYS, COSTS, CSV_PATH, GROUP_TITLES, GROUPS, PUBLIC_FIELDS,  # noqa
+                                    STATUSES, TIERS, US, coverage_places, load)
 from wt.paths import ROOT  # noqa
 
-CSV_PATH = ROOT / "docs" / "sources" / "data_catalogue.csv"
 CSV_REL = CSV_PATH.relative_to(ROOT).as_posix()
 MD_PATH = ROOT / "docs" / "sources" / "Data_Catalogue.md"
 
@@ -72,39 +73,9 @@ FIELDS = ["id", "group", "source", "custodian", "url", "answers", "keys", "acces
           "coverage", "licence", "tier", "status", "value", "effort", "priority", "queue", "next_step",
           "evidence", "reviewed"]
 RANKING = ("value", "effort", "priority", "queue", "next_step", "evidence")
-PUBLIC_FIELDS = [f for f in FIELDS if f not in RANKING]
 
-# Record classes, in the order of docs/Investigation_Records_Map.md, then the support layers.
-GROUPS = [
-    ("OFFL", "Officials, ethics and the revolving door"),
-    ("CORP", "Corporate identity and control"),
-    ("INFL", "Money toward influence"),
-    ("GOVM", "Government money toward firms"),
-    ("LEGAL", "Litigation, enforcement, sanctions and clemency"),
-    ("XBRD", "Foreign registries, offshore data and foreign investment"),
-    ("ASSET", "Assets and movement"),
-    ("CHAIN", "Public ledgers, bridges and chain analytics"),
-    ("LEGIS", "Legislative, regulatory and official publications"),
-    ("NET", "Discovery layers, archives and research infrastructure"),
-    ("SECT", "Sector adapters"),
-]
-GROUP_TITLES = dict(GROUPS)
 GROUP_ORDER = {g: i for i, (g, _) in enumerate(GROUPS)}
 
-STATUSES = {
-    "tested-client": "a deterministic client in the repo with a test and a known-answer probe",
-    "per-job": "reached by a script written for one job (a story or a known-answer probe), not yet a tested client",
-    "connector": "a connector or MCP server available in session",
-    "manual": "read by a person at a browser; the capture is hashed and held",
-    "held": "key or account held, nothing wired to it yet",
-    "reachable": "public and keyless, not yet used in a job",
-    "candidate": "identified, not yet used or evaluated",
-    "requested": "access applied for and not yet granted",
-    "on-trigger": "evaluated and parked until a story needs it",
-    "watch": "on a watchlist; do not start",
-    "dropped": "evaluated and dropped",
-    "closed": "no public source exists, by law or by design",
-}
 LIVE = {"tested-client", "per-job", "connector", "manual"}
 PARKED = {"watch", "dropped", "closed"}
 
@@ -118,38 +89,6 @@ PRIORITIES = {
 }
 VALUES = {"H": "high", "M": "medium", "L": "low"}
 EFFORTS = {"S": "small", "M": "medium", "L": "large"}
-TIERS = {
-    "A": "a primary record at its own custodian",
-    "A-mirror": "a copy of primary records held by another host",
-    "B": "an identified organization's data or reporting",
-    "C": "aggregated or model-written; leads only",
-    "n/a": "a tool or channel, not a record",
-}
-# The three facts a reader asks first. Each is a closed list. A cost or
-# a key is the least a reader needs to get the record; `unverified` marks a fact no custodian page read
-# so far settles, and is never a guess at the likely answer.
-COSTS = {
-    "free": "every route the row describes costs nothing",
-    "free with limits": "free, under a cap or condition the row states: a daily or monthly quota, "
-                        "non-commercial use only, or fees past a free allowance",
-    "free and paid tiers": "a free route exists and more is sold: extracts, downloads, an API or a "
-                           "higher tier",
-    "paid": "no free route to the record",
-    "varies": "one row for many custodians, whose terms differ",
-    "closed": "no public route",
-    "not applicable": "nothing to price: no source exists yet, or the source is declined and not read",
-    "unverified": "not settled by the row or by the custodian's pages read so far",
-}
-API_KEYS = {
-    "none": "no key and no account",
-    "free key": "an API key the custodian issues at no charge",
-    "paid key": "an API key sold with a plan or by the call",
-    "account": "a sign-in, a membership or an approved application, and no API key",
-    "varies": "one row for many custodians, whose terms differ",
-    "not applicable": "nothing to reach: no source exists yet, or the source is declined and not read",
-    "unverified": "the row names a key or an account, or may need one; whether it is free is not settled",
-}
-US = "United States"
 US_STATES = (
     "Alabama", "Alaska", "Arizona", "Arkansas", "California", "Colorado", "Connecticut", "Delaware",
     "District of Columbia", "Florida", "Georgia", "Hawaii", "Idaho", "Illinois", "Indiana", "Iowa", "Kansas",
@@ -185,14 +124,6 @@ FINDING_NEW_SOURCES = (
     "A person runs the reconnaissance within the site's robots file (the NET-18 row), lists "
     "the upstream endpoints, and adds each as a row here. GovInfo's MCP server (LEGIS-01) "
     "surfaced this way. The answers themselves stay leads.")
-
-
-def load(path=CSV_PATH):
-    with open(path, "r", encoding="utf-8", newline="") as fh:
-        reader = csv.DictReader(fh)
-        header = reader.fieldnames or []
-        rows = list(reader)
-    return header, rows
 
 
 def coverage_problem(text):
@@ -339,17 +270,6 @@ def with_digest(out, digest_at):
 def anchor(title):
     """The fragment a Markdown host gives a heading: lower case, punctuation gone, spaces to hyphens."""
     return re.sub(r"[^a-z0-9 -]", "", title.lower()).replace(" ", "-")
-
-
-def coverage_places(text):
-    """The places one coverage cell names, a state as `United States: <state>`."""
-    places = []
-    for part in text.split("; "):
-        if part.startswith(US + ": "):
-            places += [f"{US}: {s}" for s in part[len(US) + 2:].split(", ")]
-        else:
-            places.append(part)
-    return places
 
 
 def coverage_class(text):
