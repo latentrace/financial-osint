@@ -266,6 +266,7 @@ Copyright 2026 Latent Trace. The toolkit is free, open source and built on open 
 The toolkit learned from the people and projects below, ordered along our [Method](https://latentrace.org/operating-model) from intake to handoff.
 
 - [FollowTheMoney](https://followthemoney.tech/), developed by OCCRP and OpenSanctions, is the basis of our investigative ontology and graph exports. Latent Trace is listed among the [projects using FollowTheMoney](https://followthemoney.tech/community/projects/).
+- The Open Contracting Partnership's [Open Contracting Data Standard](https://standard.open-contracting.org/) supplies the procurement codes and field names in the toolkit's contract crosswalk. OCCRP's [followthemoney-ocds](https://github.com/alephdata/followthemoney-ocds) showed how they map to FollowTheMoney.
 - NVIDIA's [auto-ontology](https://github.com/NVIDIA/auto-ontology) shaped how a scoping brief names each kind of link before research starts, and four checks the toolkit runs on its own answers.
 - [muck](https://github.com/upascal/muck), by Ulysses Pascal of the Large Language Lab at UCLA. Its [hypothesis playbooks](https://docs.google.com/presentation/d/10Zv7EfsNfFC89LDAxtigwZ20YchEDYQV/edit?slide=id.p8#slide=id.p8) seeded the pattern library, the toolkit's bank of hypotheses to test.
 - OpenSanctions' [zavod](https://zavod.opensanctions.org/) turns public sources into FollowTheMoney data. It informed how the toolkit decides which data from public research goes into the graph.
