@@ -12,6 +12,9 @@ Third-party material in this repository:
 
 - docs/ftm_model_reference.md is generated from the model of the followthemoney package, under the MIT License,
   whose text is at the end of this file. https://github.com/opensanctions/followthemoney
+- inputs/codelists/ocds/ holds four codelists and the release schema of the Open Contracting Data Standard 1.1.5,
+  copyright 2014-2017 Open Contracting Partnership, under the Apache License, Version 2.0, unchanged.
+  https://standard.open-contracting.org/1.1/en/
 - tools/dossier_build/fonts/ holds Chakra Petch, copyright 2018 The Chakra Petch Project Authors, under the SIL
   Open Font License 1.1 (tools/dossier_build/fonts/OFL.txt).
 - CODE_OF_CONDUCT.md is adapted from the Contributor Covenant, version 2.1, under CC BY 4.0.

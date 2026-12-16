@@ -9,6 +9,7 @@ query each agency name and combine, so awards on both sides of the rename count.
 Not exercised in the build sandbox (no api.usaspending.gov egress). First live run
 is the validation gate: a known recipient, by its UEI, must resolve.
 """
+import re
 import time
 from typing import NamedTuple
 import requests
@@ -25,6 +26,8 @@ RECIPIENT_AUTOCOMPLETE = "/api/v2/autocomplete/recipient/"   # no UEI — unused
 RECIPIENT_SEARCH = "/api/v2/recipient/"
 RECIPIENT_PAGES = 2                          # up to 200 UEI-deduped candidates
 SPENDING_BY_AWARD = "/api/v2/search/spending_by_award/"
+AWARD_DETAIL = "/api/v2/awards/"              # + <generated_unique_award_id>/
+AWARD_ID = re.compile(r"(?:CONT|ASST)_[A-Z]+_[A-Za-z0-9_.\-]+")
 # DoD toptier name(s) — both sides of the 2026 rename. Confirm at --validate.
 AGENCY_NAMES = ["Department of Defense", "Department of War"]
 CONTRACT_CODES = ["A", "B", "C", "D"]      # definitive contract / PO / DO / BPA call
@@ -173,3 +176,11 @@ class UsaClient(BaseClient):
                               agencies=agencies, states=states, geo_layer_filters=geo_layer_filters,
                               spending_level=spending_level)
         return parse_geography(self._post(SPENDING_BY_GEOGRAPHY, body), body)
+
+    def award_detail(self, generated_id):
+        """One award's full record by its generated_unique_award_id (CONT_AWD_...). A bare PIID is refused: it can
+        repeat under different parent awards. usa_ocds.map_award reads the answer."""
+        if not AWARD_ID.fullmatch(generated_id or ""):
+            raise ValueError("award_detail takes a generated award id such as CONT_AWD_..., not %r" % (generated_id,))
+        return self._get(BASE + AWARD_DETAIL + generated_id + "/",
+                         fail_message=f"USASpending GET failed: {AWARD_DETAIL}{generated_id}/")

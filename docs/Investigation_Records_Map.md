@@ -87,7 +87,7 @@ holds the table and the entries in step. The entries are the reading text and ar
 | Asset held while deciding | join | screen `asset-held-while-deciding` | OFFL-01, OFFL-03, GOVM-01 |
 | Alumni placement, both directions | join | by hand | OFFL-02, OFFL-08, CORP-02 |
 | Capital toward a decision | join | by hand | INFL-02, INFL-03, INFL-01, GOVM-01 |
-| The undisclosed version | join | by hand | INFL-01, INFL-03, CORP-02, OFFL-01 |
+| The undisclosed version | join | by hand | INFL-01, INFL-03, CORP-02, OFFL-01, OFFL-07, ASSET-09, ASSET-12 |
 | The red-flag disclosure | join | by hand | INFL-03 |
 | Foreign influence through a domestic front | join | `wt/sources/lda/lda_hunts.py` | INFL-01, INFL-03 |
 | The peer-relative anomaly | filing-set | `wt/sources/lda/lda_hunts.py` | GOVM-01, INFL-02, INFL-03 |
@@ -107,18 +107,25 @@ holds the table and the entries in step. The entries are the reading text and ar
 | The facilitator as the subject | structure | by hand | ASSET-09, CORP-08, CORP-09, CORP-10, CORP-11, CORP-12, CORP-13, CORP-14, CORP-15, LEGAL-01, LEGAL-04, LEGAL-19, LEGAL-20, LEGAL-21, LEGAL-22, LEGAL-23, LEGAL-24, XBRD-07 |
 | The no-charge agreement | instrument | by hand | CORP-05, INFL-11 |
 | The stacked gift | join | by hand | CORP-05, INFL-02, INFL-07, INFL-08, INFL-11, LEGIS-05 |
-| The interval | timing | screen `the-interval` | CORP-05, INFL-02, INFL-11, XBRD-06 |
+| The interval | timing | screen `the-interval` | CORP-05, INFL-02, INFL-11, XBRD-06, LEGAL-01 |
 | The burst | timing | screen `the-burst` | CORP-05, GOVM-12, INFL-01, INFL-03, XBRD-06 |
 | The dollar-exact step | join | by hand | GOVM-01, GOVM-12, INFL-02, INFL-11 |
 | The account that outgrows its appropriation | filing-set | `wt/sources/omb/sf133_ratio.py` | GOVM-01, GOVM-12 |
 | The busy zero | filing-set | by hand | CORP-05, GOVM-01, INFL-04, NET-01 |
 | The pivot | timing | by hand | CORP-05, NET-01 |
 | Two totals, two measures | join | by hand | GOVM-12 |
-| The common hand | structure | by hand | ASSET-09, CORP-05, INFL-04, LEGAL-01, XBRD-06 |
+| The common hand | structure | by hand | ASSET-09, CORP-05, INFL-04, LEGAL-01, XBRD-06, GOVM-01 |
 | The revival | timing | by hand | CORP-05, INFL-04, NET-01 |
 | The next edition | filing-set | by hand | OFFL-01, INFL-03, INFL-01, CORP-01 |
+| Wealth against known income | join | by hand | OFFL-01, OFFL-07, ASSET-09, ASSET-12, ASSET-01, ASSET-06, CORP-05 |
+| The name on the title | structure | by hand | ASSET-09, ASSET-12, ASSET-01, ASSET-06, CORP-05, INFL-04, OFFL-01 |
+| The power of disposal | structure | by hand | ASSET-09, CORP-05, LEGAL-01 |
+| The loan with no need | instrument | by hand | ASSET-09, CORP-07, XBRD-50, OFFL-01 |
+| The claim nobody defends | join | by hand | LEGAL-01 |
+| The single bid | filing-set | `wt/sources/usa/usa_ocds.py` | GOVM-01 |
+| The supplier out of its line | join | by hand | GOVM-01, GOVM-02, CORP-05, NET-01 |
 
-34 shapes, 10 with a hunt in code. Groups: join (two or more record sets joined on an identity, an amount or a statement); filing-set (one filer or one population measured against itself or its peers); instrument (the terms of one instrument, read line by line); structure (who the legal persons are, who recurs, and where the record goes dark); timing (dates, order and cadence). `python3 -m wt.patterns.registry --applicable <catalogue ids>` lists the shapes a record set can carry; `--asked` prints the same as the block a job's FINDINGS fills in.
+41 shapes, 11 with a hunt in code. Groups: join (two or more record sets joined on an identity, an amount or a statement); filing-set (one filer or one population measured against itself or its peers); instrument (the terms of one instrument, read line by line); structure (who the legal persons are, who recurs, and where the record goes dark); timing (dates, order and cadence). `python3 -m wt.patterns.registry --applicable <catalogue ids>` lists the shapes a record set can carry; `--asked` prints the same as the block a job's FINDINGS fills in.
 
 <!-- patterns-index:end -->
 
@@ -141,6 +148,10 @@ holds the table and the entries in step. The entries are the reading text and ar
   line; flag the confounders. Kill check: the timeline inverts, or the decision was made by others.
 - **The undisclosed version.** For each pattern, the sharpest story is usually the MISSING disclosure
   or the absent recusal, not the disclosed one. Look for the form that should exist and does not.
+  The same holds inside a form that was filed. An official's declaration sets the opening balance for
+  wealth against known income, and an asset the registers show and the declaration omits is the lead:
+  the Kazinda court drew its inference from properties left off the declarations, as the Basel
+  Institute tells the case (OFFL-01, OFFL-07 against ASSET-09 and ASSET-12; widened 2026-12-14).
 
 
 The three above that no single source answers, asset held while deciding, alumni placement both ways and
@@ -276,7 +287,12 @@ opening hypotheses alone would not carry them. Two entries above were widened in
   Florida's officer-listing register and the deeds behind it (CORP-14, CORP-15, ASSET-09), the Gulf
   free-zone directories (XBRD-07), the court record by exact name (LEGAL-01, LEGAL-19 to LEGAL-24), OFAC
   (LEGAL-04). Kill check: the firm's role is ministerial and the instrument names the controller
-  elsewhere, or the exact name has a namesake on the list.
+  elsewhere, or the exact name has a namesake on the list. The local partner paid at the moment of a public award is the same subject, searched the same
+  way: a March 2013 payment by a bank's Tanzanian sister company to a local partner, suspected of being
+  meant to win officials' favour for a USD 600 million government placement, and commissions of more than
+  USD 16 million on one Peruvian aircraft purchase, about USD 708,000 of it forwarded to the seller's own
+  vice-director (the Basel Institute's accounts of the Standard Bank agreement of 2015 and the Peruvian
+  forfeiture; the settlement papers and dockets, LEGAL-01; widened 2026-12-14).
 - **The no-charge agreement.** A private party supplies a public function for nothing, keeps the asset
   it creates and names no terms for it. The consideration is the access, the data or the pole, and the record of it is
   thin by design. Hunt where the public record does exist: the agreement and its cancellation at the
@@ -314,7 +330,11 @@ dollar-exact step is not built.
   date (INFL-02, INFL-11), the custodian's own index for the first co-record, the public act's own date.
   Kill check: the filer's base rate (it does this on this cadence anyway), or the order inverts. Runs as
   code: every dated event for each entity in a story against the story's dated acts, flagged within a
-  window.
+  window. The clock also runs on a court's calendar. In
+  the Basel Institute's Hout Bay account the trusts were rebuilt in 2012, after an appeal court ruled
+  that restitution could be ordered and before any order was made, and the protector resigned on 22
+  March 2013, eleven days after the prosecutor sought a restraint and three days before the court
+  granted it (docket dates, LEGAL-01; widened 2026-12-14).
 - **The burst.** A filer's cadence breaks: a run of gazette notices in one window; two nonprofits
   incorporated on consecutive days; two firms formed in an operator's circle within twelve months; an
   obligation in one month larger than any on the account's books. The burst's first date is the lead. Record: registry event
@@ -367,14 +387,21 @@ dollar-exact step is not built.
   measure, reconcile what reconciles, and carry the one that will not as the lead, never as an error until
   a record says so. Record: the instrument's own schedule (compute the sums), the SF133 line, the
   official's release and the press figure, each dated. Kill check: the figures reconcile once each is
-  defined.
+  defined. A loss figure moves the same way. In the Basel
+  Institute's Hout Bay account the calculated loss rose tenfold after the South African government
+  intervened, and in its Serwamba account the prosecution claimed a whole vehicle as proceeds where the
+  defence conceded only the UGX 8,000,000 of tax paid on it (widened 2026-12-14).
 - **The common hand.** One person or firm recurring across records meant to be independent: the
   accountant on two reports dated the same day; counsel who notarized a conveyance and whose document
   numbers sit on the board's paperwork; the registered agent across a five-entity cluster; names recurring across the disputes of a small pilot. Count the
   recurrences; the recurrence is the finding and coordination is not. Record: the notary, agent,
   preparer and accountant fields of instruments and filings (ASSET-09, XBRD-06, CORP-05; the 990's
   preparer block, INFL-04), party lists across dockets (LEGAL-01). Kill check: the local base rate (one
-  notary in the parish, one chamber accountant, one agent firm most of the state's companies use).
+  notary in the parish, one chamber accountant, one agent firm most of the state's companies use). On a vendor file the same
+  count is many vendors, few hands: in the Basel Institute's Migori account sixteen companies that took
+  one county's contracts from 2013 to 2017 were registered to seven family members of one proxy. Record:
+  the awarding body's vendors (GOVM-01 for federal awards) against officers, agents and addresses
+  (CORP-05; widened 2026-12-14).
 - **The revival.** A dormant entity, body or site reactivated shortly before it is needed: an exemption
   revoked and reinstated years later; a company revoked and reinstated within a year; a domain parked
   for years and then live; a development board seated, organized and voting within six weeks. The revival date against
@@ -404,6 +431,110 @@ reads a recurring report against its next edition.
   no 278-T. First hunt: an asset on one 278e and
   gone from the next with none of those records, which tests the completed divestiture that asset held while
   deciding takes as its kill check. It waits on OFFL-01's parser.
+
+Five more, added 2026-12-14 from the Basel Institute on Governance's asset recovery material: fourteen case
+studies, Andrew Dornbierer's *Illicit Enrichment* (2021) and its Annex II on source and application of funds
+analysis. The case studies are the Institute's accounts of court proceedings
+and are [Secondary]: each example below is what the Institute reports, and a claim about a case goes to its
+judgment. The investigators in those cases had bank records and compulsory process. A job here has registers
+and disclosures, so each entry is written for the public side of the shape. Five entries above were widened
+instead of duplicated (the undisclosed version; the facilitator as the subject; the interval; two totals, two
+measures; the common hand).
+
+- **Wealth against known income.** What a person acquired or spent in a set period, against the lawful income
+  the records show for the same period. Annex II's sum is applications less known lawful sources, and a positive
+  remainder is money from a source no record names; the book quotes a Ugandan judge calling it "an offence of
+  mathematical calculation" (Uganda v B.D Wandera). The Kazinda court counted a hotel suite rented for over six
+  months, three plots of land and four vehicles against a principal accountant's known income, and Kenya's
+  commission ran the sum on a Treasury accountant for 2002 to 2007, the years the contracts in question were
+  approved and paid. From public records the sum is one-sided. Registers put a floor under the applications (the
+  price on a deed where the state records one, a registered aircraft, a company formed) and a disclosure puts a
+  ceiling on the sources (a 278e reports most values in ranges; take the top of each). An
+  open-ended band ("Over $1,000,000", "Over $50,000,000") has no top, so a disclosure that carries one gives
+  no ceiling until another record bounds it, and the sum does not run. A floor above a ceiling
+  is the lead, and it is a question to put to the person, never a finding about where the money came from.
+  Annex II's rules carry over. Start the period on a day the holdings are known, such as a nominee report. A
+  role with more opportunity, a large loan, a major purchase and unusual travel mark where a period opens. A
+  cash withdrawal is not spending, and a transfer between a person's own accounts is neither side of the sum. A
+  spouse's income is a source, and a purchase in a relative's name is an application. A negative remainder
+  means applications are missing, and clears no one. Record: the official's disclosures for sources and opening
+  holdings (OFFL-01, OFFL-07); deeds and mortgages (ASSET-09, ASSET-12), aircraft and vessels (ASSET-01,
+  ASSET-06) and company formations (CORP-05) for applications. Kill check: a lawful source the records in hand
+  do not show (a spouse's income, savings from before the period, a documented loan, an inheritance, an asset
+  sold); a gap too small to carry (the annex says to proceed only where the disproportion is significant); a
+  period drawn to produce the gap. (BASEL: Annex II; Kazinda; Anglo Leasing; Kiamba; Madagascar.)
+- **The name on the title.** An asset registered to a relative, an associate, a company or a charity while
+  another person pays for it, uses it and keeps its papers. In the Kazinda case a Mercedes was registered to a
+  monk who was a family friend, and three plots were transferred as a gift to a monks' group whose witnesses
+  said it did not own them and whose annual meeting reports did not show them, while the donor kept possession
+  and the land titles. A sale agreement in the Serwamba case named the buyer's girlfriend's mother. A Pakistani
+  court the book cites (Muhammad Yaqub v The State) attributed land in a brother's name to the accused because
+  he paid the price in person, and land in his wife's name because she had no income of her own. The tests are
+  the hunt: who paid; who occupies, drives or manages the asset; who holds its papers; whether the named owner
+  has means of its own; whether the named owner's books carry it; whether the named owner defends it when it is
+  challenged. Record: the deed and the address the tax bill goes to (ASSET-09, ASSET-12); aircraft and vessel
+  registrations (ASSET-01, ASSET-06); the named company's officers and filings (CORP-05); a charity's return
+  and its noncash gifts (INFL-04); the official's own disclosure, which covers a spouse's and dependent
+  children's holdings (OFFL-01). Kill check: the named owner has income that covers the purchase, or carries
+  the asset on its books and uses it. Each test met is evidence of who benefits. None is merge evidence, and
+  the named owner stays its own node. (BASEL: Kazinda; Serwamba; Anglo Leasing; Indonesia; Migori; the book,
+  pages 112 to 113.)
+- **The power of disposal.** The person who can move an asset is named in a different document from the person
+  who owns it. In the Hout Bay case the defendant was no beneficiary of the Nevis trusts that came to own a
+  company holding about USD 23.3 million in a Jersey account. He was their protector, with wide powers to
+  remove trustees and add beneficiaries, and he could have been added as a beneficiary at any stage. In the
+  Shining Path case a Swiss account could not be tied to a crime by its origin, and Peru's case rested on its
+  destination: the holder had granted the organisation's leadership an unlimited power of disposal over it. Ask
+  of any structure who may appoint, remove, sign or direct, and read the instrument that says so. Record:
+  powers of attorney and trust certificates recorded beside deeds (ASSET-09); the signer, manager and organizer
+  fields of registry filings (CORP-05); trust instruments and account papers filed as exhibits (LEGAL-01). Kill
+  check: the power is ministerial (a closing agent's power for one transaction), or nothing shows the holder
+  could benefit. A power shows capacity and its use is a separate record: the Institute's account says it was
+  never proven that the organisation had accessed the account. (BASEL: Hout Bay; Shining Path.)
+- **The loan with no need.** A loan taken when the borrower has no evident use for it and repaid from money
+  with no visible source, so that what the borrower holds afterwards traces to a bank. In the Indonesian timber
+  case the defendant borrowed in 2020 with no specific need for a loan, mixed the proceeds of his log trade
+  with the borrowed money and used those proceeds to pay the loan back. On the public record the shape is a
+  mortgage or lien that appears on an asset bought outright and is satisfied early, or a liability that enters
+  one disclosure and is gone from the next with no income reported that could retire it. Record: the mortgage
+  and its satisfaction by date (ASSET-09), UCC financing statements and their terminations (CORP-07, XBRD-50),
+  the liabilities part of a 278e across two editions (OFFL-01). Kill check: the loan financed a dated purchase
+  or a refinancing, or the payoff matches a sale, a bonus or a distribution the disclosure reports. A loan from
+  a relative or a related company is the name on the title read from the lender's side. (BASEL: Indonesia.)
+- **The claim nobody defends.** When an asset is seized or challenged, who steps forward to claim it and who
+  does not. In the Anglo Leasing case the relatives and companies named on the properties made no significant
+  effort to defend their ownership, and the Institute's account says this helped convince the judge who the
+  owner was. In Jersey the shelf company Windward Trading pleaded guilty to laundering and did not contest
+  confiscation of about GBP 3.6 million. In the United States the record holds the same test as a filing: in a civil
+  forfeiture case a person claiming an interest in the seized property files a claim asserting that interest
+  (18 U.S.C. 983(a)(4)(A), 2023 edition, read at govinfo.gov on 2026-12-14), so the docket carries either a
+  named person's statement of what they own or a default. Record: forfeiture dockets against property, with
+  their claims, answers and default judgments (LEGAL-01). Kill check: the docket shows why no claim came (a
+  settlement, a claimant abroad who would not come before the court, a sum smaller than the cost of counsel).
+  A filed claim is the claimant's assertion until a court rules on it. (BASEL: Anglo Leasing; Windward
+  Trading.)
+
+Two more, added 2026-12-15, from [Cardinal](https://cardinal.readthedocs.io/), the Open Contracting Partnership's
+library of red flags for contract data. Cardinal documents eleven; the nine left out need records no catalogue row
+reaches yet, most of them the losing bids. The field mapping is `docs/Procurement_Crosswalk.md`.
+
+- **The single bid.** A contract opened to competition that drew one offer. Record: extent competed and the number
+  of offers on the award (GOVM-01). Kill check: the award was never open to competition; an order carries its
+  parent contract's competition fields, so read the level where the competition took place; or one offer is
+  normal for that product, agency and year, which needs the base rate. A hit is a lead and says nothing about why
+  the others stayed away. Runs as code. (From the Open Contracting Partnership's Cardinal library, R018; not yet
+  used on a case here.)
+- **The supplier out of its line.** A company wins work its own record gives no sign it can do, or sells things
+  that do not belong together. List its awards by what was bought, in the award's own words, and set them beside
+  what the company says it does. Ask three things of each award that stands apart: had it done this before; who
+  there could do it; did the line appear on its site or registration only around the award? Record: award
+  descriptions with product and industry codes (GOVM-01), the registration (GOVM-02), formation date and stated
+  purpose (CORP-05), the archived site (NET-01). Kill check: it is a reseller, distributor, holding company or
+  large prime, where breadth is the business; a subcontractor, partner or acquired firm does the work; the code
+  is a miscoding the description corrects; or the awards sit under another firm of the same name. Quote the
+  awards and the company's own words; the mismatch is a lead and the reason for it is not in these records.
+  (From Cardinal's R048, which counts product categories against other suppliers; read here as a judgement on
+  one supplier. Not yet used on a case here.)
 
 ## The connections pass
 

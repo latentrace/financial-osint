@@ -85,6 +85,17 @@ messages, the fetch date and the row count, so a figure traces to the call that 
   $300B, VA over $20B). The floors are PRIOR KNOWLEDGE, loose on purpose: a miss means a wrong call or
   endpoint, not a quiet year, and the gate is never loosened to pass.
 
+**One award, and its OCDS and FtM names (2026-12-15).** `UsaClient().award_detail("CONT_AWD_...")` reads one award's
+full record by its generated id, keyless: competition code, count of offers, NAICS, PSC, agencies, dates and both
+amounts. `usa_ocds.map_award(record)` names its fields in OCDS 1.1.5 and FollowTheMoney, and `usa_ocds.single_bid`
+answers one question from them. The table and its limits are in `docs/Procurement_Crosswalk.md`.
+- Pass the generated id, not the PIID, which can repeat under different parent awards. The id is the last part of the
+  award page's address.
+- An order carries its parent contract's competition fields, and a record can print 999 offers. Neither is a count of
+  bids on that order.
+- Run live on 2026-12-15 on a local machine through the client with TLS verification on, for one award. The
+  certificate failure in the gotchas did not occur that day.
+
 ---
 
 ## 3. GOTCHAS

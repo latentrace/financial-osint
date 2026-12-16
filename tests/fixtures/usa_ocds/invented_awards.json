@@ -1,0 +1,227 @@
+{
+  "D": {
+    "generated_unique_award_id": "CONT_AWD_INV0001_9901_INVENTEDIDV_9901",
+    "piid": "INV0001",
+    "category": "contract",
+    "total_obligation": 500.0,
+    "base_and_all_options": 90000.0,
+    "date_signed": "2026-01-05",
+    "latest_transaction_contract_data": {
+      "solicitation_identifier": "INV-SOL-1",
+      "number_of_offers_received": "1",
+      "extent_competed": "D",
+      "extent_competed_description": "FULL AND OPEN COMPETITION AFTER EXCLUSION OF SOURCES",
+      "other_than_full_and_open_description": null,
+      "product_or_service_code": "AA00",
+      "naics": "999999"
+    },
+    "funding_agency": {
+      "toptier_agency": {
+        "name": "Invented Department",
+        "code": "999"
+      },
+      "subtier_agency": {
+        "name": "Invented Budget Office",
+        "code": "9902"
+      }
+    },
+    "awarding_agency": {
+      "toptier_agency": {
+        "name": "Invented Department",
+        "code": "999"
+      },
+      "subtier_agency": {
+        "name": "Invented Supply Office",
+        "code": "9901"
+      }
+    },
+    "period_of_performance": {
+      "start_date": "2026-01-05",
+      "end_date": "2027-01-04"
+    },
+    "recipient": {
+      "recipient_name": "Invented Widgets LLC",
+      "recipient_uei": null
+    }
+  },
+  "F": {
+    "generated_unique_award_id": "CONT_AWD_INV0002_9901_INVENTEDIDV_9901",
+    "piid": "INV0002",
+    "category": "contract",
+    "total_obligation": 500.0,
+    "base_and_all_options": 90000.0,
+    "date_signed": "2026-01-05",
+    "latest_transaction_contract_data": {
+      "solicitation_identifier": "INV-SOL-1",
+      "number_of_offers_received": "3",
+      "extent_competed": "F",
+      "extent_competed_description": "COMPETED UNDER SAP",
+      "other_than_full_and_open_description": null,
+      "product_or_service_code": "AA00",
+      "naics": "999999"
+    },
+    "funding_agency": {
+      "toptier_agency": {
+        "name": "Invented Department",
+        "code": "999"
+      },
+      "subtier_agency": {
+        "name": "Invented Supply Office",
+        "code": "9901"
+      }
+    },
+    "awarding_agency": {
+      "toptier_agency": {
+        "name": "Invented Department",
+        "code": "999"
+      },
+      "subtier_agency": {
+        "name": "Invented Supply Office",
+        "code": "9901"
+      }
+    },
+    "period_of_performance": {
+      "start_date": "2026-01-05",
+      "end_date": "2027-01-04"
+    },
+    "recipient": {
+      "recipient_name": "Invented Widgets LLC",
+      "recipient_uei": null
+    }
+  },
+  "NDO": {
+    "generated_unique_award_id": "CONT_AWD_INV0003_9901_INVENTEDIDV_9901",
+    "piid": "INV0003",
+    "category": "contract",
+    "total_obligation": 500.0,
+    "base_and_all_options": 90000.0,
+    "date_signed": "2026-01-05",
+    "latest_transaction_contract_data": {
+      "solicitation_identifier": "INV-SOL-1",
+      "number_of_offers_received": "1",
+      "extent_competed": "NDO",
+      "extent_competed_description": "NON-COMPETITIVE DELIVERY ORDER",
+      "other_than_full_and_open_description": "ONLY ONE SOURCE",
+      "product_or_service_code": "AA00",
+      "naics": "999999"
+    },
+    "funding_agency": {
+      "toptier_agency": {
+        "name": "Invented Department",
+        "code": "999"
+      },
+      "subtier_agency": {
+        "name": "Invented Supply Office",
+        "code": "9901"
+      }
+    },
+    "awarding_agency": {
+      "toptier_agency": {
+        "name": "Invented Department",
+        "code": "999"
+      },
+      "subtier_agency": {
+        "name": "Invented Supply Office",
+        "code": "9901"
+      }
+    },
+    "period_of_performance": {
+      "start_date": "2026-01-05",
+      "end_date": "2027-01-04"
+    },
+    "recipient": {
+      "recipient_name": "Invented Widgets LLC",
+      "recipient_uei": null
+    }
+  },
+  "blank": {
+    "generated_unique_award_id": "CONT_AWD_INV0004_9901_INVENTEDIDV_9901",
+    "piid": "INV0004",
+    "category": "contract",
+    "total_obligation": 500.0,
+    "base_and_all_options": 90000.0,
+    "date_signed": "2026-01-05",
+    "latest_transaction_contract_data": {
+      "solicitation_identifier": "INV-SOL-1",
+      "number_of_offers_received": "1",
+      "extent_competed": null,
+      "extent_competed_description": null,
+      "other_than_full_and_open_description": null,
+      "product_or_service_code": "AA00",
+      "naics": "999999"
+    },
+    "funding_agency": {
+      "toptier_agency": {
+        "name": "Invented Department",
+        "code": "999"
+      },
+      "subtier_agency": {
+        "name": "Invented Supply Office",
+        "code": "9901"
+      }
+    },
+    "awarding_agency": {
+      "toptier_agency": {
+        "name": "Invented Department",
+        "code": "999"
+      },
+      "subtier_agency": {
+        "name": "Invented Supply Office",
+        "code": "9901"
+      }
+    },
+    "period_of_performance": {
+      "start_date": "2026-01-05",
+      "end_date": "2027-01-04"
+    },
+    "recipient": {
+      "recipient_name": "Invented Widgets LLC",
+      "recipient_uei": null
+    }
+  },
+  "unknown": {
+    "generated_unique_award_id": "CONT_AWD_INV0005_9901_INVENTEDIDV_9901",
+    "piid": "INV0005",
+    "category": "contract",
+    "total_obligation": 500.0,
+    "base_and_all_options": 90000.0,
+    "date_signed": "2026-01-05",
+    "latest_transaction_contract_data": {
+      "solicitation_identifier": "INV-SOL-1",
+      "number_of_offers_received": "2",
+      "extent_competed": "ZZ",
+      "extent_competed_description": "A CODE NOBODY DEFINED",
+      "other_than_full_and_open_description": null,
+      "product_or_service_code": "AA00",
+      "naics": "999999"
+    },
+    "funding_agency": {
+      "toptier_agency": {
+        "name": "Invented Department",
+        "code": "999"
+      },
+      "subtier_agency": {
+        "name": "Invented Supply Office",
+        "code": "9901"
+      }
+    },
+    "awarding_agency": {
+      "toptier_agency": {
+        "name": "Invented Department",
+        "code": "999"
+      },
+      "subtier_agency": {
+        "name": "Invented Supply Office",
+        "code": "9901"
+      }
+    },
+    "period_of_performance": {
+      "start_date": "2026-01-05",
+      "end_date": "2027-01-04"
+    },
+    "recipient": {
+      "recipient_name": "Invented Widgets LLC",
+      "recipient_uei": null
+    }
+  }
+}

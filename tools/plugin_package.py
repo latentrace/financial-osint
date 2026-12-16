@@ -8,7 +8,7 @@ ZIP for that route. It reads every file from one commit (HEAD unless --rev names
 fixes their dates and modes, so two builds of one commit give the same bytes.
 
     py -3.13 tools/plugin_package.py                  (python3 on macOS and Linux)
-    py -3.13 tools/plugin_package.py --rev v0.2.4 --out dist
+    py -3.13 tools/plugin_package.py --rev v0.2.5 --out dist
 
 Standard library only. It reads the repository and writes the one ZIP; it sends nothing anywhere."""
 import argparse

@@ -3,7 +3,7 @@ the-revolver,The revolver,join,core,INFL-03;OFFL-02;OFFL-01,module,wt/sources/ld
 asset-held-while-deciding,Asset held while deciding,join,core,OFFL-01;OFFL-03;GOVM-01,screen,asset-held-while-deciding,catalogue rows from an earlier job's section 5; the entry's prose names none
 alumni-placement,"Alumni placement, both directions",join,core,OFFL-02;OFFL-08;CORP-02,hand,,catalogue rows from an earlier job's section 5; the entry's prose names none
 capital-toward-a-decision,Capital toward a decision,join,core,INFL-02;INFL-03;INFL-01;GOVM-01,hand,,catalogue rows from an earlier job's section 5; the entry's prose names none; the interval is its measuring instrument
-the-undisclosed-version,The undisclosed version,join,core,INFL-01;INFL-03;CORP-02;OFFL-01,hand,,catalogue rows from an earlier job's section 5; the entry's prose names none
+the-undisclosed-version,The undisclosed version,join,core,INFL-01;INFL-03;CORP-02;OFFL-01;OFFL-07;ASSET-09;ASSET-12,hand,,catalogue rows from an earlier job's section 5; the prose names only the rows of the 2026-12-14 widening (the declaration as opening balance)
 the-red-flag-disclosure,The red-flag disclosure,join,muck-2026-10-03,INFL-03,hand,,
 the-foreign-front,Foreign influence through a domestic front,join,muck-2026-10-03,INFL-01;INFL-03,module,wt/sources/lda/lda_hunts.py,"foreign_principals; the entry also names the owner's own register, group XBRD, with no one row"
 the-peer-relative-anomaly,The peer-relative anomaly,filing-set,muck-2026-10-03,GOVM-01;INFL-02;INFL-03,module,wt/sources/lda/lda_hunts.py,peer_anomalies
@@ -23,13 +23,20 @@ recapitalization-on-the-eve,The recapitalization on the eve,timing,impact-2026-1
 the-facilitator-as-the-subject,The facilitator as the subject,structure,impact-2026-10-03,ASSET-09;CORP-08;CORP-09;CORP-10;CORP-11;CORP-12;CORP-13;CORP-14;CORP-15;LEGAL-01;LEGAL-04;LEGAL-19;LEGAL-20;LEGAL-21;LEGAL-22;LEGAL-23;LEGAL-24;XBRD-07,hand,,
 the-no-charge-agreement,The no-charge agreement,instrument,impact-2026-10-03,CORP-05;INFL-11,hand,,
 the-stacked-gift,The stacked gift,join,impact-2026-10-03,CORP-05;INFL-02;INFL-07;INFL-08;INFL-11;LEGIS-05,hand,,the entry says it runs as code; none is built
-the-interval,The interval,timing,measure-2026-10-04,CORP-05;INFL-02;INFL-11;XBRD-06,screen,the-interval,over canon's dated facts
+the-interval,The interval,timing,measure-2026-10-04,CORP-05;INFL-02;INFL-11;XBRD-06;LEGAL-01,screen,the-interval,over canon's dated facts
 the-burst,The burst,timing,measure-2026-10-04,CORP-05;GOVM-12;INFL-01;INFL-03;XBRD-06,screen,the-burst,over canon's dated facts
 the-dollar-exact-step,The dollar-exact step,join,measure-2026-10-04,GOVM-01;GOVM-12;INFL-02;INFL-11,hand,,the entry says it runs as code; none is built
 the-account-that-outgrows-its-appropriation,The account that outgrows its appropriation,filing-set,measure-2026-10-04,GOVM-01;GOVM-12,module,wt/sources/omb/sf133_ratio.py,
 the-busy-zero,The busy zero,filing-set,measure-2026-10-04,CORP-05;GOVM-01;INFL-04;NET-01,hand,,
 the-pivot,The pivot,timing,measure-2026-10-04,CORP-05;NET-01,hand,,
 two-totals-two-measures,"Two totals, two measures",join,measure-2026-10-04,GOVM-12,hand,,GOVM-12 for the SF133 line the entry names
-the-common-hand,The common hand,structure,measure-2026-10-04,ASSET-09;CORP-05;INFL-04;LEGAL-01;XBRD-06,hand,,
+the-common-hand,The common hand,structure,measure-2026-10-04,ASSET-09;CORP-05;INFL-04;LEGAL-01;XBRD-06;GOVM-01,hand,,
 the-revival,The revival,timing,measure-2026-10-04,CORP-05;INFL-04;NET-01,hand,,
-the-next-edition,The next edition,filing-set,ire-2026-11-03,OFFL-01;INFL-03;INFL-01;CORP-01,hand,,first hunt planned in by hand until that job lands a module
+the-next-edition,The next edition,filing-set,ire-2026-11-03,OFFL-01;INFL-03;INFL-01;CORP-01,hand,,by hand until a later job lands a module
+wealth-against-known-income,Wealth against known income,join,basel-2026-12-14,OFFL-01;OFFL-07;ASSET-09;ASSET-12;ASSET-01;ASSET-06;CORP-05,hand,,"a floor on applications against a ceiling on disclosed sources; a question for the person, never a finding"
+the-name-on-the-title,The name on the title,structure,basel-2026-12-14,ASSET-09;ASSET-12;ASSET-01;ASSET-06;CORP-05;INFL-04;OFFL-01,hand,,the tests are evidence of who benefits and never merge evidence
+the-power-of-disposal,The power of disposal,structure,basel-2026-12-14,ASSET-09;CORP-05;LEGAL-01,hand,,
+the-loan-with-no-need,The loan with no need,instrument,basel-2026-12-14,ASSET-09;CORP-07;XBRD-50;OFFL-01,hand,,
+the-claim-nobody-defends,The claim nobody defends,join,basel-2026-12-14,LEGAL-01,hand,,18 U.S.C. 983(a)(4)(A) read at govinfo.gov 2026-12-14; the Supplemental Rules' form of claim is read before the first hunt
+the-single-bid,The single bid,filing-set,cardinal-2026-12-15,GOVM-01,module,wt/sources/usa/usa_ocds.py,single_bid(map_award(record)); an order carries its parent contract's competition fields
+the-supplier-out-of-its-line,The supplier out of its line,join,cardinal-2026-12-15,GOVM-01;GOVM-02;CORP-05;NET-01,hand,,a judgement on one supplier; Cardinal's own R048 is a count and needs a population

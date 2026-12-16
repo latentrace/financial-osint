@@ -387,6 +387,20 @@ against followthemoney 4.9.2 the same day.
 
 ---
 
+**Amendment 2026-12-15 (on the maintainer's word of the same
+day).** The line of 2026-11-28 sent every AWARDED_TO row to `UnknownLink`, because canon holds no Contract node. A row
+whose notes name one federal award now reaches the schema the map first gave it. Each term is in the reference, and
+`live_gate.py` checked it against the installed followthemoney 4.9.2 the same day:
+
+| canon verb | FtM | FtM source → target | our direction |
+|---|---|---|---|
+| AWARDED_TO, when the notes hold exactly one `piid=` value and exactly one `/award/CONT_AWD_...` address whose id carries that PIID | **`Contract`**, materialized once per award id (`wt-award-<id>`, its underscores written as dots because FtM drops a reference that holds one), and **`ContractAward`** | `contract` → `supplier` | canon source becomes `Contract:authority`, canon target `ContractAward:supplier`; `name` is the PIID, `contractDate` and `date` the action date, `endDate` the end of performance, `classification` the PSC and NAICS codes; an endpoint outside `LegalEntity` sends the edge to `UnknownLink` and makes no Contract |
+| AWARDED_TO, any other row | `UnknownLink` | `subject` → `object` | as stored, unchanged |
+
+No amount is emitted. Canon's `amountUsd` on these rows holds an obligation, and the value itself is withheld on the
+rows marked `value_disclosed=FALSE` (audit flag `AWARD_VALUE_WITHHELD`). CONTRACTED_WITH is not routed. The field
+mapping behind the names is `docs/Procurement_Crosswalk.md`.
+
 ## 4. Provenance carry-over
 
 `source_ids` → `Interval:proof` (edges) / `Thing:proof` (nodes) — both reference a

@@ -1,0 +1,27 @@
+kind,usaspending,usaspending_code,ocds_path,ocds_code,ftm,rule
+field,generated_unique_award_id,,awards/id,,id,The key. A PIID alone can repeat under different parent awards.
+field,piid,,contracts/id,,Contract:name,As printed.
+field,latest_transaction_contract_data.solicitation_identifier,,tender/id,,Contract:procedureNumber,Empty stays empty.
+field,awarding_agency,,tender/procuringEntity,,Contract:authority,The agency that ran the award.
+field,funding_agency,,buyer,,Contract:authority,OCDS defines the buyer as the party whose budget pays. Emitted only when it differs from the awarding agency.
+field,recipient,,awards/suppliers,,ContractAward:supplier,Name and UEI as printed. Identity stays with the entity-resolution procedure; nothing is matched by name.
+field,latest_transaction_contract_data.extent_competed,,tender/procurementMethod,,Contract:method,Through the code rows of this table.
+field,latest_transaction_contract_data.extent_competed_description,,tender/procurementMethodDetails,,Contract:method,Always kept beside the code.
+field,latest_transaction_contract_data.other_than_full_and_open_description,,tender/procurementMethodRationale,,Contract:method,As followthemoney-ocds places it.
+field,latest_transaction_contract_data.number_of_offers_received,,tender/numberOfTenderers,,,FollowTheMoney has no property for it. It stays in the mapped record.
+field,date_signed,,awards/date;contracts/dateSigned,,ContractAward:date;Contract:contractDate,ISO date.
+field,period_of_performance,,contracts/period,,ContractAward:startDate;ContractAward:endDate,Start and end.
+field,base_and_all_options,,contracts/value,,ContractAward:amount;ContractAward:currency,"The ceiling, never labelled as money paid. Omitted when the value is withheld."
+field,total_obligation,,,,,Money committed so far is a different quantity. It stays in the mapped record under its own name.
+field,latest_transaction_contract_data.product_or_service_code,,awards/items/classification,,Contract:classification,"Written as PSC and the code. Never cpvCode, which is the EU vocabulary."
+field,latest_transaction_contract_data.naics,,awards/items/classification,,Contract:classification,"Written as NAICS and the code. Never cpvCode, which is the EU vocabulary."
+code,latest_transaction_contract_data.extent_competed,A,tender/procurementMethod,open,Contract:method,Full and open competition: all interested suppliers can submit.
+code,latest_transaction_contract_data.extent_competed,D,tender/procurementMethod,selective,Contract:method,Full and open after exclusion of sources: open only to the sources left in. A reading.
+code,latest_transaction_contract_data.extent_competed,CDO,tender/procurementMethod,selective,Contract:method,Competitive delivery order: open only to holders of the parent contract. A reading.
+code,latest_transaction_contract_data.extent_competed,B,tender/procurementMethod,direct,Contract:method,Not available for competition.
+code,latest_transaction_contract_data.extent_competed,C,tender/procurementMethod,direct,Contract:method,Not competed.
+code,latest_transaction_contract_data.extent_competed,E,tender/procurementMethod,direct,Contract:method,Follow-on to a competed action (FAR 6.302-1).
+code,latest_transaction_contract_data.extent_competed,G,tender/procurementMethod,direct,Contract:method,Not competed under simplified acquisition.
+code,latest_transaction_contract_data.extent_competed,NDO,tender/procurementMethod,direct,Contract:method,Non-competitive delivery order.
+code,latest_transaction_contract_data.extent_competed,F,tender/procurementMethod,,Contract:method,"Competed under simplified acquisition: the code does not say who was invited, so no OCDS code is given."
+code,latest_transaction_contract_data.extent_competed,(blank or unknown),tender/procurementMethod,,Contract:method,Never guessed.

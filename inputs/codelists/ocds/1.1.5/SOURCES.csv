@@ -1,0 +1,6 @@
+file,address,read_date,sha256,licence
+method.csv,https://standard.open-contracting.org/schema/1__1__5/codelists/method.csv,2026-12-15,8a956d41ead70abe583c6d0121729ec8a0ffb4f1c9aa18017d587ff794d8a589,Apache-2.0
+awardStatus.csv,https://standard.open-contracting.org/schema/1__1__5/codelists/awardStatus.csv,2026-12-15,5818077c8cd6e8678fa4d64e0b49be70144eb36bae4b500d257e15da92e9171a,Apache-2.0
+contractStatus.csv,https://standard.open-contracting.org/schema/1__1__5/codelists/contractStatus.csv,2026-12-15,44cf2919c4912819af130d8805dab840186e35710848cec0d76aeb5c09a60791,Apache-2.0
+partyRole.csv,https://standard.open-contracting.org/schema/1__1__5/codelists/partyRole.csv,2026-12-15,a620f9b75533d55212cf28c6fd65ebaa92b688f173e85baee66c2f7b33aaef72,Apache-2.0
+release-schema.json,https://standard.open-contracting.org/schema/1__1__5/release-schema.json,2026-12-15,bf701ac26180756de4c4ada8a94a86a24174f3025345a8b99fda9927de896f80,Apache-2.0
