@@ -99,7 +99,7 @@ def test_the_readme_section_prints_no_count_of_findings():
 
 def test_the_readme_section_names_what_to_watch_for():
     section = " ".join(readme_section().split())
-    for words in ("release page", "no package to PyPI", "hooks and settings", "Keep keys out", "stop", "Sources see your queries",
+    for words in ("release page", "not on PyPI", "latentrace-financial-osint-mcp", "hooks and settings", "Keep keys out", "stop", "Sources see your queries",
                   "security advisories"):
         assert words in section, words
 

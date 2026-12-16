@@ -640,7 +640,8 @@ def test_the_public_render_carries_one_digest_line_that_follows_the_rows():
 def _public_tree(tmp_path, rows):
     """A throwaway tree holding the tool and a public table, as a clone of the public repository does."""
     dc = _dc()
-    for rel in ("tools/data_catalogue.py", "wt/__init__.py", "wt/paths.py"):
+    for rel in ("tools/data_catalogue.py", "wt/__init__.py", "wt/paths.py", "wt/mcp_catalogue/__init__.py",
+                "wt/mcp_catalogue/table.py"):
         dest = tmp_path / rel
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_bytes((ROOT / rel).read_bytes())

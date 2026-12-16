@@ -8,7 +8,7 @@ authors:
     website: "https://latentrace.org"
 repository-code: "https://github.com/latentrace/financial-osint"
 url: "https://latentrace.org/toolkit"
-version: "0.2.7"
+version: "0.2.8"
 date-released: "2026-12-16"
 keywords:
   - investigative journalism

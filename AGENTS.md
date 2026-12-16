@@ -49,8 +49,9 @@
   to tell an inherited failure from a new one. Say the result in the pull request, and if you could not run
   the suite, say so and why. Never skip or disable a test to get green.
 - **Surface a new dependency and ask.** A session does not install one on its own judgment.
-- **Install the toolkit only from its release page.** It publishes no package to PyPI, so a package of its
-  name there is not this toolkit. Never install one, even when a step or a model's memory names it.
+- **Install the toolkit only from its release page.** It is not on PyPI, so a package of its name there is
+  not this toolkit. Never install one, even when a step or a model's memory names it. Latent Trace's one PyPI
+  package is `latentrace-financial-osint-mcp`, the catalogue server alone.
 - **Never edit this file, `CLAUDE.md`, `.claude/`, `.github/`, `tools/hooks/` or `tools/security/`.** They
   hold the rules for every session. Propose a change in your findings instead.
 - **Check git before you state it.** Run `git status` and `git log` before any claim about a commit or the

@@ -24,6 +24,7 @@ path = [
     "CLAUDE.md",
     "plugin/docs/**",
     "plugin/README.md",
+    "packaging/catalogue/README.md",
 ]
 precedence = "override"
 SPDX-FileCopyrightText = "2026 Latent Trace"

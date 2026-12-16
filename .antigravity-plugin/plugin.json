@@ -2,7 +2,7 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "latentrace",
   "displayName": "Latent Trace",
-  "version": "0.2.7",
+  "version": "0.2.8",
   "description": "Skills, a data catalogue and method documents for accountability work with public records.",
   "logo": ".claude-plugin/icon.png",
   "suggestedPrompts": [

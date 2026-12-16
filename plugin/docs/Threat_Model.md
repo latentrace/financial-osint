@@ -74,7 +74,7 @@ Users should install the toolkit only through its official repository and docume
 
 Where provided, release checksums and provenance attestations allow users to verify published artifacts. Version-specific installations reduce exposure to unintended changes.
 
-The toolkit does not publish packages to PyPI.
+The toolkit is not on PyPI. Latent Trace's one PyPI package is `latentrace-financial-osint-mcp`, the catalogue server alone, which the release workflow uploads without a stored token.
 
 ## 7. Shared responsibility
 

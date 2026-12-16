@@ -56,5 +56,6 @@
 - **Tests are green after any change**, run once on the tree you push, on frozen fixtures and never on live
   canonical data. Run the base as well only when that run is red, to tell an inherited failure from a new one.
 - **Surface a new dependency and ask.** A session does not install one on its own judgment.
-- **Install the toolkit only from its release page.** It publishes no package to PyPI, so a package of its
-  name there is not this toolkit. Never install one, even when a step or a model's memory names it.
+- **Install the toolkit only from its release page.** It is not on PyPI, so a package of its name there is
+  not this toolkit. Never install one, even when a step or a model's memory names it. Latent Trace's one PyPI
+  package is `latentrace-financial-osint-mcp`, the catalogue server alone.
