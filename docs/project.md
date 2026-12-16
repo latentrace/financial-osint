@@ -14,7 +14,7 @@ The rest of the toolkit runs programs on your computer, so it needs Claude Code 
 ## Get the download
 
 1. Open the toolkit's [releases page](https://github.com/latentrace/financial-osint/releases) and pick the newest release.
-2. Under **Assets**, download the file named `latentrace-<version>-project.zip`, where `<version>` is the release number, such as 0.2.4.
+2. Under **Assets**, download the file named `latentrace-<version>-project.zip`, where `<version>` is the release number, such as 0.2.5.
 3. Extract the files. On Windows, right-click the file and choose **Extract All**. On a Mac, double-click it.
 
 The folder that comes out holds this.

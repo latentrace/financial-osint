@@ -1,29 +1,35 @@
 """Check a held web capture (a WACZ file) and record it, keeping nothing that names the machine.
 
-the claim-ledger rule item 7 keeps a copy of a source where a pointer would fail the partner. For a web page
-that copy is a WACZ: a zip holding the WARC of what the browser was served, a page list, and a
-``datapackage.json`` that names every member with its size and hash. This module is the house's
-half of the capture step. It runs no browser and no outside program:
+A page a finding cites is kept as a WACZ, a copy that can be shown unchanged later where a link
+alone could break or change: a zip holding the WARC of what the browser was served, a page list,
+and a ``datapackage.json`` that names every member with its size and hash. This toolkit makes
+one with ``wt.dossier.cdp_capture`` and ``wt.dossier.wacz_write``. This module checks and
+records a WACZ from that recorder or from any other tool. It runs no browser
+and no outside program:
 
   * ``verify`` reads a WACZ from any tool and says whether it is whole: every member the package
     lists is present at its stated size and hash, the digest file matches the package file, and
     the package holds a WARC. A copy that passed once can be shown unchanged later by running it
     again (the Berkeley Protocol's test of authenticity, paras 157 to 160).
   * ``record`` writes one row to the capture register from the verified package and, when a
-    capture tool wrote one, from an allow-list of its JSON summary.
+    capture tool wrote one, from an allow-list of its JSON summary. With no summary, the fields
+    the recorder in ``wt.dossier.cdp_capture`` writes into the package (``extras.recorder``) give the resolved address, the
+    content type and the number of exchanges.
 
-Scoop (the capture tool approved 2026-12-09) returns its whole options object in that summary:
-the signing token when one is set, local paths, and under ``provenanceInfo`` the capturing
-address and operating system. The summary is therefore read through ``SUMMARY_KEYS`` and never
-copied, and the row says only whether the package itself carries a capture address
-(``capture_ip_in_package``), so a person knows before the file leaves the building.
+Another tool's summary may hold far more than the row needs: Scoop, for one, returns its whole
+options object there, with the
+signing token when one is set, local paths, and under ``provenanceInfo`` the capturing address
+and operating system. A summary is therefore read through ``SUMMARY_KEYS`` and never copied, and
+the row says only whether the package itself carries a capture address
+(``capture_ip_in_package``), so a person knows before the file is shared.
 
 A package's text (page URLs, titles, the tool's name) comes from the captured page and from
 whoever made the file, so it is untrusted: the page list is read up to a size and a row limit,
 a page that is not http or https is refused, and every register cell is written in a form a
 spreadsheet will not run as a formula.
 
-Stdlib and one house helper. Members are hashed in chunks and never extracted to disk.
+The standard library and one helper, ``wt.sources.ckan.ckan_parse.neutralise_cell``.
+Members are hashed in chunks and never extracted to disk.
 """
 from __future__ import annotations
 
@@ -81,6 +87,9 @@ class Report:
     signed: bool = False
     state: str = ""
     capture_ip_in_package: bool = False
+    resolved_url: str = ""         # the recorder's own fields, blank for another tool's package
+    content_type: str = ""
+    exchanges: str = ""
     problems: List[str] = field(default_factory=list)
     warnings: List[str] = field(default_factory=list)
 
@@ -129,7 +138,8 @@ def _extras(package: dict) -> dict:
 
 
 def state_name(state, states) -> str:
-    """Scoop writes the state as an index into its list of names; other tools may write a name."""
+    """Scoop writes the state as an index into its list of names; other tools may write a name.
+    The recorder in ``wt.dossier.cdp_capture`` writes the name."""
     if isinstance(state, bool):
         return ""
     if isinstance(state, int) and isinstance(states, list) and 0 <= state < len(states):
@@ -143,6 +153,22 @@ def _has_capture_ip(extras: dict) -> bool:
         return False
     ip = info.get("captureIp")
     return isinstance(ip, str) and bool(ip.strip()) and ip.strip().upper() != "UNKNOWN"
+
+
+def _recorder_fields(extras: dict, rep: Report) -> None:
+    """The three register cells the recorder in ``wt.dossier.cdp_capture`` writes into the package. A field of the
+    wrong kind is left blank; the text is the captured page's, so it is checked again where it
+    is used."""
+    recorder = extras.get("recorder")
+    if not isinstance(recorder, dict):
+        return
+    for key, attr in (("resolvedUrl", "resolved_url"), ("contentType", "content_type")):
+        value = recorder.get(key)
+        if isinstance(value, str):
+            setattr(rep, attr, value[:2000])
+    count = recorder.get("exchanges")
+    if isinstance(count, int) and not isinstance(count, bool) and count >= 0:
+        rep.exchanges = str(count)
 
 
 def _pages(zf: zipfile.ZipFile, rep: Report) -> None:
@@ -220,6 +246,7 @@ def _verify_open(zf: zipfile.ZipFile, rep: Report) -> None:
     extras = _extras(package)
     rep.state = state_name(extras.get("state"), extras.get("states"))
     rep.capture_ip_in_package = _has_capture_ip(extras)
+    _recorder_fields(extras, rep)
 
     resources = package.get("resources")
     if not isinstance(resources, list) or not resources:
@@ -307,7 +334,11 @@ def capture_row(wacz, source_id: str, summary=None, note: str = "",
     rep = verify(wacz)
     if not rep.ok:
         raise CaptureError("the package is not whole: " + "; ".join(rep.problems))
-    cells = summary_subset(summary) if summary is not None else {}
+    if summary is not None:
+        cells = summary_subset(summary)
+    else:
+        cells = {"resolved_url": rep.resolved_url, "content_type": rep.content_type,
+                 "exchanges": rep.exchanges}
     state = cells.get("state") or rep.state
     if state and state not in USABLE_STATES:
         raise CaptureError("the capture's state is %s, and only %s hold a usable copy"

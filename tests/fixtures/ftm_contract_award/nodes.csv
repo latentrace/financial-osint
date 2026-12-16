@@ -1,0 +1,7 @@
+id,name,schema,subtype_legacy,classification,ownership_context,person_role,jurisdiction,nationality,incorporationDate,address,address_normalized,key_identifier,leiCode,taxNumber,registrationNumber,legalForm,status,tier,canonical_node_id,external_ids,notes,alias,topics,cikCode,uniqueEntityId,vatCode,cageCode,giiNumber,isin,isinCode,ticker,wikidataId,dunsCode,country,amountUsd
+O99301,Invented Supply Office,Organization,,government,,,,,,,,,,,,,active,,,,[TAG 2026-12-15: src=invented; fixture],,,,,,,,,,,,,,
+O99302,Invented Widgets LLC,Organization,,,,,,,,,,,,,,,active,,,,[TAG 2026-12-15: src=invented; fixture],,,,,,,,,,,,,,
+O99303,Invented Paper Co,Organization,,,,,,,,,,,,,,,active,,,,[TAG 2026-12-15: src=invented; fixture],,,,,,,,,,,,,,
+O99304,Invented Paper Common Stock,Security,,,,,,,,,,,,,,,active,,,,[TAG 2026-12-15: src=invented; fixture],,,,,,,,,,,,,,
+O99305,Invented Poster Contest,Organization,,,,,,,,,,,,,,,active,,,,[TAG 2026-12-15: src=invented; fixture],,,,,,,,,,,,,,
+P99301,Pat Filer,Person,,,,,,,,,,,,,,,active,,,,[TAG 2026-12-15: src=invented; fixture],,,,,,,,,,,,,,

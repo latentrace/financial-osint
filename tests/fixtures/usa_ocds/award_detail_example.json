@@ -1,0 +1,47 @@
+{
+  "generated_unique_award_id": "CONT_AWD_H907_9700_SPE2DX16D1500_9700",
+  "piid": "H907",
+  "category": "contract",
+  "total_obligation": 61241.34,
+  "base_and_all_options": 61241.34,
+  "date_signed": "2016-06-24",
+  "latest_transaction_contract_data": {
+    "solicitation_identifier": null,
+    "number_of_offers_received": "4",
+    "extent_competed": "A",
+    "extent_competed_description": "FULL AND OPEN COMPETITION",
+    "other_than_full_and_open_description": null,
+    "product_or_service_code": "6505",
+    "naics": "325411"
+  },
+  "funding_agency": {
+    "toptier_agency": {
+      "name": "Department of Defense",
+      "code": "097"
+    },
+    "subtier_agency": {
+      "name": "Defense Logistics Agency",
+      "code": "97AS"
+    }
+  },
+  "awarding_agency": {
+    "toptier_agency": {
+      "name": "Department of Defense",
+      "code": "097"
+    },
+    "subtier_agency": {
+      "name": "Defense Logistics Agency",
+      "code": "97AS"
+    }
+  },
+  "period_of_performance": {
+    "start_date": "2016-06-24",
+    "end_date": "2016-06-27",
+    "last_modified_date": "2019-10-27 20:06:44",
+    "potential_end_date": "2016-06-27 00:00:00"
+  },
+  "recipient": {
+    "recipient_name": "MCKESSON CORPORATION",
+    "recipient_uei": "JTAPCFM4NSL4"
+  }
+}

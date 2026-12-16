@@ -1,0 +1,109 @@
+{
+  "url": "https://www.example.com/",
+  "resolved_url": "https://www.example.com/",
+  "title": "Example Domain",
+  "content_type": "text/html; charset=utf-8",
+  "started_at": "2026-12-15T23:30:37.028Z",
+  "finished_at": "2026-12-15T23:30:38.741Z",
+  "seconds": 2.4,
+  "state": "COMPLETE",
+  "recorder": "cdp_capture.py 1.0",
+  "browser": "Chrome/159.0.8154.59",
+  "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+  "protocol": "1.3",
+  "viewport": {
+    "width": 1280,
+    "height": 800
+  },
+  "exchanges": 2,
+  "body_bytes": 2540,
+  "security": {
+    "protocol": "QUIC",
+    "subjectName": "example.com",
+    "issuer": "Cloudflare TLS Issuing ECC CA 3",
+    "validFrom": "2026-11-24T23:48:34Z",
+    "validTo": "2027-02-22T23:53:08Z",
+    "sanList": [
+      "example.com",
+      "*.example.com"
+    ]
+  },
+  "steps": [
+    {
+      "name": "set up the page",
+      "outcome": "completed",
+      "ms": 25
+    },
+    {
+      "name": "deny downloads",
+      "outcome": "completed",
+      "ms": 0
+    },
+    {
+      "name": "intercept requests",
+      "outcome": "completed",
+      "ms": 6
+    },
+    {
+      "name": "navigate",
+      "outcome": "completed",
+      "ms": 57
+    },
+    {
+      "name": "wait for load",
+      "outcome": "completed",
+      "ms": 82
+    },
+    {
+      "name": "wait for network idle",
+      "outcome": "completed",
+      "ms": 1056
+    },
+    {
+      "name": "scroll down",
+      "outcome": "completed",
+      "ms": 269
+    },
+    {
+      "name": "wait for network idle",
+      "outcome": "completed",
+      "ms": 0
+    },
+    {
+      "name": "scroll up",
+      "outcome": "completed",
+      "ms": 1
+    },
+    {
+      "name": "page info",
+      "outcome": "completed",
+      "ms": 1
+    },
+    {
+      "name": "screenshot",
+      "outcome": "completed",
+      "ms": 89
+    },
+    {
+      "name": "DOM snapshot",
+      "outcome": "completed",
+      "ms": 2
+    },
+    {
+      "name": "PDF snapshot",
+      "outcome": "completed",
+      "ms": 123
+    },
+    {
+      "name": "certificate chain",
+      "outcome": "completed",
+      "ms": 1
+    },
+    {
+      "name": "stop interception",
+      "outcome": "completed",
+      "ms": 1
+    }
+  ],
+  "warnings": []
+}

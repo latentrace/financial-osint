@@ -27,7 +27,7 @@ def _row(**kw):
 def test_the_committed_registry_passes_its_rules():
     header, rows = P.load()
     assert P.validate(header, rows) == []
-    assert len(rows) == 34
+    assert len(rows) == 41
 
 
 def test_vocabularies_are_closed_and_every_shape_names_a_catalogue_row():
@@ -51,11 +51,14 @@ def test_a_hunt_in_code_must_resolve_and_a_hunt_by_hand_names_nothing():
 
 def test_the_prose_library_is_read_entry_by_entry():
     entries = P.library_entries(MD.read_text(encoding="utf-8"))
-    assert len(entries) == 34
-    assert list(entries)[0] == "The revolver" and list(entries)[-1] == "The next edition"
+    assert len(entries) == 41
+    assert list(entries)[0] == "The revolver" and list(entries)[-1] == "The supplier out of its line"
     assert entries["The interval"].startswith("**The interval.** The days between a private act")
     assert "Kill check" in entries["The revival"] and "One more, added 2026-11-03" not in entries["The revival"]
-    assert "Kill check" in entries["The next edition"] and "## The connections pass" not in entries["The next edition"]
+    assert "Kill check" in entries["The next edition"] and "Five more, added 2026-12-14" not in entries["The next edition"]
+    assert "Two more, added 2026-12-15" not in entries["The claim nobody defends"]
+    last = entries["The supplier out of its line"]
+    assert "Kill check" in last and "## The connections pass" not in last
 
 
 def test_catalogue_ids_are_read_from_an_entry_with_ranges_opened():
@@ -124,7 +127,7 @@ def test_the_asked_block_lists_each_shape_with_its_hunt_and_an_empty_outcome():
 
 def test_cli_validates_and_answers(capsys):
     assert P.main([]) == 0
-    assert "34 shape(s)" in capsys.readouterr().out
+    assert "41 shape(s)" in capsys.readouterr().out
     assert P.main(["--applicable", "XBRD-06"]) == 0
     assert "the-interval" in capsys.readouterr().out
     assert P.main(["--show", "the-interval"]) == 0

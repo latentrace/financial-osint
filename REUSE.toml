@@ -36,6 +36,12 @@ SPDX-FileCopyrightText = ["2017-2024 Journalism Development Network, Inc.", "202
 SPDX-License-Identifier = "MIT"
 
 [[annotations]]
+path = "inputs/codelists/ocds/**"
+precedence = "override"
+SPDX-FileCopyrightText = "2014-2017 Open Contracting Partnership"
+SPDX-License-Identifier = "Apache-2.0"
+
+[[annotations]]
 path = "CODE_OF_CONDUCT.md"
 precedence = "override"
 SPDX-FileCopyrightText = "The Contributor Covenant authors"

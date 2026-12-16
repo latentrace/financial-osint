@@ -39,6 +39,10 @@ _SRC_DOC = re.compile(r"\bsrc=(S\d+)", re.IGNORECASE)
 # deals_v2 has no source_ids column; the cited doc rides the notes as `source_id=S###`
 # (the ENRICHED tag form) or `src=S###`.
 _DEAL_SRC = re.compile(r"\b(?:src|source_id)=(S\d+)", re.IGNORECASE)
+# one federal award named in an edge's notes. `parent_piid=` is not `piid=`.
+_PIID = re.compile(r"\bpiid=([A-Za-z0-9\-]+)", re.IGNORECASE)
+_AWARD_URL = re.compile(r"https?://[^\s;\]]*/award/(CONT_AWD_[A-Za-z0-9_.\-]+)")
+_AWARD_TAG = re.compile(r"\b(action_date|pop_end|naics|psc)=([^;\s\]]+)")
 _AMOUNT = re.compile(r"total=\$([0-9][0-9,]*)")
 _US_DATE = re.compile(r"^(\d{1,2})/(\d{1,2})/(\d{4})$")
 _ISO_OK = re.compile(r"^\d{4}(-\d{2}(-\d{2})?)?$")
@@ -326,6 +330,24 @@ def _edge_proof(edge: dict, sg: Subgraph, props: dict):
             _addp(props, "proof", entity_id(sid))
 
 
+def federal_award(edge: dict):
+    """The one federal award an AWARDED_TO edge names, or None. The gate is exactly one `piid=` value and exactly
+    one /award/CONT_AWD_... address in the notes, with that PIID in the address's id. A contest placing, a second
+    PIID, a second address or an address for another award all return None, and the edge stays an UnknownLink."""
+    if edge["relationship_canonical"] not in model_spec.AWARD_VERBS:
+        return None
+    notes = edge.get("notes") or ""
+    piids, urls = set(_PIID.findall(notes)), {m.group(1): m.group(0) for m in _AWARD_URL.finditer(notes)}
+    if len(piids) != 1 or len(urls) != 1:
+        return None
+    piid, (award_id, url) = piids.pop(), next(iter(urls.items()))
+    if not award_id.startswith(f"CONT_AWD_{piid}_"):
+        return None
+    tags = dict(_AWARD_TAG.findall(notes))
+    return {"id": award_id, "piid": piid, "url": url, "tags": tags,
+            "withheld": "value_disclosed=false" in notes.lower()}
+
+
 def _wallet_route(edge: dict, is_leaf: bool, node_types: dict):
     """An ownership-routed edge that touches a CryptoWallet -> ('HOLDER'|'LINK', owner, asset);
     any other edge -> (None, owner, asset).
@@ -397,7 +419,7 @@ def project_edge(edge: dict, sg: Subgraph, position_nodes: dict, is_leaf: bool,
     """canon edge -> (list[FtM entity dict], audit row).
 
     The list is usually [edge_entity], plus a materialized Position entity for the
-    Occupancy path. Polarity is applied per model_spec; every flag lands in the
+    Occupancy path or a materialized Contract for a named award. Polarity is applied per model_spec; every flag lands in the
     audit row so the verify pass can spot-check routing + direction. `wallet_link`
     (from _wallet_route) sends an ownership edge Ownership cannot carry to UnknownLink.
     `schema_of` (FtM entity id -> schema) arms the range guard: an endpoint outside the
@@ -626,6 +648,39 @@ def project_edge(edge: dict, sg: Subgraph, position_nodes: dict, is_leaf: bool,
         _interval_props_inline(edge, props, findings)
         sp, tp = model_spec.EDGE_ENDPOINTS["ContractAward"]
         return finish("ContractAward", sp, tp, tgt_e, src_e, "INVERT")
+
+    # --- contract awards -------------------------
+    award = federal_award(edge)
+    if award is not None:
+        _interval_props_inline(edge, props, findings)
+        # both ends are checked before the Contract is made, so a miss leaves no orphan
+        for sch, prop, ent in (("Contract", "authority", src_e), ("ContractAward", "supplier", tgt_e)):
+            if not model_spec.in_range(sch, prop, known.get(ent)):
+                return link(f"RANGE_TO_UNKNOWNLINK:{sch}:{prop}")
+        tags = award["tags"]
+        signed, ends = normalize_date(tags.get("action_date"))[0], normalize_date(tags.get("pop_end"))[0]
+        contract: dict = {}
+        _addp(contract, "name", award["piid"])
+        _addp(contract, "authority", src_e)
+        _addp(contract, "contractDate", signed)
+        for scheme in ("psc", "naics"):
+            if tags.get(scheme):
+                _addp(contract, "classification", f"{scheme.upper()} {tags[scheme]}")
+        _addp(contract, "sourceUrl", award["url"])
+        # FtM entity ids take no underscore: a cleaning importer would drop the award's contract reference
+        contract_eid = f"{model_spec.ENTITY_ID_PREFIX}award-{award['id'].replace('_', '.')}"
+        out.append({"id": contract_eid, "schema": "Contract", "properties": contract})
+        _addp(props, "date", signed)
+        if "endDate" not in props:
+            _addp(props, "endDate", ends)
+        # canon's amountUsd holds obligations, never the award's value, so no amount is emitted
+        flags.append("CONTRACT_MATERIALIZED_FROM_AWARD")
+        if award["withheld"]:
+            flags.append("AWARD_VALUE_WITHHELD")
+        elif (edge.get("amountUsd") or "").strip():
+            flags.append("AWARD_OBLIGATION_NOT_AMOUNT")
+        sp, tp = model_spec.EDGE_ENDPOINTS["ContractAward"]
+        return finish("ContractAward", sp, tp, contract_eid, tgt_e, "FORWARD")
 
     # --- event organizers ----------------
     # An organizer edge reaches here only when it did not fold into Event:organizer. Into an
@@ -863,6 +918,7 @@ def project_subgraph(sg: Subgraph, position_nodes: dict,
     folded = 0
     wallet_folded = 0
     seen_pos = set()
+    contract_ents: dict = {}      # one Contract per award id
     for edge, is_leaf in ordered:
         s, t = edge["source"], edge["target"]
         # deal-touching edges: involve verbs already folded into Event:involved;
@@ -949,6 +1005,14 @@ def project_subgraph(sg: Subgraph, position_nodes: dict,
                 seen_pos.add(e["id"])
                 node_types.setdefault(e["id"].replace(model_spec.ENTITY_ID_PREFIX, ""),
                                       "Position")
+            elif e["schema"] == "Contract":
+                if e["id"] in contract_ents:     # a second edge on the same award adds, never repeats
+                    for prop, vals in e["properties"].items():
+                        for val in vals:
+                            _addp(contract_ents[e["id"]]["properties"], prop, val)
+                    continue
+                contract_ents[e["id"]] = e
+                node_types.setdefault(e["id"].replace(model_spec.ENTITY_ID_PREFIX, "", 1), "Contract")
             entities.append(e)
         audit.append(arow)
 
@@ -962,7 +1026,8 @@ def project_subgraph(sg: Subgraph, position_nodes: dict,
         "edges_skipped": skipped, "edges_folded": folded,
         "edges_folded_wallet_holder": wallet_folded,
         "edges_folded_license_authority": license_folded,
-        "edges_folded_event_organizer": organizer_folded, "findings": len(findings),
+        "edges_folded_event_organizer": organizer_folded,
+        "contracts_materialized": len(contract_ents), "findings": len(findings),
     }
     return ExportResult(sg.anchor, entities, audit, node_types, findings, stats)
 

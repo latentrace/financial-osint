@@ -208,6 +208,12 @@ LICENSE_ISSUER_VERBS = frozenset({"LICENSOR_OF"})
 # The holder (holder -> licence as stored) is a ContractAward, whose declared endpoints run
 # contract -> supplier, so the route inverts: contract = canon target, supplier = canon source.
 LICENSE_HOLDER_VERBS = frozenset({"LICENSEE_OF"})
+# Contract awards. Canon holds no Contract node, so an
+# awarder -> recipient edge becomes a ContractAward only when its notes name one federal award: one
+# `piid=` value and one /award/CONT_AWD_... address whose id carries that PIID (project.federal_award).
+# The Contract is then materialized once per award id. The verb alone never opens the route, and
+# CONTRACTED_WITH is not routed.
+AWARD_VERBS = frozenset({"AWARDED_TO"})
 # an organizer of an event (organizer -> event as stored)
 # folds into the target Event's own `organizer` property (range LegalEntity), as an issuer
 # folds into License:authority. A miss is an UnknownLink: a source outside LegalEntity is
@@ -393,6 +399,13 @@ GATE_PROPS = (
     ("ContractAward", "status"), ("ContractAward", "role"),
     # the organizer fold
     ("Event", "organizer"),
+    # the materialized contract and its award, with every term of
+    # inputs/crosswalks/usaspending_ocds_ftm.csv
+    ("Contract", "name"), ("Contract", "authority"), ("Contract", "contractDate"),
+    ("Contract", "classification"), ("Contract", "sourceUrl"), ("Contract", "method"),
+    ("Contract", "procedureNumber"),
+    ("ContractAward", "date"), ("ContractAward", "startDate"), ("ContractAward", "endDate"),
+    ("ContractAward", "amount"), ("ContractAward", "currency"),
 )
 
 # Identifier-TYPE assertion set. live_gate proves each
@@ -474,6 +487,7 @@ ENDPOINT_RANGES = {
     # read from the installed followthemoney 4.9.2 in a scratch venv
     # the same day (brief P8), and re-checked by live_gate's `range:` terms.
     ("License", "authority"): "LegalEntity",
+    ("Contract", "authority"): "LegalEntity",     # License inherits it
     # Event.yaml in followthemoney 4.9.2 ranges `organizer` on
     # LegalEntity; the reference lists the property without its range, so live_gate re-checks it
     ("Event", "organizer"): "LegalEntity",
