@@ -10,7 +10,7 @@ refine-until-verified loop runs (drawio's hard round cap; execplan's checkpointe
 This module is the pure front-half: render the agent-drafted goal-spec block, and run the
 Part-B score + its soft override-gate. The bounded-run loop itself is a reusable template
 in the lt-terminal-jobs skill (the "Loop Contract" section). Design + open questions
-(round cap? ratify routing?): docs/plans/2026-06-28-DRAFT-loop-contract.md. The draft also
+(round cap? ratify routing?): an earlier draft design note. The draft also
 weighed a token ceiling, which is not part of the contract: it was enforced nowhere.
 
 Hard line (non-negotiable): the agent drafts the GOAL; it never delegates the JUDGMENT.

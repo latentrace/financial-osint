@@ -43,7 +43,7 @@ route through lt-entity-resolution.
 is pure-Python and never transliterates; only `normality.transliteration` hard-imports
 PyICU. So the model loads on a plain host once a 6-line `icu` stub stands in for the
 unbuildable PyICU. Name-normalization degrades (acceptable for this Latin-script
-corpus — `docs/ftm-toolchain-eval_2026-06-06.md`); xref/matching stays Docker-only.
+corpus, per an earlier toolchain evaluation); xref/matching stays Docker-only.
 
 ```
 bash wt/ftm_export/docker/host_degraded_bootstrap.sh          # builds work/ftm_export/.venv_ndp

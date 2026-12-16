@@ -137,8 +137,7 @@ states. Confirm per state before assuming a state index is the whole picture.
 `/datasets/home/` was read in full on 2026-12-09 through the Firecrawl connector (a live
 fetch, HTTP 200; the page's text is 284,349 characters). It lists **359 datasets in 11
 collections**. The full list, one row per dataset with its id, collection, name, range,
-publisher and record count, is `docs/sources/accountability_project_datasets_2026-12-09.csv`.
-Read that file before fetching the page again.
+publisher and record count, was kept from that read.
 
 | Collection | Datasets | Records (as the page states) | On 2026-09-10 |
 |---|---|---|---|

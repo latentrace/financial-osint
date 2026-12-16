@@ -3,7 +3,7 @@
 the canon-write approval model Part B's harness-layer enforcement is Tier-C (the maintainer-only per the canon-write approval model Part A: anything
 under .claude/settings.json, .git/**, tools/security/** is the gate's own root-of-trust). This
 job NEVER edits those; it renders the PROPOSED content here and stages it to
-work/adr018_partb/staged/ with an exact the maintainer apply doc (docs/security/ADR018_PartB_apply.md).
+work/adr018_partb/staged/ with an exact the maintainer apply doc (the Part B apply note).
 
 Keeping the proposal in one module means the acceptance test asserts coverage against the SAME
 bytes the maintainer applies - no drift between "what the test proved" and "what gets installed".

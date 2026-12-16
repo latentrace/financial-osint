@@ -111,7 +111,7 @@ Allow about 20 minutes. You need a Windows or Mac computer and a Claude plan tha
 
 1. Install the [Claude desktop app](https://claude.com/download), sign in and select **Code** in the left sidebar.
 2. Optional: try [Claude Code for Everyone](https://ccforeveryone.com/), a free, game-like course by Carl Vellotti. The first part takes about three hours; stop whenever you like. Complete it before adding the toolkit, because the course installs a small program that the toolkit's guardrail would otherwise block. On a work computer, check with your administrator first.
-3. Download the [v0.2.5 plugin ZIP](https://github.com/latentrace/financial-osint/releases/download/v0.2.5/latentrace-0.2.5-plugin.zip) when the release is available. Leave it compressed. If your Mac extracts it automatically, right-click the resulting folder, choose **Compress**, and use the ZIP it creates.
+3. Download the [v0.2.6 plugin ZIP](https://github.com/latentrace/financial-osint/releases/download/v0.2.6/latentrace-0.2.6-plugin.zip) when the release is available. Leave it compressed. If your Mac extracts it automatically, right-click the resulting folder, choose **Compress**, and use the ZIP it creates.
 4. In Claude, select **Customize → Plugins → Add → Upload plugin** and choose the ZIP. If the upload option is missing on a work account, check with your administrator. This installation does not update itself; remove it from the plugin's menu when needed.
 5. Open a new **Code** session and ask the first question above. If Code asks you to upgrade, check whether your plan includes it. If the guardrails are off, the skills still work; the [plugin guide](docs/plugin.md) explains how to enable them.
 
@@ -143,7 +143,7 @@ The research skills and method documents are available across Claude Code, Codex
 **OpenAI Codex** — [installation guide](docs/codex.md)
 
 ```sh
-codex plugin marketplace add latentrace/financial-osint@v0.2.5
+codex plugin marketplace add latentrace/financial-osint@v0.2.6
 codex plugin add latentrace@latentrace
 ```
 
@@ -152,7 +152,7 @@ codex plugin add latentrace@latentrace
 Run these inside Claude Code:
 
 ```text
-/plugin marketplace add latentrace/financial-osint@v0.2.5
+/plugin marketplace add latentrace/financial-osint@v0.2.6
 /plugin install latentrace@latentrace
 ```
 
@@ -173,7 +173,7 @@ The Codex and Claude Code commands require the named release. Antigravity's comm
 Install uv with `winget install astral-sh.uv` on Windows or `brew install uv` on macOS. Once the named release is available, install the CLI:
 
 ```sh
-uv tool install --python 3.13 https://github.com/latentrace/financial-osint/releases/download/v0.2.5/latentrace_toolkit-0.2.5-py3-none-any.whl
+uv tool install --python 3.13 https://github.com/latentrace/financial-osint/releases/download/v0.2.6/latentrace_toolkit-0.2.6-py3-none-any.whl
 lt doctor --profile solo
 ```
 
@@ -247,7 +247,7 @@ See [the plugin guide](docs/plugin.md) for exact rules and `LT_HOOKS_OFF`.
 
 Before its first public release, the toolkit was reviewed on 2026-11-07, again from 2026-11-13 to 2026-11-16, and on 2026-12-04: what runs on your machine and the chain that builds and delivers it. [docs/Security_Review.md](docs/Security_Review.md) gives the scope, the method and the checks run on a release candidate.
 
-To check what you install, verify the wheel with `gh attestation verify <wheel> --repo latentrace/financial-osint`. For Claude Code and Codex, pin the plugin to a published release tag, such as `latentrace/financial-osint@v0.2.5`, so you get that release rather than the current default branch, for as long as that tag is not moved. For Antigravity, see its installation guide for versioning limitations. [SECURITY.md](https://github.com/latentrace/financial-osint/blob/main/SECURITY.md) has the full steps.
+To check what you install, verify the wheel with `gh attestation verify <wheel> --repo latentrace/financial-osint`; a copy of the wheel or either release ZIP downloaded from anywhere else, Zenodo included, is checked the same way, and one that fails is not Latent Trace's. For Claude Code and Codex, pin the plugin to a published release tag, such as `latentrace/financial-osint@v0.2.6`, so you get that release rather than the current default branch, for as long as that tag is not moved. For Antigravity, see its installation guide for versioning limitations. [SECURITY.md](https://github.com/latentrace/financial-osint/blob/main/SECURITY.md) has the full steps.
 
 What to watch for ([docs/precautions.md](docs/precautions.md) has each step in full, and [docs/Network.md](docs/Network.md) every host the toolkit contacts):
 

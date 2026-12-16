@@ -5,7 +5,7 @@ LegalEntity:country (a REAL FtM home: type `country`).
 
 DRY-RUN by default (writes ONLY work/ftm_country/staged_nodes_v2.csv, NEVER
 data/). `--apply` is the gated canonical write -- DO NOT run it without the
-signed kickoff (docs/kickoffs/Kickoff_FTM-Country_2026-06-21.md) and the maintainer's go.
+signed kickoff and the maintainer's go.
 
 Policy:
   - Extract: regex country=([^;\\]|]+) on notes; strip whitespace + trailing ']'.

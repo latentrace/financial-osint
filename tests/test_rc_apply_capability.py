@@ -7,7 +7,7 @@ capability-first: it ADDS exactly two narrowly-scoped powers (the applier patter
 wrapper) and keeps EVERY existing deny intact; the protection model shifts from prevention to
 DETECTION (the independent post-commit digest), with .bak + revert making it reversible.
 
-These tests are the lock condition (spec: docs/security/RC_Apply_Capability_Spec_2026-06-22.md,
+These tests are the lock condition (spec: an earlier capability spec,
 acceptance section). pytest cannot drive the live Claude Code harness, so - exactly as
 tests/test_adr018_invariant.py asserts guard.decide() rather than the live hook - this asserts
 the deterministic functions the harness config encodes:

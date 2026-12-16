@@ -7,9 +7,9 @@ Fills empty `archive_url` + appends a per-row addendum note on documents_v2.csv.
 UPDATE-only, append-only — no ADDs, no new S-id, no batch Document (kickoff §5
 sign-off). Terminal lane per the two-lane division (canonical applies execute terminal-side).
 
-Kickoff: docs/kickoffs/Kickoff_Wayback_2026-06-11.md (all amendments bind — the
+Kickoff: the Wayback kickoff (all amendments bind — the
 2026-06-12 review-approval amendment: recoveries, S95 held, placeholder
-reclassification). Brief: docs/claude-code/Claude_Code_Jobs_2026-06-11.md Job 3c.
+reclassification). Brief: job 3c of an earlier job list.
 
 Effective apply set = diff `found` rows + the 4 amendment recoveries, MINUS S95
 (held for its own verification). The pilot leg applies exactly the 50 doc_ids in

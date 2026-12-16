@@ -23,7 +23,7 @@ def test_untracked_and_worktree_only_edits_outside_the_set_do_not_block():
         "M  data/edges_v2.csv",
         "A  docs/kickoffs/Kickoff_X_2026-09-10.md",
         " M tools/board/latentrace_board.html",       # worktree-only edit, another lane
-        " M docs/session-handoffs/Session_Handoff_2026-09-10.md",
+        " M docs/session-handoffs/Session_Handoff_2026-01-01.md",
         "?? inputs/live_feed/",                    # untracked folder
         "?? work/scratch.txt",
     ])

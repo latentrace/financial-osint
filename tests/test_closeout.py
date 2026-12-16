@@ -12,11 +12,11 @@ _spec.loader.exec_module(co)
 
 
 def test_handoff_in_scope_detects_a_session_handoff():
-    assert co.handoff_in_scope(["docs/session-handoffs/Session_Handoff_2026-06-30.md"]) is True
+    assert co.handoff_in_scope(["docs/session-handoffs/Session_Handoff_2026-01-01.md"]) is True
     assert co.handoff_in_scope(["tools/x.py",
-                                "docs/session-handoffs/Session_Handoff_2026-07-01.md"]) is True
+                                "docs/session-handoffs/Session_Handoff_2026-01-02.md"]) is True
     # Windows backslash paths still match
-    assert co.handoff_in_scope(["docs\\session-handoffs\\Session_Handoff_2026-06-30.md"]) is True
+    assert co.handoff_in_scope(["docs\\session-handoffs\\Session_Handoff_2026-01-01.md"]) is True
 
 
 def test_handoff_in_scope_false_when_absent():

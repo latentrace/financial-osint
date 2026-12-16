@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Apply the Block-3 permission DENY rules to the tracked .claude/settings.json
 (the shared, both-lanes harness config). Deterministic backstop under the prose
-gates; see docs/security/Proposed_Harness_Hardening_2026-06-20.md.
+gates; see an earlier harness-hardening proposal.
 
 Run BY the maintainer (harness security config is the maintainer-applied, not agent-applied). Dry-run by
 default; --apply writes (a .bak is made first). Idempotent. Preserves enabledPlugins

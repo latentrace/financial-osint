@@ -247,7 +247,7 @@ def check_recent_commit_scope():
     if cowork and code:
         warn("HEAD mixes Cowork-lane and code/canon-lane files (%s + %s) -- possible "
              "git-add-all sweep; verify the commit scope "
-             "(commit-scope residual, docs/security/CommitScopeGuard_apply.md)"
+             "(commit-scope residual)"
              % (cowork[:2], code[:2]))
     else:
         ok("HEAD commit scope within a single lane")

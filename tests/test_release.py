@@ -1,4 +1,4 @@
-"""The release workflow's own steps (.github/release/release.py): the tag must name the version both manifests declare,
+"""The release workflow's own steps (.github/release/release.py): the tag must name the version every manifest declares,
 two builds must match byte for byte, SHA256SUMS is in the form `sha256sum -c` reads, and the notes list every changed
 file under hooks/, tools/hooks/, .claude-plugin/ and .claude/ since the previous tag, on a throwaway repository.
 """
@@ -54,6 +54,17 @@ def test_a_tag_that_disagrees_with_a_manifest_stops_the_release(tmp_path):
     assert release.check_tag("v0.3.0", tree(tmp_path)) != []
     problems = release.check_tag("v0.2.0", tree(tmp_path, plugin_version="0.1.9"))
     assert problems == [".claude-plugin/plugin.json says 0.1.9, the tag says 0.2.0"]
+
+
+def test_a_citation_file_that_disagrees_with_the_tag_stops_the_release(tmp_path):
+    """CITATION.cff joins the manifests when it stands, read by its one top-level version line."""
+    folder = tree(tmp_path)
+    (folder / "CITATION.cff").write_text('cff-version: 1.2.0\ntitle: "x"\nversion: "0.2.0"\n', encoding="utf-8")
+    assert release.check_tag("v0.2.0", folder) == []
+    (folder / "CITATION.cff").write_text('cff-version: 1.2.0\ntitle: "x"\nversion: "0.1.9"\n', encoding="utf-8")
+    assert release.check_tag("v0.2.0", folder) == ["CITATION.cff says 0.1.9, the tag says 0.2.0"]
+    (folder / "CITATION.cff").write_text('cff-version: 1.2.0\ntitle: "x"\n', encoding="utf-8")
+    assert release.check_tag("v0.2.0", folder) == ["CITATION.cff says no version line, the tag says 0.2.0"]
 
 
 def test_two_matching_builds_pass_and_a_byte_of_difference_stops(tmp_path):

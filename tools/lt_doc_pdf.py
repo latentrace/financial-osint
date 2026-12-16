@@ -31,7 +31,7 @@ refuses any document that fails a fail-class lint, exit 2):
       the caption stack; PNG/JPG only (a vector figure needs svglib, not installed).
 
 Architecture constructs (the standard is
-docs/Latent_Trace_Deliverable_Architecture_2026-09-11.md, the exemplar tools/lt_doc_template/report.md):
+the house deliverable standard, the exemplar tools/lt_doc_template/report.md):
 
   ## What matters   then   1. **A bold proposition.** Its support [Primary]. Chapter 05.
       the decision layer's findings page: each numbered item renders as a row with a large
@@ -52,7 +52,7 @@ docs/Latent_Trace_Deliverable_Architecture_2026-09-11.md, the exemplar tools/lt_
       four lines that say what it does and does not establish.
 
 The dark-field register (the maintainer's brainstorm on a report's tonal
-fields, recorded in docs/design/LatentTrace_Design_System_2026-07-02.md, "Tonal registers"):
+fields, recorded in the house design system, "Tonal registers"):
 
   <!-- meta: ...; brand=THE NAME -->
       the masthead, the running heads, the page footer and the PDF metadata carry that name

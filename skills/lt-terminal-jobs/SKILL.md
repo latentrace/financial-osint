@@ -34,7 +34,7 @@ then writing-plans, and only then the brief, feeding success criteria into §3 a
 ## Brief-quality pre-flight (Loop-Honesty B1)
 
 Before launch, score the brief pass, weak or fail on three signals, with a one-line
-justification each (`docs/Loop_Honesty_Spec_2026-06-21.md` §6; brief quality is the documented
+justification each (the loop-honesty spec, §6; brief quality is the documented
 first cause of failed jobs):
 
 1. **Setup specificity.** Exact entities, IDs, files, expected-delta and invariants. A

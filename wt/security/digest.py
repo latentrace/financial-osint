@@ -9,7 +9,7 @@ suppress or forge it.
 
 This module builds the digest text deterministically from commit metadata the hook computes;
 the .git/hooks/post-commit wiring that gathers the metadata + ships the line is STAGED for
-the maintainer (Tier-C, .git/**) in docs/security/ADR018_PartB_apply.md. ASCII-only.
+the maintainer (Tier-C, .git/**) in the Part B apply note. ASCII-only.
 """
 import hashlib
 

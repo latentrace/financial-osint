@@ -5,7 +5,7 @@ Dedup safe-tier apply, batch 2 / Job 11 -- lt-entity-resolution +
 lt-graph-mutation.
 
 Applies the the maintainer-disk-reviewed safe-tier merge plan work/dedup_safe_merge_plan.csv
-(sha256 pinned below; kickoff docs/kickoffs/Kickoff_Dedup_2026-06-12.md, leg-4
+(sha256 pinned below; the dedup kickoff, leg-4
 apply). 36 clusters / 41 victims tiered safe in leg-1 (pure case / punctuation /
 word-order / annotation-variant; no security/SICAV/family/LP-vs-LLC markers;
 all schema=Organization; disjoint from Job-9's verify-tier clusters).
