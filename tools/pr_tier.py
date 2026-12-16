@@ -113,7 +113,7 @@ AUTO_MERGE_HELD = ("canon", "canon-backup", "root-of-trust", "governance", "depe
 AUTO_MERGE_RULE_FILES = ("tools/pr_tier.py", "tests/test_pr_tier.py", "tests/test_suite_workflow_tripwire.py")
 # Within the held
 # tags, these land by machine: a staged patch runs only when the maintainer applies it on a local machine
-# (tests/test_staged_patches.py checks each applies), and the ADRs and the hard rules record decisions that the
+# (a private test checks each applies), and the ADRs and the hard rules record decisions that the
 # instruction files, the hooks and the tests carry out. RULES, the review tiers tools/landing.py reads, is unchanged.
 AUTO_MERGE_RELEASED = ("docs/security/patches/*", "docs/adr/*", "docs/Rule_Map.md")
 # A .github/* YAML file lands when every line it adds or removes is a comment or blank (comment_only_paths). Only

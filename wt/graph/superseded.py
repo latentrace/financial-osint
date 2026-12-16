@@ -1,6 +1,6 @@
 """wt.graph.superseded - the stop on the pre-SAFE-MERGE merge appliers (2026-10-04).
 
-merge_safe.py, merge_safe2.py, merge_verify.py, merge_security.py and merge_leg4.py applied their
+merge_safe2.py, merge_security.py and three earlier dedup appliers ran their
 dedup passes in June 2026. Each is a run-on-execute script that writes canon with pandas (LF line
 endings, outside the receipt boundary), and wt.security.safe_merge now owns merges and edge dedups. A rerun against canon is never right, so each calls refuse_live_canon()
 before it reads anything. Their frozen tests point wt.paths at a tmp dir and still drive them.

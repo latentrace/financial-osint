@@ -28,7 +28,7 @@ The private newsroom systems this toolkit is exported from are not reachable thr
 ## What the maintainers commit to
 
 - Every release is built by this repository's release workflow from a `v*` tag, three times, and published only when the three builds match. The publish step runs in a `release` environment that waits for a maintainer's approval.
-- Each release carries the wheel, a `SHA256SUMS` file and a provenance attestation that ties the wheel to the workflow and the commit that built it.
+- Each release carries the wheel, the project ZIP, the plugin ZIP, a `SHA256SUMS` file and a provenance attestation that ties the wheel and both ZIPs to the workflow and the commit that built them.
 - Every action in every workflow is pinned to a full commit, and continuous integration installs from lock files checked by hash.
 - A pull request from outside the maintainers is read as text and is never run on a maintainer's own machine or under `lt run`, the command that hands keys to a process. Its code runs only in this repository's continuous integration, whose workflows name no secret, or in a disposable environment that holds no credential and no access to the maintainers' accounts. Dependabot's pull requests run the same way.
 - A release lists in its notes every changed file under `hooks/`, `tools/hooks/`, `.claude-plugin/` and `.claude/`, which decide what runs at each session start, each shell command and each stop.
@@ -39,19 +39,19 @@ The private newsroom systems this toolkit is exported from are not reachable thr
 You need the GitHub CLI (`gh`), signed in with `gh auth login`. In an empty folder:
 
 ```
-gh release download v0.2.6 --repo latentrace/financial-osint
+gh release download v0.2.7 --repo latentrace/financial-osint
 sha256sum -c SHA256SUMS
-gh attestation verify latentrace_toolkit-0.2.6-py3-none-any.whl --repo latentrace/financial-osint
-gh release verify v0.2.6 --repo latentrace/financial-osint
+gh attestation verify latentrace_toolkit-0.2.7-py3-none-any.whl --repo latentrace/financial-osint
+gh release verify v0.2.7 --repo latentrace/financial-osint
 ```
 
 On macOS, `shasum -a 256 -c SHA256SUMS` takes the place of `sha256sum`. On Windows, `sha256sum` comes with Git Bash. The checksum line should report the wheel as OK, and the last two should report the wheel and the release as verified. The project ZIP and the plugin ZIP carry the same attestation as the wheel. A copy of any of the three downloaded from anywhere else, Zenodo included, is checked the same way, with `gh attestation verify <file> --repo latentrace/financial-osint`, and a file that fails is not Latent Trace's. Then install the file you checked:
 
 ```
-uv tool install --python 3.13 ./latentrace_toolkit-0.2.6-py3-none-any.whl
+uv tool install --python 3.13 ./latentrace_toolkit-0.2.7-py3-none-any.whl
 ```
 
-The plugin is pinned when you add it at a tag, and the pin holds only while the repository's tag ruleset keeps tags from moving. `/plugin marketplace add latentrace/financial-osint@v0.2.6` in Claude Code, or `codex plugin marketplace add latentrace/financial-osint@v0.2.6` in Codex, checks out that release, and Claude Code's update keeps it there. To move to a new release, read its note on hooks and settings, remove the marketplace, and add it again at the new tag.
+The plugin is pinned when you add it at a tag, and the pin holds only while the repository's tag ruleset keeps tags from moving. `/plugin marketplace add latentrace/financial-osint@v0.2.7` in Claude Code, or `codex plugin marketplace add latentrace/financial-osint@v0.2.7` in Codex, checks out that release, and Claude Code's update keeps it there. To move to a new release, read its note on hooks and settings, remove the marketplace, and add it again at the new tag.
 
 ## Supported versions
 

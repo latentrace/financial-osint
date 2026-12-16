@@ -112,8 +112,8 @@ crypto wallet or exchange account is an account, so it stays in canon's Security
 Account" lands on `CryptoWallet`, not `BankAccount`. A wallet-address token (`ETH:`, `ARBITRUM:`,
 `SOL:`, `BTC:`, `TRON:`; every EVM chain canonicalizes to `EVM`) rides `publicKey` on a
 `CryptoWallet` and `registrationNumber` plus an `Identification` naming the chain on any other
-schema. The seven wallet-shaped nodes filed as Organization or Security are re-schema'd through
-`tools/ftm/migrate_crypto_wallets.py` under the kickoff document; method
+schema. The seven wallet-shaped nodes filed as Organization or Security are re-schema'd by a
+one-off migration under the kickoff document; method
 and tiers in `docs/sources/ONCHAIN_README.md`.
 
 **Amendment 2026-10-04 (a wallet's holder; the maintainer's in-session "use your best judgement and

@@ -8,7 +8,7 @@ per-registrant foreign-principal endpoint, one JSON file per registrant, then
 flattens the cache to one CSV row per (registrant, foreign principal).
 
     py -3.13 -m wt.sources.fara.run_fara_fp_cache --regs-from work/<job>/registrants_active.json \
-        --fp-cache work/<job>/fp_cache [--csv work/<job>/fp_active_all.csv] [--only 7070,3492]
+        --fp-cache work/<job>/fp_cache [--csv work/<job>/fp_active_all.csv] [--only 90432,90431]
 
 Transport is the frozen FaraClient (2.1 s spacing, 429/503 backoff, and the
 eight-try 404 retry the endpoint's ~50 percent transient-404 flake needs); this

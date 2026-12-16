@@ -1,7 +1,7 @@
 # UK Find Case Law: operator guide
 
-Catalogue row LEGAL-27. Driver `wt/sources/ukfcl/`, tests `tests/test_ukfcl.py`, fixtures
-`tests/fixtures/ukfcl/`. Lead-emit-only: the driver writes no canon, matches nothing against canon and
+Catalogue row LEGAL-27. Driver `wt/sources/ukfcl/`; its tests and their
+fixtures are private. Lead-emit-only: the driver writes no canon, matches nothing against canon and
 fetches no judgment.
 
 ## What it answers

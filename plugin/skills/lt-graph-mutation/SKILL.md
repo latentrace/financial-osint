@@ -157,7 +157,7 @@ order. Both are cheap to catch here and expensive to catch during wiring.
   step.** `[governance]` The in-place shortcut raced a concurrent writer once and
   survived on luck.
 - **Read all rows into memory first, then write the full result; never `open(path,"w")` and
-  then read from `path`.** `[compensation]` `apply_ch_batch2.py` did
+  then read from `path`.** `[compensation]` An apply script did
   `with open(p,"w") as f: f.write(read_raw(p)+newrow)`: the `"w"` truncated the file before
   `read_raw` ran, so it wrote only the new row and silently destroyed 6,034 edges and 434
   documents in committed HEAD. An addition-only check ("is my new row present?") missed it.

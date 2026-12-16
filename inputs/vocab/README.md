@@ -36,7 +36,7 @@ last, is the default when the record shows nothing more), `applies_to`, `ftm_sch
 `legend_class` (the stroke class of the deck option in `skills/lt-deck/options/`). A record
 that shows the act itself earns the verb, not a kind: a signature is `SIGNED`.
 
-Checks: `wt/vocab.py` (integrity conditions, row checks and `check_tie_kinds`), `tests/test_vocab_tie_kind.py`, `wt/canary.py` and
+Checks: `wt/vocab.py` (integrity conditions, row checks and `check_tie_kinds`), `wt/canary.py` and
 `tools/canary_small.py` (the three verdict lines), `tests/test_canary_small.py`.
 Governance: the maintainer is the authority; the session in the lane is the steward
 for the duration of a job. A new value is a row here before it is a value in canon.

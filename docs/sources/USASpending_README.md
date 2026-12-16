@@ -30,8 +30,8 @@ subsidiary nodes, recipient→agency edges. Read the **GOTCHAS** before touching
 - `apply_usa.py` — append-only field-fill: UEI→`registrationNumber` (**union**, conflict-aware) + `[USASPENDING]` note. **Tested. Do not edit logic.**
 - `run_usa.py` — resumable driver.
 - `usa_geo.py` / `run_geo.py` — obligations by state, county, congressional district or country from `spending_by_geography`. Retrieval only.
-- `apply_run_usa.py` / `apply_run_usa_ambiguous.py` / `apply_run_usa_verified.py` — UEI-fill batches (matched / adjudicated-ambiguous / web-verified). Each mints a Document, backs up, asserts invariants.
-- `apply_run_recipient_edges.py` — recipient→DoW-agency `CONTRACTED_WITH` edges.
+- `apply_run_usa.py` — UEI-fill batch for the matched rows. The adjudicated-ambiguous and web-verified batches were one-off drivers, kept in the maintainers' records. Each batch mints a Document, backs up, asserts invariants.
+- The recipient→DoW-agency `CONTRACTED_WITH` edges were built by a one-off driver, kept in the maintainers' records.
 - `test_*.py` — 15 USA tests (68 repo-wide). `test_apply_usa.py` reads a **frozen fixture** (`test_fixture_usa_nodes.csv`), not live `nodes_v2.csv`.
 
 ---

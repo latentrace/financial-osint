@@ -3,7 +3,7 @@
 > Catalogue rows: `CHAIN-01` to `CHAIN-11` in `docs/sources/data_catalogue.csv` (group CHAIN).
 > Code: none yet; the identity side is `wt/graph/anchor_taxonomy.py` (the `wallet` anchor on the
 > Security family) and the export side `wt/ftm_export/model_spec.py` (`CryptoWallet`). Fixture:
-> `tests/fixtures/onchain_kalamaridi/` with `tests/test_onchain_fixture.py`. Built 2026-10-03.
+> a private frozen copy of the reproduction package, with its test. Built 2026-10-03.
 
 ## What it is
 
@@ -142,7 +142,7 @@ CSV before its zero means anything. The frozen package is `tests/fixtures/onchai
 Explorer indexes lag and rate-limit; an address's case and chain namespace each produce a false
 zero (a zero is a hypothesis). Analytics labels change and err. Base58 has no checksum. A vanity
 address (`…NETH`) is still a 32-byte key. The package's own prose and its frozen CSV disagree on
-three addresses by one or two characters (`near_miss_cases.csv`), which is the reason the record
+three addresses by one or two characters, which is the reason the record
 is the CSV and the explorer, never a transcription.
 
 ## Legal / licensing

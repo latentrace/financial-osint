@@ -5,7 +5,7 @@ Emits the dossier skill's line-syntax (frontmatter; # Title; methodology lead-in
 BLUF; ## N. SECTION bodies). v1 phrasing is one templated sentence per canon claim
 row (chip prefix from tier - NO model in the phrasing loop, byte-golden-testable).
 
-An earlier job codifies the structure Cowork hand-built in content_v3.md:
+An earlier job codifies the structure Cowork hand-built in an earlier dossier:
   * Executive Summary (BLUF narrative + > black box + Key-confirmed-findings) - the
     synthesis PROSE comes from a committed sidecar (wt.dossier.synthesis), never
     invented; the cover lead-in, the exec narrative, and the black box are link-free.

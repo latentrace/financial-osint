@@ -27,7 +27,7 @@ Two distinct phases — keep them separate:
 - `fara_client.py` — FARA eFile JSON I/O. Endpoint paths are **constants to confirm at `--validate`**; if they moved, change them *here and nowhere else*. 5 req/10s limiter, 429 backoff, flaky-404 retry.
 - `run_fara.py` — retrieval driver → `fara_nodes_diff.csv`, `fara_extract.csv`, `fara_person_edges.csv`. **Mints no edges.**
 - `apply_fara.py` — append-only registrant field-fill (address + FARA#). **No edges.** Functions only — driven by `apply_run_fara.py`.
-- **Edge/build drivers (templates, not frozen):** `apply_run_fara_edges.py` (additive FP build), `apply_run_fara_retarget.py` (re-target), `apply_run_fara_override.py` (operator-override fill), `apply_run_fara_edges2.py` (2nd FP build).
+- Edge builds, re-targets and operator-override fills were one-off drivers. They stay in the maintainers' records.
 - Tests: `test_fara_core.py` (19) + `test_apply_fara.py` (5). Full `pytest -q` collects **more** (GLEIF + EDGAR tests share this folder) — that's expected, not a failure.
 
 ## Run order
@@ -71,7 +71,7 @@ python -m wt.sources.fara.run_fara_fp_cache --regs-from work/<job>/registrants_a
    legal-name extra tokens — e.g. it would not auto-match a short firm name against the same
    firm's longer legal name. **Do not loosen the
    gate to raise the hit rate.** Resolve these by operator override against the live Active
-   list, via the `apply_run_fara_override.py` pattern.
+   list.
 
 6. **FARA foreign principals are NOT all governments.** Principals can include
    a **company** (`classification=corporate_other`) and an **individual**

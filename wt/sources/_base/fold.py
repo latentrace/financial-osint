@@ -86,7 +86,7 @@ x) are known misses.
 
 ASCII input: fold() returns text.lower() and strip_native_forms() returns its input unchanged,
 so a caller that folds only non-ASCII text keeps every ASCII result byte for byte
-(tests/test_script_fold.py holds the tokenizer and screen key to that).
+(a private test holds the tokenizer and screen key to that).
 
 Stdlib only; no IO.
 """
