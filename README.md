@@ -1,6 +1,7 @@
 # Latent Trace toolkit
 
 [![FollowTheMoney Project](https://img.shields.io/badge/FollowTheMoney-Project-52675F)](https://followthemoney.tech/community/projects/)
+[![DOI: 10.5281/zenodo.25301514](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.25301514-52675F)](https://doi.org/10.5281/zenodo.25301514)
 
 [![Latent Trace open-source investigative toolkit. Three questions: Who owns it? Who paid whom? Who decided? A three-layer diagram: on top, a company tower, a government building, a factory and a yacht; in the middle, a brass path linking four numbered points; at the base, the records the path rests on: a company register extract, a campaign finance schedule, a contract and a court filing, each with one brass line.](https://latentrace.org/img/share/toolkit-readme-v1.png)](https://latentrace.org/toolkit/)
 
