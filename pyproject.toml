@@ -19,14 +19,14 @@ dependencies = [
     "requests==2.34.2",
     "urllib3==2.8.0",
     "certifi==2026.11.20",
-    "pandas==3.1.1",
+    "pandas==3.1.2",
     "numpy==2.5.5",
 ]
 
 [project.optional-dependencies]
 render = [
-    "reportlab==5.1.2",
-    "pypdf==7.2.0",
+    "reportlab==5.1.3",
+    "pypdf==7.3.1",
     "pillow==13.0.0",
 ]
 
