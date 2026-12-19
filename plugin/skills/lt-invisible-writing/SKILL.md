@@ -168,6 +168,11 @@ but when a date, a gap, a pattern or a finding takes a person's verb (the timing
 the dates sharpen), name who did it or state the fact. The noun stack is unpacked from the
 right, with its small words put back. And "that" is back in front of the clause it opens.
 
+Writers pack hardest under a length limit. When the desk cut one briefing's front from 1,760
+words to 317 across three versions, the share of its sentences over 30 words rose from one in
+ten to one in two. To shorten a draft, drop whole points and leave the remaining sentences as
+plain as they were.
+
 ## Habits above the sentence
 
 - **Announcing significance instead of stating fact.** AI says what something
@@ -194,6 +199,11 @@ right, with its small words put back. And "that" is back in front of the clause 
   real limit remains, state it once, as a fact about the thing it limits ("the meeting\'s
   date has not been matched to the travel records"), and not as a mood spread across every
   sentence.
+- **The answer that takes no side.** Asked a question, AI lays out both sides and stops. In a
+  2026 trial (arXiv 2603.18161), two in three essays written with heavy use of a model took no
+  side on the question asked, against two in five written without one. When the evidence
+  supports an answer, give it first and the support after. When it does not, say which fact
+  would settle it.
 - **The invented exemplar.** With no evidence on hand, AI conjures a person, often
   with a stock name ("Sarah Chen"). Use a real example or none.
 - **The tidy bow.** A closing paragraph that restates the body and gestures at
@@ -270,6 +280,8 @@ is often a fact or a meaning the draft never stated.
 - Have I left the writer's fingerprints and cut only the machine patterns?
 - Does any sentence hedge a fact the evidence supports, or leave unstated a connection the
   facts on the page show? State it.
+- Is the text someone else's? Change what they asked for, keep their conclusion and their
+  words, and list the rest for them.
 - In the Latent Trace repo, `python3 tools/prose_scan.py <file>` counts hedges, negation
   reveals, colon reveals, mannered phrases and banned words; report the count before and
   after a pass.
@@ -293,6 +305,29 @@ fingerprints, even slightly awkward ones, since they are the human signal the pa
 exists to protect. The check is whether a generic model would produce this line by
 default. If yes and it is smooth, suspect it. If it is particular and a little against
 the grain, it is probably voice.
+
+## Editing someone else's text
+
+Abdulhai and colleagues (arXiv 2603.18161, 2026) had three models revise 86 student essays and
+set the results beside the students' own revisions. The students changed a little, in
+different directions. The models changed far more and moved the essays in one common
+direction, and they still changed the meaning when the prompt asked only for minimal edits or
+for grammar. They rewrote conclusions, cut drawbacks the writer had named, took out "I" and
+the writer's own examples, and added adjectives and words of feeling.
+
+When the text is another person's, change what the writer asked to have changed.
+
+- **Do the edit that was asked.** A request for spelling and grammar gets spelling and
+  grammar. The word lists and patterns in this file govern your own drafts, and a style pass
+  the writer asked for. In a narrower edit the writer's word stays, flagged or not, and so
+  does the dash.
+- **Keep the conclusion at its strength.** A firm no stays a firm no. A "while" clause, the
+  other side's case or a balanced last line changes what the piece says.
+- **Keep the writer in it.** First person, the anecdote, the blunt word and the short
+  fragment are theirs. Do not soften a criticism or add praise.
+- **List the rest after the text.** Anything else you would change goes to the writer as a
+  list, and the writer decides. The same list names any change the edit made to the meaning,
+  such as a claim made stronger or weaker, or a caveat or an example dropped.
 
 ## What this misses
 
