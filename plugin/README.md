@@ -1,6 +1,7 @@
 # Latent Trace toolkit
 
 [![FollowTheMoney Project](https://img.shields.io/badge/FollowTheMoney-Project-52675F)](https://followthemoney.tech/community/projects/)
+[![DOI: 10.5281/zenodo.25301514](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.25301514-52675F)](https://doi.org/10.5281/zenodo.25301514)
 
 [![Latent Trace open-source investigative toolkit. Three questions: Who owns it? Who paid whom? Who decided? A three-layer diagram: on top, a company tower, a government building, a factory and a yacht; in the middle, a brass path linking four numbered points; at the base, the records the path rests on: a company register extract, a campaign finance schedule, a contract and a court filing, each with one brass line.](https://latentrace.org/img/share/toolkit-readme-v1.png)](https://latentrace.org/toolkit/)
 
@@ -260,7 +261,7 @@ What to watch for ([docs/precautions.md](docs/precautions.md) has each step in f
 
 ## Licences
 
-Copyright 2026 Latent Trace. The toolkit is free, open source and built on open records. Some sources charge or need a key; the catalogue says which. Apache-2.0 sections 7 and 8 and CC BY 4.0 section 5 give the work as is, with no warranty and limited liability. Documents, the catalogue and the pattern library are licensed under Creative Commons Attribution 4.0 International ([LICENSE-docs](https://github.com/latentrace/financial-osint/blob/main/LICENSE-docs)). Everything else, code and skills included, is licensed under the Apache License, Version 2.0 ([LICENSE](https://github.com/latentrace/financial-osint/blob/main/LICENSE)). [REUSE.toml](https://github.com/latentrace/financial-osint/blob/main/REUSE.toml) maps each path, and [NOTICE](https://github.com/latentrace/financial-osint/blob/main/NOTICE) lists third-party material. The icon is the mark, all rights reserved, under neither licence ([its terms](https://github.com/latentrace/financial-osint/blob/main/LICENSES/LicenseRef-LatentTrace-Mark.txt)). Data a source hands over keeps its own terms and is not in this repository.
+Copyright 2026 Latent Trace. The toolkit is free, open source and built on open records. Some sources charge or need a key; the catalogue says which. Apache-2.0 sections 7 and 8 and CC BY 4.0 section 5 give the work as is, with no warranty and limited liability. Documents, the catalogue and the pattern library are licensed under Creative Commons Attribution 4.0 International ([LICENSE-docs](https://github.com/latentrace/financial-osint/blob/main/LICENSE-docs)). Everything else, code and skills included, is licensed under the Apache License, Version 2.0 ([LICENSE](https://github.com/latentrace/financial-osint/blob/main/LICENSE)). [REUSE.toml](https://github.com/latentrace/financial-osint/blob/main/REUSE.toml) maps each path, and [NOTICE](https://github.com/latentrace/financial-osint/blob/main/NOTICE) lists third-party material. The icon is the mark, all rights reserved, under neither licence ([its terms](https://github.com/latentrace/financial-osint/blob/main/LICENSES/LicenseRef-LatentTrace-Mark.txt)). Data a source hands over keeps its own terms and is not in this repository. Releases are archived on Zenodo (DOI: 10.5281/zenodo.25301514); use GitHub's Cite this repository menu or CITATION.cff to cite a release.
 
 ## Acknowledgements
 

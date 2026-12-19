@@ -231,9 +231,10 @@ def test_the_word_targets_hold():
     It was raised to 405 on 2026-12-15 for the Open Contracting Data Standard and followthemoney-ocds, whose codes and
     mapping the contract crosswalk uses, which brought that section to 404 words. The cap for the rest was raised
     from 1,100 to 1,160 on 2026-12-16 for the web capture's line in What leaves your computer, which brought those
-    sections to 1,156 words."""
+    sections to 1,156 words, and to 1,175 on 2026-12-19 for the maintainer's sentence on the Zenodo archive in
+    Licences (#35), which brought them to 1,175."""
     assert len(README.split("\n## What leaves your computer\n")[0].split()) <= 1550
-    assert sum(len(section(h).split()) for h in ORDER[2:] if h not in ("## Security", "## Acknowledgements")) <= 1160
+    assert sum(len(section(h).split()) for h in ORDER[2:] if h not in ("## Security", "## Acknowledgements")) <= 1175
     assert len(section("## Acknowledgements").split()) <= 405
 
 
