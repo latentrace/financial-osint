@@ -7,9 +7,9 @@
 
 **Connect the record.**
 
-The Latent Trace toolkit gives journalists, nonprofits and independent researchers free, open-source tools for public accountability work. Use AI to find public records, follow the money, test hypotheses and link your findings to primary evidence.
+The Latent Trace toolkit gives journalists, nonprofits, and independent researchers free, open source tools for public accountability work. Use AI to find public records, follow the money, test hypotheses, and link your findings to primary evidence.
 
-Use the AI assistant you already know: ChatGPT, Codex, Claude, Claude Code, Google Antigravity (Gemini) or another compatible assistant. Ask questions in plain English. You don't need to write code.
+Use the AI assistant you already know: ChatGPT, Codex, Claude, Claude Code, Google Antigravity (Gemini), or another compatible assistant. Ask questions in plain English. You don't need to write code.
 
 New to GitHub? Start with the [plain-English guide](https://latentrace.org/toolkit/doc). You can browse the toolkit without an account or installing anything.
 
@@ -17,7 +17,7 @@ New to GitHub? Start with the [plain-English guide](https://latentrace.org/toolk
 
 Latent Trace is an independent nonprofit research and civic-education organization. [Learn more](https://latentrace.org/toolkit/).
 
-We build on [FollowTheMoney](https://followthemoney.tech/), an open data standard that OCCRP and OpenSanctions developed. It gives investigators a common way to describe people, companies and their relationships across sources.
+We build on [FollowTheMoney](https://followthemoney.tech/), an open data standard that OCCRP and OpenSanctions developed. It gives investigators a common way to describe people, companies, and their relationships across sources.
 
 [FollowTheMoney project](https://followthemoney.tech/community/projects/)
 
@@ -55,19 +55,19 @@ The [skills and hooks guide](docs/skills.md) describes each skill, which assista
 
 Use the assistant that fits your work. The toolkit is free. Some AI services and data sources charge separately.
 
-**Just getting started?** Add the toolkit to a ChatGPT or Claude project to try four of the skills without installing software. If you need to work with files and run programs, use Codex, Claude Code, Antigravity or another coding assistant. You can still give it instructions in plain English.
+**Just getting started?** Add the toolkit to a ChatGPT or Claude project to try four of the skills without installing software. If you need to work with files and run programs, use Codex, Claude Code, Antigravity, or another coding assistant. You can still give it instructions in plain English.
 
 | If you use | Setup | What you get |
 |---|---|---|
-| **ChatGPT or Claude** | [Add the toolkit to a project](docs/project.md) | Four skills for finding public records, checking drafts for legal risks, planning research tasks and editing prose. No installation or terminal required. |
-| **OpenAI Codex** | [Install the plugin](docs/codex.md) | 16 research skills, the source catalogue and method documents. |
+| **ChatGPT or Claude** | [Add the toolkit to a project](docs/project.md) | Four skills for finding public records, checking drafts for legal risks, planning research tasks, and editing prose. No installation or terminal required. |
+| **OpenAI Codex** | [Install the plugin](docs/codex.md) | 16 research skills, the source catalogue, and method documents. |
 | **Anthropic Claude Code** | [Install the plugin](docs/plugin.md) or use the desktop steps below | 16 research skills, the catalogue and method documents. Claude Code also runs local guardrail hooks when Python is available. |
-| **Google Antigravity (Gemini)** | [Install the plugin or open a workspace](docs/antigravity.md) | Research skills, the catalogue and method documents. A workspace also loads the project rules. |
+| **Google Antigravity (Gemini)** | [Install the plugin or open a workspace](docs/antigravity.md) | Research skills, the catalogue, and method documents. A workspace also loads the project rules. |
 | **VS Code, Cursor, Claude Desktop or another compatible MCP client** | [Connect the catalogue server](docs/catalogue_server.md) | Search the source catalogue directly from your assistant. |
-| **Just the source catalogue (`skills.sh`)** | `npx skills add latentrace/follow-the-money` ([repo](https://github.com/latentrace/follow-the-money), [skills.sh](https://www.skills.sh/latentrace/follow-the-money/find-public-records)) | One standalone skill (`find-public-records`) with the reviewed catalogue. It contains no records, fetches nothing and runs no toolkit hooks or drivers. |
-| **Another AI coding assistant** | [Open a local copy of the toolkit](#clone-the-repository) | Use [AGENTS.md](https://github.com/latentrace/financial-osint/blob/main/AGENTS.md) to introduce your assistant to the toolkit's files, skills and methods. Automatic skill loading depends on the assistant. |
+| **Just the source catalogue (`skills.sh`)** | `npx skills add latentrace/follow-the-money` ([repo](https://github.com/latentrace/follow-the-money), [skills.sh](https://www.skills.sh/latentrace/follow-the-money/find-public-records)) | One standalone skill (`find-public-records`) with the reviewed catalogue. It contains no records, fetches nothing, and runs no toolkit hooks or drivers. |
+| **Another AI coding assistant** | [Open a local copy of the toolkit](#clone-the-repository) | Use [AGENTS.md](https://github.com/latentrace/financial-osint/blob/main/AGENTS.md) to introduce your assistant to the toolkit's files, skills, and methods. Automatic skill loading depends on the assistant. |
 
-Only Claude Code runs the toolkit's own hooks for blocking commands and checking claims about commits. Other assistants do not run these hooks. The platform guides explain what we tested, what each assistant supports and what you need to install separately.
+Only Claude Code runs the toolkit's own hooks for blocking commands and checking claims about commits. Other assistants do not run these hooks. The platform guides explain what we tested, what each assistant supports, and what you need to install separately.
 
 Before you install a specific version, check that it is available on the [releases page](https://github.com/latentrace/financial-osint/releases). If it isn't, use a local copy of the repository when the setup guide supports it.
 
@@ -120,7 +120,7 @@ Allow about 20 minutes. You need a Windows or Mac computer and a Claude plan tha
 
 </details>
 
-Need help? Email [info@latentrace.org](mailto:info@latentrace.org). Tell us which assistant you use, what you asked and what happened. Leave out confidential information.
+Need help? Email [info@latentrace.org](mailto:info@latentrace.org). Tell us which assistant you use, what you asked, and what happened. Leave out confidential information.
 
 ## What leaves your computer
 
@@ -137,7 +137,7 @@ Which information leaves your computer depends on how you use the toolkit.
 
 ## For technical readers
 
-This repository contains the research methods, data schemas, source catalogue, hypothesis library, agent skills, guardrails and Python package behind Latent Trace's knowledge graph. Choose the installation that fits what you need. Unless a guide says otherwise, the commands are for Windows and macOS. We have not tested Linux. See each guide for its testing limits.
+This repository contains the research methods, data schemas, source catalogue, hypothesis library, agent skills, guardrails, and Python package behind Latent Trace's knowledge graph. Choose the installation that fits what you need. Unless a guide says otherwise, the commands are for Windows and macOS. We have not tested Linux. See each guide for its testing limits.
 
 ### Plugins
 
@@ -248,7 +248,7 @@ See [the plugin guide](docs/plugin.md) for exact rules and `LT_HOOKS_OFF`.
 
 ## Security
 
-Security reviews on November 7, November 13-16 and December 4, 2026, examined what runs on your machine and how the toolkit is built and distributed. These reviews took place before the first public release. [The security review](docs/Security_Review.md) documents the scope, method and checks we ran on a release candidate.
+Security reviews on November 7, November 13-16 and December 4, 2026, examined what runs on a local machine and how the toolkit is built and distributed. These reviews took place before the first public release. [The security review](docs/Security_Review.md) documents the scope, method and checks we ran on a release candidate.
 
 Verify the wheel with `gh attestation verify <wheel> --repo latentrace/financial-osint`. Use the same check for either wheel or either release ZIP, including copies from Zenodo. If verification fails, do not treat the file as a Latent Trace release.
 
@@ -259,7 +259,7 @@ Follow these precautions. [The precautions guide](docs/precautions.md) explains 
 - Install a specific version from this repository's release page. The full toolkit is not on PyPI. Latent Trace publishes only `latentrace-financial-osint-mcp` there, which contains the catalogue server alone.
 - Before you update, read the release notes on hooks and settings. If a release changes what runs at session start, on each command or when a session stops, its notes list the changed files.
 - Keep keys out of the repository and your conversations. Store them in a secrets vault such as Bitwarden Secrets Manager. Set a spending limit for each provider key and rotate it when a tool you use reports a breach.
-- Stop if your assistant proposes to install or run something it found in a web page, record, issue or pull request. The injection gate checks for these attacks one command at a time. It can miss commands that use patterns it does not recognize.
+- Stop if your assistant proposes to install or run something it found in a web page, record, issue, or pull request. The injection gate checks for these attacks one command at a time. It can miss commands that use patterns it does not recognize.
 - Sources see your queries. Someone monitoring access to their own records or a service logging lookups can learn who is searching.
 - Watch this repository's security advisories, and report a vulnerability privately, as SECURITY.md says.
 
@@ -279,16 +279,16 @@ We archive releases on Zenodo (DOI: 10.5281/zenodo.25301514). To cite a release,
 
 These people and projects informed the toolkit. They appear in the order of our [Method](https://latentrace.org/operating-model), from intake to handoff.
 
-- [FollowTheMoney](https://followthemoney.tech/), developed by OCCRP and OpenSanctions, is the basis of our investigative ontology and graph exports. Latent Trace is listed among the [projects using FollowTheMoney](https://followthemoney.tech/community/projects/).
+- [FollowTheMoney](https://followthemoney.tech/), developed by OCCRP and OpenSanctions, is the basis of our investigative ontology and graph exports. Latent Trace is listed among their [FollowTheMoney community projects](https://followthemoney.tech/community/projects/).
 - The Open Contracting Partnership's [Open Contracting Data Standard](https://standard.open-contracting.org/) supplies the procurement codes and field names in the toolkit's contract crosswalk. OCCRP's [followthemoney-ocds](https://github.com/alephdata/followthemoney-ocds) showed how they map to FollowTheMoney.
 - NVIDIA's [auto-ontology](https://github.com/NVIDIA/auto-ontology) informed how we define relationships in an investigation brief before research begins. It also informed four checks on the toolkit's answers.
 - Ulysses Pascal of UCLA's Large Language Lab developed [muck](https://github.com/upascal/muck). Its [hypothesis playbooks](https://docs.google.com/presentation/d/10Zv7EfsNfFC89LDAxtigwZ20YchEDYQV/edit?slide=id.p8#slide=id.p8) provided the starting point for the toolkit's library of hypotheses to test.
 - Asset recovery case studies from the [Basel Institute on Governance](https://baselgovernance.org/) and Andrew Dornbierer's *Illicit Enrichment* informed five new patterns and helped us extend five existing ones.
 - OpenSanctions' [zavod](https://zavod.opensanctions.org/) turns public sources into FollowTheMoney data. It informed our rules for adding data from public research to the graph.
 - Sannuta Raghu at the Reuters Institute for the Study of Journalism developed [News Atom](https://newsatom.xyz/) as a research prototype. The toolkit's claim ledger uses News Atom Lite and adds a field that links each claim to the relevant passage in the original record.
-- morluto's [Reverse Engineer Anything](https://github.com/morluto/rea) (REA) informed the toolkit's reverse-engineering skill. Researchers use it to examine apps, portal APIs, captures, databases and binaries.
+- morluto's [Reverse Engineer Anything](https://github.com/morluto/rea) (REA) informed the toolkit's reverse-engineering skill. Researchers use it to examine apps, portal APIs, captures, databases, and binaries.
 - Kleio Kalamaridi, Catherine Sotirakou and Constantinos Mourlas published [Following the Money in Crypto Markets](https://github.com/0xkleio/following-the-money). Their reproducible blockchain-forensics workflow for journalists builds on ICIJ's [Coin Laundry](https://www.icij.org/investigations/coin-laundry/). We used their methods to develop the toolkit's crypto wallet checks.
-- Computational journalist [Matt Stiles](https://github.com/stiles) published [flight-tracer](https://github.com/stiles/flight-tracer), [ezesri](https://github.com/stiles/ezesri) and the gate that keeps [laspeedcameras.com](https://laspeedcameras.com/) current. We used these as references for the toolkit's flight-track checks, Esri driver and publish gate.
+- Computational journalist [Matt Stiles](https://github.com/stiles) published [flight-tracer](https://github.com/stiles/flight-tracer), [ezesri](https://github.com/stiles/ezesri) and the gate that keeps [laspeedcameras.com](https://laspeedcameras.com/) current. We used these as references for the toolkit's flight-track checks, Esri driver, and publish gate.
 - Matt Shumer's [Gauntlet Loop](https://somethingbig.ai/gauntlet-loop) separates building from grading the work. We checked the toolkit's review loops against it.
 - [Data2Story](https://arxiv.org/abs/2606.11176), by Lin, El, Shi, Lu, Torr and Zou, informed the toolkit's checks on figures and identifiers.
 - In [Why is AI-generated language so hard to understand?](https://arxiv.org/abs/2610.29162), Clark, Martin and Mahowald examine linguistic features that make prose harder to read. Their work informed the writing skill's rules for dense sentences.
