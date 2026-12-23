@@ -20,9 +20,10 @@ CREDITS = [("FollowTheMoney", "https://followthemoney.tech/", ("OCCRP", "OpenSan
            ("Open Contracting Data Standard", "https://standard.open-contracting.org/",
             ("Open Contracting Partnership", "OCCRP", "https://github.com/alephdata/followthemoney-ocds")),
            ("auto-ontology", "https://github.com/NVIDIA/auto-ontology", ("NVIDIA",)),
-           ("muck", "https://github.com/upascal/muck", ("Ulysses Pascal", "hypothesis playbooks", "pattern library")),
+           ("muck", "https://github.com/upascal/muck",
+            ("Ulysses Pascal", "hypothesis playbooks", "library of hypotheses")),
            ("Basel Institute on Governance", "https://baselgovernance.org/",
-            ("Andrew Dornbierer", "Illicit Enrichment", "pattern library")),
+            ("Andrew Dornbierer", "Illicit Enrichment", "five new patterns")),
            ("zavod", "https://zavod.opensanctions.org/", ("OpenSanctions",)),
            ("News Atom", "https://newsatom.xyz/", ("Sannuta Raghu", "Reuters Institute for the Study of Journalism")),
            ("Reverse Engineer Anything", "https://github.com/morluto/rea",
@@ -31,9 +32,10 @@ CREDITS = [("FollowTheMoney", "https://followthemoney.tech/", ("OCCRP", "OpenSan
             ("Kleio Kalamaridi", "Catherine Sotirakou", "Constantinos Mourlas", "Coin Laundry")),
            ("Matt Stiles", "https://github.com/stiles", ("flight-tracer", "ezesri", "laspeedcameras.com")),
            ("Gauntlet Loop", "https://somethingbig.ai/gauntlet-loop", ("Matt Shumer",)),
-           ("Data2Story", "https://arxiv.org/abs/2606.11176", ("Lin, El, Shi, Lu, Torr and Zou", "identifier checks")),
+           ("Data2Story", "https://arxiv.org/abs/2606.11176",
+            ("Lin, El, Shi, Lu, Torr and Zou", "checks on figures and identifiers")),
            ("Why is AI-generated language so hard to understand?", "https://arxiv.org/abs/2610.29162",
-            ("Clark, Martin and Mahowald", "dense-sentence rules")),
+            ("Clark, Martin and Mahowald", "rules for dense sentences")),
            ("God's Eye View", "https://github.com/bilawalsidhu/gods-eye-view", ("Bilawal Sidhu",))]
 # Claude Code for Everyone left the Acknowledgements on 2026-12-04 (the maintainer's edit); the desktop route still
 # names the course and its author, and test_the_course_comes_before_the_toolkit_and_is_said_to_be_someone_elses holds it.
@@ -67,7 +69,7 @@ def desktop():
 
 def test_no_status_comment_or_pending_line_is_left():
     assert "<!--" not in README
-    assert "pending" not in README.lower()
+    assert not re.search(r"\bpending\b", README, re.I)
 
 
 def test_the_sections_come_in_the_fixed_order():
@@ -78,7 +80,7 @@ def test_the_first_paragraph_says_what_and_for_whom():
     # The maintainer cut the tagline to its middle sentence (2026-12-07, "Update README.md", #9).
     tagline = paragraphs()[0]
     assert tagline == "**Connect the record.**", tagline
-    for word in ("journalists", "nonprofits", "public records", "plain English", "no coding experience"):
+    for word in ("journalists", "nonprofits", "public records", "plain English", "don't need to write code"):
         assert word in intro(), word
 
 
@@ -98,7 +100,7 @@ def test_the_top_of_the_page_offers_the_start_and_the_way_past_it():
 
 
 def test_a_reader_who_has_never_used_github_is_told_what_this_page_is():
-    for words in ("New to GitHub?", "installs nothing", "don't need an account"):
+    for words in ("New to GitHub?", "without an account or installing anything"):
         assert words in intro(), words
 
 
@@ -163,7 +165,7 @@ def test_the_first_question_has_a_known_answer():
 
 def test_the_page_says_what_leaves_the_computer():
     body = section("## What leaves your computer")
-    for words in ("sends nothing to Latent Trace", "opens no network connection", "driver", "does not control"):
+    for words in ("sends nothing to Latent Trace", "makes no network connections", "driver", "does not control"):
         assert words in body, words
 
 
@@ -174,17 +176,19 @@ def test_the_page_says_what_the_plugin_runs_sends_and_fetches():
     sentences = re.split(r"(?<=\.) ", line[len(bullet):])
     runs = [s for s in sentences if s.startswith("Claude Code runs ")]
     assert runs and all(h in runs[0] for h in ("three local hooks", "session notice", "injection gate",
-                                                "commit-claim guard", "Python", "open no connection"))
+                                                "commit-claim guard"))
+    assert sentences[sentences.index(runs[0]) + 1] == "These require Python and make no network connections."
     assert "The skills and documents send nothing on their own." in sentences
-    client = sentences[sentences.index("The skills and documents send nothing on their own.") + 1]
-    assert client.startswith("Your AI client sends your questions") and "does not control" in client
+    client = sentences.index("The skills and documents send nothing on their own.") + 1
+    assert sentences[client].startswith("Your AI client sends your questions")
+    assert sentences[client + 1] == "The toolkit does not control that model."
 
 
 def test_the_licences_name_the_mark_as_held_apart():
     """The mark is named as the plugin's icon and not by its file: Anthropic's directory refuses a README that names an
     image it lets through unread (UNREAD_ASSET_REFERENCED, 2026-12-14)."""
     licences = section("## Licences")
-    assert "icon" in licences and "all rights reserved" in licences
+    assert "reserves all rights to its icon" in licences and "Neither open licence covers it" in licences
     assert "LICENSES/LicenseRef-LatentTrace-Mark.txt" in licences
     assert "icon.png" not in README
 
@@ -204,8 +208,10 @@ def test_the_acknowledgements_credit_each_project_by_name_and_link():
 
 def test_the_position_on_sources_and_accuracy_is_stated():
     text = plain()
-    for words in ("free, open source and built on open records", "charge or need a key; the catalogue says which",
-                  "no claim about the accuracy", "Check the underlying sources before relying on any finding"):
+    for words in ("free, open source and built on open records",
+                  "catalogue identifies sources that charge for access or require a key",
+                  "no claims about accuracy beyond what our published audits cover",
+                  "Check the original records before relying on any finding"):
         assert words in text, words
 
 
@@ -215,14 +221,14 @@ def test_the_licences_no_warranty_terms_are_stated():
 
 
 def test_the_case_and_its_names_are_said_to_be_invented_here_and_on_the_case_page():
-    assert "people, organizations and events in the case are invented" in step(3)
+    assert "people, organizations and events in the case are fictional" in step(3)
     assert "Every name, number and event is invented." in (ROOT / "demo" / "CASE.md").read_text(encoding="utf-8")
 
 
 def test_the_word_targets_hold():
-    """1,550 words for what a first-time reader reads, and 1,160 for the rest but the Security section, which the
+    """1,550 words for what a first-time reader reads, and 1,200 for the rest but the Security section, which the
     security review added and holds to its own length in tests/test_security_docs.py, and the Acknowledgements, which
-    hold to 405 of their own so a credit never costs another section its words. The first two caps
+    hold to 415 of their own so a credit never costs another section its words. The first two caps
     were 950 and 1,000 until the maintainer's rewrite of 2026-12-03, which ran to 1,220 and 1,085; they were raised to
     1,250 and 1,100 from 2026-12-04. The first cap was raised to 1,300 on 2026-12-09 (#13) and to 1,550 after
     expanding What you can ask to six rows and adding the 16-skill summary table, which brought that section to
@@ -232,10 +238,13 @@ def test_the_word_targets_hold():
     mapping the contract crosswalk uses, which brought that section to 404 words. The cap for the rest was raised
     from 1,100 to 1,160 on 2026-12-16 for the web capture's line in What leaves your computer, which brought those
     sections to 1,156 words, and to 1,175 on 2026-12-19 for the maintainer's sentence on the Zenodo archive in
-    Licences (#35), which brought them to 1,175."""
+    Licences (#35), which brought them to 1,175. It was raised to 1,200 on 2026-12-23 for the maintainer's plain-English
+    rewrite, which splits long sentences and lists the licences one to a line, and brought them to 1,198. The same
+    rewrite writes each credit as a full sentence, so the Acknowledgements cap went from 405 to 415 that day, for a
+    section of 413 words."""
     assert len(README.split("\n## What leaves your computer\n")[0].split()) <= 1550
-    assert sum(len(section(h).split()) for h in ORDER[2:] if h not in ("## Security", "## Acknowledgements")) <= 1175
-    assert len(section("## Acknowledgements").split()) <= 405
+    assert sum(len(section(h).split()) for h in ORDER[2:] if h not in ("## Security", "## Acknowledgements")) <= 1200
+    assert len(section("## Acknowledgements").split()) <= 415
 
 
 def test_the_technical_part_names_each_route():
@@ -300,7 +309,7 @@ def test_the_clone_route_installs_before_it_reads_the_graph():
 
 
 def test_the_scale_down_note_is_there():
-    assert "One person working alone, with no approval key" in plain()
+    assert "You can work alone without setting up an approval key." in plain()
 
 
 def test_the_skills_guide_lists_every_shipped_skill_and_every_link_resolves():
