@@ -32,6 +32,9 @@ CREDITS = [("FollowTheMoney", "https://followthemoney.tech/", ("OCCRP", "OpenSan
             ("Kleio Kalamaridi", "Catherine Sotirakou", "Constantinos Mourlas", "Coin Laundry")),
            ("Matt Stiles", "https://github.com/stiles", ("flight-tracer", "ezesri", "laspeedcameras.com")),
            ("Gauntlet Loop", "https://somethingbig.ai/gauntlet-loop", ("Matt Shumer",)),
+           ("Elephant-Goldfish Model",
+            "https://opensource.googleblog.com/2026/10/introducing-elephant-goldfish-model-plugin.html",
+            ("Google's", "review loops")),
            ("Data2Story", "https://arxiv.org/abs/2606.11176",
             ("Lin, El, Shi, Lu, Torr and Zou", "checks on figures and identifiers")),
            ("Why is AI-generated language so hard to understand?", "https://arxiv.org/abs/2610.29162",
@@ -244,10 +247,11 @@ def test_the_word_targets_hold():
     rewrite, which splits long sentences and lists the licences one to a line, and brought them to 1,198. The same
     rewrite writes each credit as a full sentence, so the Acknowledgements cap went from 405 to 415 that day, for a
     section of 413 words. It was raised to 455 on 2026-12-24 for How LLMs Distort Our Written Language, which the
-    maintainer asked to credit, and which brought that section to 452 words."""
+    maintainer asked to credit, and which brought that section to 452 words, and to 490 the same day for the
+    Elephant-Goldfish Model, also at the maintainer's request, which brought it to 485."""
     assert len(README.split("\n## What leaves your computer\n")[0].split()) <= 1550
     assert sum(len(section(h).split()) for h in ORDER[2:] if h not in ("## Security", "## Acknowledgements")) <= 1200
-    assert len(section("## Acknowledgements").split()) <= 455
+    assert len(section("## Acknowledgements").split()) <= 490
 
 
 def test_the_technical_part_names_each_route():
