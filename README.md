@@ -292,6 +292,7 @@ These people and projects informed the toolkit. They appear in the order of our 
 - Matt Shumer's [Gauntlet Loop](https://somethingbig.ai/gauntlet-loop) separates building from grading the work. We checked the toolkit's review loops against it.
 - [Data2Story](https://arxiv.org/abs/2606.11176), by Lin, El, Shi, Lu, Torr and Zou, informed the toolkit's checks on figures and identifiers.
 - In [Why is AI-generated language so hard to understand?](https://arxiv.org/abs/2610.29162), Clark, Martin and Mahowald examine linguistic features that make prose harder to read. Their work informed the writing skill's rules for dense sentences.
+- In [How LLMs Distort Our Written Language](https://arxiv.org/abs/2603.18161), Abdulhai, White, Wan, Qureshi, Leibo, Kleiman-Weiner and Jaques find that models change a writer's meaning even when asked only to fix grammar. Their work informed the writing skill's rules for editing.
 - Bilawal Sidhu's [God's Eye View](https://github.com/bilawalsidhu/gods-eye-view), first released as ["open source Palantir"](https://www.youtube.com/watch?v=GRJaKcXZS94), puts live public data on a globe, including aircraft transponders and ship beacons. We used it as a reference for combining data pipelines and visual storytelling.
 
 ## Contributing

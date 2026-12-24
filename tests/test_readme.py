@@ -36,6 +36,8 @@ CREDITS = [("FollowTheMoney", "https://followthemoney.tech/", ("OCCRP", "OpenSan
             ("Lin, El, Shi, Lu, Torr and Zou", "checks on figures and identifiers")),
            ("Why is AI-generated language so hard to understand?", "https://arxiv.org/abs/2610.29162",
             ("Clark, Martin and Mahowald", "rules for dense sentences")),
+           ("How LLMs Distort Our Written Language", "https://arxiv.org/abs/2603.18161",
+            ("Abdulhai, White, Wan, Qureshi, Leibo, Kleiman-Weiner and Jaques", "rules for editing")),
            ("God's Eye View", "https://github.com/bilawalsidhu/gods-eye-view", ("Bilawal Sidhu",))]
 # Claude Code for Everyone left the Acknowledgements on 2026-12-04 (the maintainer's edit); the desktop route still
 # names the course and its author, and test_the_course_comes_before_the_toolkit_and_is_said_to_be_someone_elses holds it.
@@ -241,10 +243,11 @@ def test_the_word_targets_hold():
     Licences (#35), which brought them to 1,175. It was raised to 1,200 on 2026-12-23 for the maintainer's plain-English
     rewrite, which splits long sentences and lists the licences one to a line, and brought them to 1,198. The same
     rewrite writes each credit as a full sentence, so the Acknowledgements cap went from 405 to 415 that day, for a
-    section of 413 words."""
+    section of 413 words. It was raised to 455 on 2026-12-24 for How LLMs Distort Our Written Language, which the
+    maintainer asked to credit, and which brought that section to 452 words."""
     assert len(README.split("\n## What leaves your computer\n")[0].split()) <= 1550
     assert sum(len(section(h).split()) for h in ORDER[2:] if h not in ("## Security", "## Acknowledgements")) <= 1200
-    assert len(section("## Acknowledgements").split()) <= 415
+    assert len(section("## Acknowledgements").split()) <= 455
 
 
 def test_the_technical_part_names_each_route():
