@@ -1,9 +1,9 @@
 # What the render and media tools read: a report builder, a PDF reader and an image library, all permissively licensed.
-reportlab==5.1.2
+reportlab==5.1.3
 # pypdf 6.21.2: Dependabot alerts #11 to #15, four loop or memory issues on a crafted PDF and unvalidated JPEG loading, all fixed by 6.21.1.
 # pypdf 6.21.4: seven high advisories on 6.21.2, each a crafted PDF that loops, exhausts
 # memory or misreads a stream, all fixed by 6.21.4.
-pypdf==7.2.0
+pypdf==7.4.1
 # Pillow came in unpinned as reportlab's dependency, and tools/media_meta.py imports it to read
 # untrusted images, so it is pinned here where Dependabot watches it. 13.0.0 is the release the keyboard suite runs on.
 pillow==13.0.0
