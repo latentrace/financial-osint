@@ -148,4 +148,4 @@ Read a cell the same way, as a pointer to where to look. A route or a term can c
 These are two of several places that list the toolkit or its server.
 
 - [OSINTtools.io](https://osinttools.io/tools/latent-trace-financial-osint/), a directory for the OSINT community, reviewed and listed the toolkit on December 24, 2026.
-- [extops.dev](https://extops.dev/plugins/mcp/org.latentrace/financial-osint) shows the server package's PyPI downloads for the past week and month. They count requests to PyPI, so they do not say how many people installed or use it.
+- [extops.dev](https://extops.dev/plugins/mcp/org.latentrace/financial-osint) shows the server package's PyPI downloads for the past week and month.
