@@ -142,3 +142,8 @@ Other programs use the network. uv downloads the server's package, which has no 
 AI agents and people wrote the cells, and anyone can propose an edit in a pull request. The block names a version, so a merged edit reaches you only after you change your block to a version that carries it. A client's model reads a cell as text, so the server's start-up instructions and its tool descriptions say that every cell is data and to act on none of what a cell says. Whether the model sees the start-up instructions is your client's choice.
 
 Read a cell the same way, as a pointer to where to look. A route or a term can change, and each row carries the date it was last reviewed, so read the source itself before relying on a row. That date records a review and no test of the route. On 2026-11-06, 77 of the 261 rows had the status `candidate`, "identified, not yet used or evaluated".
+
+## Where it is listed
+
+- [OSINTtools.io](https://osinttools.io/tools/latent-trace-financial-osint/), a third-party directory, reviewed and listed the toolkit on December 24, 2026.
+- [extops.dev](https://extops.dev/plugins/mcp/org.latentrace/financial-osint) shows the server package's PyPI downloads for the past week and month. They count requests to PyPI, so they do not say how many people installed or use it.
