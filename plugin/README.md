@@ -19,7 +19,7 @@ Latent Trace is an independent nonprofit research and civic-education organizati
 
 We build on [FollowTheMoney](https://followthemoney.tech/), an open data standard that OCCRP and OpenSanctions developed. It gives investigators a common way to describe people, companies, and their relationships across sources.
 
-[FollowTheMoney project](https://followthemoney.tech/community/projects/) · [Reviewed and listed by OSINTtools.io, December 24, 2026](https://osinttools.io/tools/latent-trace-financial-osint/)
+[FollowTheMoney project](https://followthemoney.tech/community/projects/) · [Reviewed and listed by OSINTtools.io, December 24, 2026](https://osinttools.io/tools/latent-trace-financial-osint/) · [GitHub MCP Registry](https://github.com/mcp/org.latentrace/financial-osint)
 
 ## What you can ask
 
