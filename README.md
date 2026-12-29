@@ -19,7 +19,7 @@ Latent Trace is an independent nonprofit research and civic-education organizati
 
 We build on [FollowTheMoney](https://followthemoney.tech/), an open data standard that OCCRP and OpenSanctions developed. It gives investigators a common way to describe people, companies, and their relationships across sources.
 
-[FollowTheMoney project](https://followthemoney.tech/community/projects/)
+[FollowTheMoney project](https://followthemoney.tech/community/projects/) · [Reviewed and listed by OSINTtools.io, December 24, 2026](https://osinttools.io/tools/latent-trace-financial-osint/) · [GitHub MCP Registry](https://github.com/mcp/org.latentrace/financial-osint)
 
 ## What you can ask
 
@@ -184,7 +184,7 @@ Run `lt source list` to see which drivers are available. The `lt run` command pa
 
 ### Catalogue server (MCP)
 
-Connect the catalogue server to Codex, Claude Code, Claude Desktop, VS Code, Cursor or any client that can start a local Model Context Protocol (MCP) server. Install uv as above. Add the configuration for your client from the [catalogue server guide](docs/catalogue_server.md), then restart the client. The server searches the catalogue only. It does not fetch the underlying records.
+Connect the catalogue server to Codex, Claude Code, Claude Desktop, VS Code, Cursor or any client that can start a local Model Context Protocol (MCP) server. Install uv as above. Add the configuration for your client from the [catalogue server guide](docs/catalogue_server.md), then restart the client. The server searches the catalogue only. It does not fetch the underlying records. [PyPI downloads](https://extops.dev/plugins/mcp/org.latentrace/financial-osint).
 
 ### Clone the repository
 
