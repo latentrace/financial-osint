@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import re
 import sys
+import unicodedata
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -439,10 +440,12 @@ class Grade:
 def printing_tie(printings, name, number):
     """The tie for `number` on `name` from every printing in the corpus read, or None when the
     number is never printed beside the name. `printings` is an iterable of (name, number,
-    record); one record counts once however often it prints the pair."""
+    record); one record counts once however often it prints the pair. A number printed in
+    another script's digits is the same number."""
     own, other = set(), {}
+    number = ascii_form(number)
     for n, num, rec in printings:
-        if num != number:
+        if ascii_form(num) != number:
             continue
         if n == name:
             own.add(rec)
@@ -552,6 +555,28 @@ _LEGAL_FORM_WORDS = {
 }
 _GLEIF_CATEGORIES = {"FUND", "GENERAL", "BRANCH", "SOLE_PROPRIETOR"}
 _ISO_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+# The years an ISO-shaped date is read as Gregorian in. A Solar or lunar Hijri year of living memory
+# is in the 1300s or 1400s and a Buddhist Era year in the 2400s or 2500s, so a date outside this range
+# is a day in another calendar. The ceiling sits above 2100 because a hundred-year bond matures there.
+_GREGORIAN_YEARS = range(1700, 2200)
+
+
+def ascii_form(s):
+    """A number or a date as ASCII prints it: full-width characters and any script's decimal digits
+    to ASCII, direction marks and other format characters dropped, everything else as it is. Python's
+    \\d and \\D count a Persian or a full-width digit as a digit, so a value has to pass here before it
+    is stripped or compared."""
+    out = []
+    for c in s or "":
+        if c.isascii():
+            out.append(c)
+        elif unicodedata.category(c) == "Nd":
+            out.append(str(unicodedata.decimal(c)))
+        elif 0xFF01 <= ord(c) <= 0xFF5E:
+            out.append(chr(ord(c) - 0xFEE0))
+        elif unicodedata.category(c) != "Cf":
+            out.append(c)
+    return "".join(out)
 
 
 def _digits(s):
@@ -564,8 +589,10 @@ def _digits(s):
 # stripped that way would compare as whole: two people sharing the printed digits would grade same at
 # decisive, and a number against its own masked print distinct. A masked value is never compared here; it is
 # flagged and read by hand at the digits printed (the registry kit's "same on printed digits").
-_MASK_ANY = re.compile("[*•●…]")
-_MASK_X = re.compile(r"[xX]{2,}")
+# Chinese, Japanese and Korean pages also mask with a multiplication sign or a white circle, and
+# Russian ones with the Cyrillic letter that looks like X (2026-12-29).
+_MASK_ANY = re.compile("[*•●○…×]")
+_MASK_X = re.compile("[xXхХ]{2,}")
 _DIGIT_ANCHORS = ("cik", "tax", "inn", "ogrn", "idnumber", "npi", "ssn", "irs")
 
 
@@ -574,13 +601,21 @@ def masked(a, value):
     only as a run, and only in a digit-type number (an LEI or a Spanish NIE uses the letter)."""
     if a.kind != "identifier":
         return False
-    v = value or ""
+    v = ascii_form(value)
     return bool(_MASK_ANY.search(v)) or (a.key in _DIGIT_ANCHORS and bool(_MASK_X.search(v)))
+
+
+def other_calendar(a, value):
+    """Is this an ISO-shaped date whose year no Gregorian date here would carry? 1360-01-01 in the
+    Solar Hijri calendar is 1981-03-21, so the two are one day and never evidence of two people. The
+    value is flagged and read by hand; this check converts nothing."""
+    v = ascii_form(value).strip()
+    return a.kind == "date" and bool(_ISO_DATE.match(v)) and int(v[:4]) not in _GREGORIAN_YEARS
 
 
 def _norm_value(a, scheme, value):
     """The comparable form of one value, or None when it cannot be compared."""
-    v = (value or "").strip()
+    v = (ascii_form(value) if a.kind in ("identifier", "date") else value or "").strip()
     if not v:
         return None
     k, kind = a.key, a.kind
@@ -722,7 +757,7 @@ def normalize(obs, family):
     if r is None:
         return None
     a, scheme = r
-    if masked(a, obs.value):
+    if masked(a, obs.value) or other_calendar(a, obs.value):
         return None
     v = _norm_value(a, scheme, obs.value)
     if v is None:
@@ -973,6 +1008,9 @@ def _collect(obs_list, family, flags):
             continue
         if masked(a, o.value):
             flags.append("masked:" + a.key)
+            continue
+        if other_calendar(a, o.value):
+            flags.append("calendar:" + a.key)
             continue
         v = _norm_value(a, scheme, o.value)
         if v is None:

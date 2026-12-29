@@ -3,6 +3,8 @@ ones: a German register number without its court, a masked or partial national I
 already grades a scheme it does not know as no anchor; a value printed with a mask is the case it
 compared as whole, because the digit-type anchors strip every non-digit before comparing. The
 values below are fictional, in a fictional scheme with no check digit. the frozen-fixture rule: no canon."""
+import pytest
+
 from wt.graph import anchor_taxonomy as at
 
 
@@ -46,3 +48,16 @@ def test_letters_a_scheme_uses_are_not_read_as_a_mask():
     assert at.normalize(lei, "LegalEntity") is not None
     # a Spanish foreigner's number opens with one X
     assert at.id_key("Person", "idNumber", "ZZ", "X1234567L") is not None
+
+
+# A mask printed in another script's form. Each value below graded two people the same at decisive
+# before 2026-12-29, because the check knew only the ASCII star, the bullets, the ellipsis and the
+# Latin X.
+@pytest.mark.parametrize("masked", ["19631\uff0a\uff0a\uff0a\uff0a\uff0a", "19631\u00d7\u00d7\u00d7\u00d7\u00d7",
+                                    "19631\u25cb\u25cb\u25cb\u25cb\u25cb", "19631\uff38\uff38\uff38\uff38\uff38",
+                                    "19631\u0425\u0425\u0425\u0425\u0425"],
+                         ids=["full-width star", "multiplication sign", "white circle", "full-width X", "Cyrillic Ha"])
+def test_a_mask_in_another_scripts_form_is_still_a_mask(masked):
+    g = at.grade([_id(masked)], [_id(masked)], family="Person")
+    assert g.direction == at.NONE and "masked:idnumber" in g.flags
+    assert at.id_key("Person", "idNumber", "ZZ", masked) is None

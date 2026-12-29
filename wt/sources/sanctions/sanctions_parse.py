@@ -10,7 +10,8 @@ to make visible rather than to resolve.
 import csv
 import io
 
-from wt.sources._base.names import core_token_sets, core_tokens, norm_key, norm_keys
+from wt.sources._base.names import (core_token_sets, core_tokens, norm_key, norm_keys,
+                                    screen_joined_keys)
 from wt.sources._base.rawcache import SchemaMismatch
 
 NULL = "-0-"
@@ -138,11 +139,14 @@ def _entry_key(e):
 def screen(names, index, min_tokens=2):
     """Screen a list of (label, name) pairs against an index. Each result row names the match
     class: ``exact`` (normalized name equals a primary name), ``alias`` (equals an alternate
-    name), ``tokens`` (the query's core tokens are a subset of an entry's, at least
+    name), ``joined`` (the letters of a name or alias with other word breaks, Ali Reza for
+    Alireza), ``tokens`` (the query's core tokens are a subset of an entry's, at least
     ``min_tokens`` of them), or ``none``. Every non-empty class is a lead for review; a
     ``none`` is bounded by the list's own as-of date, not a clearance."""
-    # token index built once per call
-    tokens = []
+    names = list(names)
+    wanted = frozenset().union(*(screen_joined_keys(name) for _, name in names))
+    # token and joined indexes built once per call
+    tokens, joined = [], {}
     seen_keys = set()
     for entries in index.values():
         for e in entries:
@@ -153,6 +157,9 @@ def screen(names, index, min_tokens=2):
             toks = frozenset().union(*core_token_sets(e["name"]), *(
                 t for a in e["aliases"] for t in core_token_sets(a["name"])))
             tokens.append((toks, e))
+            for n in [e["name"]] + [a["name"] for a in e["aliases"]]:
+                for k in screen_joined_keys(n) & wanted:
+                    joined.setdefault(k, []).append(e)
     rows = []
     for label, name in names:
         # Query on every reading of the name (one key for an ASCII name, as before); an
@@ -165,7 +172,13 @@ def screen(names, index, min_tokens=2):
                 cls = "exact" if keys & norm_keys(e["name"]) else "alias"
                 hits.append((cls, e))
             seen |= {id(e) for e in batch}
-        if not hits:
+        exact = bool(hits)
+        for key in sorted(screen_joined_keys(name)):
+            for e in joined.get(key, []):
+                if id(e) not in seen:
+                    seen.add(id(e))
+                    hits.append(("joined", e))
+        if not exact:
             for q in core_token_sets(name):
                 if len(q) >= min_tokens:
                     for toks, e in tokens:

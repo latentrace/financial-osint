@@ -76,6 +76,13 @@ def test_classify_keeps_the_name_and_drops_a_substring_hit():
     assert ep.classify("Juniper Ridge Holdings LLC", ["JUNIPERS RIDGE HOLDINGS INC"]) is None
 
 
+def test_classify_keeps_a_name_whose_word_breaks_differ():
+    # LIKE '%FERN%' AND LIKE '%VALE%' returns FERNVALE, and the whole-word keys then dropped it
+    assert ep.classify("Fern Vale Shipping LLC", ["FERNVALE SHIPPING LLC"]) == "joined"
+    assert ep.classify("Fern Vale Shipping LLC", ["FERNVALE SHIPPING LLC", "FERN VALE SHIPPING LLC"]) == "exact"
+    assert ep.classify("Fern Vale Shipping LLC", ["FERNVALE SHIPPING OF OHIO LLC"]) is None
+
+
 def test_the_draft_entry_suggests_fields_and_leaves_the_probe_to_a_person():
     draft = ep.suggest_entry(URL, ep.summarize(build.INFO))
     assert draft["owner_fields"] == ["OWNER_NAME1", "OWNER_NAME2"]

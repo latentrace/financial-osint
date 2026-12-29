@@ -14,7 +14,7 @@ no quote or wildcard from a name reaches the custodian's SQL.
 import re
 from datetime import datetime, timezone
 
-from wt.sources._base.names import core_tokens, norm_keys
+from wt.sources._base.names import core_tokens, norm_keys, screen_joined_keys
 from wt.sources._base.rawcache import SchemaMismatch
 
 LAYER_URL = re.compile(r"^https://[^/\s]+/[^\s?#]*/(?:FeatureServer|MapServer)/\d+$")
@@ -161,9 +161,10 @@ def owner_where(fields, tokens):
 
 
 def classify(name, owner_values):
-    """``exact`` when an owner value and the name share a normalized key, ``tokens`` when the name's
-    core tokens all sit in one owner value's, else None (a server substring hit that is not the name)."""
-    keys = set(norm_keys(name))
+    """``exact`` when an owner value and the name share a normalized key, ``joined`` when they have the
+    same letters with other word breaks, ``tokens`` when the name's core tokens all sit in one owner
+    value's, else None (a server substring hit that is not the name)."""
+    keys, joined = set(norm_keys(name)), screen_joined_keys(name)
     want = core_tokens(name)
     best = None
     for v in owner_values:
@@ -171,7 +172,9 @@ def classify(name, owner_values):
             continue
         if keys & set(norm_keys(v)):
             return "exact"
-        if want and want <= core_tokens(v):
+        if joined & screen_joined_keys(v):
+            best = "joined"
+        elif best is None and want and want <= core_tokens(v):
             best = "tokens"
     return best
 

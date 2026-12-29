@@ -70,7 +70,8 @@ def read_keys(path):
             if not (r.get("id_number") and rec):
                 raise SystemExit("refuse: key row without id_number and record: %r" % r.get("name"))
             # an empty name is an unattributed printing: it names no one and counts against every tie
-            row = ((r.get("name") or "").strip(), rec.strip(), r["id_number"].strip())
+            # a number printed in another script's digits is the same number, and canon holds it in ASCII
+            row = ((r.get("name") or "").strip(), rec.strip(), at.ascii_form(r["id_number"]).strip())
             if "tie" in r:
                 tie = (r["tie"] or "").strip()
                 if tie not in at.TIES or tie == at.CANON_COLUMN:

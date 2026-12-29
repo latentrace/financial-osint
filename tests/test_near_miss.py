@@ -574,3 +574,60 @@ def test_an_identifier_that_fails_its_check_digit_never_links(col, good, bad):
         f = _run(nodes, [{"cand_id": "C", "name": "Lanternfield Technologies",
                           "schema": "Organization", col: value}])["C"]
         assert (f.disposition == "LINK") == linked, (value, f)
+
+
+# ---------- the same letters with other word breaks (2026-12-29) ----------
+# The scan compares sets of words, so two spellings that split a name differently could share no
+# word and pass as CLEAR: Fern Vale against Fernvale, Ali Reza against Alireza, a pinyin given name
+# written as one word or two.
+
+def _one(cand, node, schema="Organization", cand_ids=None, **node_ids):
+    nodes = pd.DataFrame([_n("N1", node, schema=schema, **node_ids)], dtype=str)[NM_COLS]
+    return nm.check_candidates([dict(cand_ids or {}, cand_id="C", name=cand, schema=schema)], nodes)[0]
+
+
+@pytest.mark.parametrize("cand,node,schema", [
+    ("Fern Vale Group", "Fernvale Group", "Organization"),
+    ("FernVale, Inc.", "Fern Vale Inc", "Organization"),
+    ("De Vale", "DeVale", "Organization"),
+    ("\u00d6rnek Yap\u0131 San.", "Ornekyapi San", "Organization"),
+    ("Ali Reza Sample", "Alireza Sample", "Person"),
+    ("Sample Wei Guo", "SAMPLE WEIGUO", "Person"),
+    ("Weiguo Sample", "Sample Wei Guo", "Person"),
+    ("Marie De Vale", "Marie DeVale", "Person"),
+])
+def test_the_same_letters_with_other_word_breaks_are_held_in_both_directions(cand, node, schema):
+    for a, b in ((cand, node), (node, cand)):
+        f = _one(a, b, schema)
+        assert (f.disposition, f.near_id, f.basis) == ("HOLD", "N1", "joined_match"), (a, b)
+
+
+def test_a_name_the_parser_reads_as_numerals_still_meets_itself():
+    # Li and Mi are Roman numerals to the parser, and 482 is a number: no core word was left to compare
+    for name, schema in (("Li Mi", "Person"), ("482 LLC", "Organization")):
+        f = _one(name, name, schema)
+        assert (f.disposition, f.basis) == ("HOLD", "joined_match"), name
+
+
+def test_a_joined_match_says_what_else_differs():
+    f = _one("Fern Vale Fund II LP", "Fernvale Fund III LLC")
+    assert f.disposition == "HOLD"
+    assert f.basis == "joined_match,legalform_mismatch,sibling_numeral"
+
+
+def test_other_letters_stay_clear_and_an_exact_core_keeps_its_own_basis():
+    assert _one("Fern Vale Group", "Ferndale Group").disposition == "CLEAR"
+    assert _one("Fern Vale Group", "Fern Vale Group").basis == "core_match"
+    nodes = pd.DataFrame([_n("N1", "Fernvale", schema="Person")], dtype=str)[NM_COLS]
+    f = nm.check_candidates([{"cand_id": "C", "name": "Fern Vale", "schema": "Organization"}], nodes)[0]
+    assert f.disposition == "CLEAR"                # a person and a firm are never matched on a name
+
+
+def test_a_registry_number_in_other_digits_reaches_its_node():
+    wide = "".join(chr(ord(c) + 0xFEE0) for c in "1180301018771")
+    f = _one("Fern Vale", "Fern Vale", cand_ids={"registrationNumber": "JCN:" + wide},
+             registrationNumber="JCN:1180301018771")
+    assert f.disposition == "LINK"
+    f = _one("Quarry Hill", "Fern Vale", cand_ids={"registrationNumber": "JCN:" + wide},
+             registrationNumber="JCN:1180301018771")
+    assert f.disposition == "REVIEW" and f.basis.startswith("id_name_conflict")

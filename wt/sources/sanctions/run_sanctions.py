@@ -115,7 +115,7 @@ def screen_names(names, held, outdir, log=None):
                           "source": ""})
             if log is not None:
                 log.record(SOURCE, "%s: %s" % (",".join(held), name), n_results=0,
-                           note="no exact, alias or token match on the held lists")
+                           note="no exact, alias, joined or token match on the held lists")
     final.sort(key=lambda r: (r["label"], r["match"] == "none", r["list"], r["entry"]))
     _write_csv(outdir / "screen_results.csv", final, SCREEN_COLS)
     return final

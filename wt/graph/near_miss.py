@@ -45,6 +45,12 @@ a shared skeleton of four letters or more is a HOLD (`skeleton_match`), never
 more. With no neighbour such a name is REVIEW `script_lossy`, not CLEAR.
 Chinese, Japanese, Korean and the other scripts kept as written match only the
 same letters in the same script.
+
+Word breaks (2026-12-29). The scan compares sets of words, so two spellings that
+split a name differently could share no word: Fern Vale and Fernvale, Ali Reza and
+Alireza, a pinyin given name written as one word or two. A name is also compared by
+its letters with the breaks taken out (_joined_keys), and the same letters are a
+HOLD (`joined_match`), with the legal form or the numeral named when it differs.
 """
 from __future__ import annotations
 
@@ -128,6 +134,19 @@ def _reading_cores(name):
             if c and c not in out:
                 out.append(c)
     return out
+
+
+def _joined_keys(name):
+    """names.joined_keys over every reading of `name`: once over every word that is not a legal
+    form, so that De Vale meets DeVale and a name made of numerals has a key, and once over the
+    distinctive core, so that a leading "the" does not hide a match."""
+    s = fold.strip_native_forms(name or "")
+    keys = set()
+    for text in [s] + (fold.variants(s)[1:] if not s.isascii() else []):
+        toks, core = names.tokenize(text), parse(text)["core"]
+        keys |= names.joined_keys(t for t in toks if t not in FORM_TOKENS)
+        keys |= names.joined_keys(t for t in toks if t in core)
+    return frozenset(keys)
 
 
 def _acro_tokens(name):
@@ -300,6 +319,7 @@ class _NodeRec:
     scripts: frozenset = frozenset()          # scripts across the name and aliases
     skels: frozenset = frozenset()            # skeletons of every name and alias
     skels_lossy: frozenset = frozenset()      # skeletons of the Arabic or Hebrew ones
+    joined: frozenset = frozenset()           # letters of every name and alias, word breaks out
 
 
 def build_index(nodes):
@@ -334,7 +354,8 @@ def build_index(nodes):
                        acro=acro,
                        scripts=frozenset().union(*(fold.scripts(n) for n in all_names)),
                        skels=_skeletons(all_names),
-                       skels_lossy=_skeletons([n for n in all_names if fold.lossy(n)]))
+                       skels_lossy=_skeletons([n for n in all_names if fold.lossy(n)]),
+                       joined=frozenset().union(*(_joined_keys(n) for n in all_names)))
         recs[nid] = rec
         for c in rec.cores:
             for t in c:
@@ -355,8 +376,8 @@ def build_index(nodes):
 class Match:
     node_id: str
     node_name: str
-    kind: str        # id | id_conflict | id_corroboration | core_match
-    basis: str       #   | core_containment | acronym | core_near
+    kind: str        # id | id_conflict | id_corroboration | core_match | joined
+    basis: str       #   | core_containment | acronym | skeleton | core_near
 
 
 @dataclass
@@ -404,8 +425,17 @@ def build_skeleton_index(recs):
     return out
 
 
+def build_joined_index(recs):
+    """letters with the word breaks out -> node ids, over every name and alias."""
+    out = {}
+    for nid, rec in recs.items():
+        for k in rec.joined:
+            out.setdefault(k, set()).add(nid)
+    return out
+
+
 def check_candidate(cand, recs, token_index, id_index, acro_index, initials_index,
-                    skel_index=None):
+                    skel_index=None, joined_index=None):
     name = str(cand.get("name", "") or "").strip()
     cand_schema = _schema_key(cand.get("schema"))
     p = parse(name)
@@ -471,12 +501,23 @@ def check_candidate(cand, recs, token_index, id_index, acro_index, initials_inde
                 matches.append(Match(nid, rec.name, "core_near",
                                      "core_token_diff:1"))
 
+    # 2b. the same letters with other word breaks: a shared key where the sets of words differ.
+    if joined_index is None:
+        joined_index = build_joined_index(recs)
+    exact = {m.node_id for m in matches if m.kind == "core_match"}
+    for nid in sorted(set().union(*(joined_index.get(k, ()) for k in _joined_keys(name))) - exact):
+        rec = recs[nid]
+        if cand_schema and rec.schema and cand_schema != rec.schema:
+            continue
+        rr = [x for x in names.reject_rules(rec.parsed, p, role="asymmetric") if x != "core_token_diff"]
+        matches.append(Match(nid, rec.name, "joined", ",".join(["joined_match"] + rr)))
+
     # 3. acronym/initialism bridge (catches neighbours sharing no core token).
     # candidate-initialism substring <-> a node acronym token, and a candidate
     # acronym token <-> a node-initialism substring. Same-schema only; never
     # over a node already held as an exact/containment core match.
     strong = {m.node_id for m in matches
-              if m.kind in ("core_match", "core_containment")}
+              if m.kind in ("core_match", "joined", "core_containment")}
     acro_hits = set()
     for sub in _substrings(_initials(name, core)):
         acro_hits |= acro_index.get(sub, set())
@@ -526,6 +567,7 @@ def _decide(cand_id, name, is_cerb, matches, cross=frozenset(), mixed=(), unread
     core_match = sorted((m for m in matches if m.kind == "core_match"),
                         key=lambda m: 0 if m.basis == "core_match"
                         else m.basis.count(",") + 1)
+    joined = sorted((m for m in matches if m.kind == "joined"), key=lambda m: m.basis.count(","))
     core_cont = [m for m in matches if m.kind == "core_containment"]
     acro = [m for m in matches if m.kind == "acronym"]
     skel = [m for m in matches if m.kind == "skeleton"]
@@ -546,6 +588,10 @@ def _decide(cand_id, name, is_cerb, matches, cross=frozenset(), mixed=(), unread
             "HOLD", m.node_id, m.node_name, m.basis)
     elif core_match:
         m = core_match[0]
+        f.disposition, f.near_id, f.near_name, f.basis = (
+            "HOLD", m.node_id, m.node_name, m.basis)
+    elif joined:
+        m = joined[0]
         f.disposition, f.near_id, f.near_name, f.basis = (
             "HOLD", m.node_id, m.node_name, m.basis)
     elif core_cont:
@@ -597,9 +643,9 @@ def _decide(cand_id, name, is_cerb, matches, cross=frozenset(), mixed=(), unread
 
 def check_candidates(candidates, nodes):
     recs, token_index, id_index, acro_index, initials_index = build_index(nodes)
-    skel_index = build_skeleton_index(recs)
+    skel_index, joined_index = build_skeleton_index(recs), build_joined_index(recs)
     return [check_candidate(c, recs, token_index, id_index, acro_index,
-                            initials_index, skel_index) for c in candidates]
+                            initials_index, skel_index, joined_index) for c in candidates]
 
 
 def to_report_df(findings):

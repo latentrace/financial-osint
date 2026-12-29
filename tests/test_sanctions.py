@@ -147,3 +147,26 @@ def test_the_screen_matches_on_every_reading_of_a_native_script_name():
     rows = sp.screen([("U", "Oleh Ivanovych")], idx)
     assert len(rows) == 1                                    # one entry, reported once
 
+
+@pytest.mark.parametrize("query,listed", [
+    ("Ali Reza Sample", "SAMPLE, Alireza"),
+    ("Alireza Sample", "SAMPLE, Ali Reza"),
+    ("Wei Guo Sample", "SAMPLE, Weiguo"),
+    ("Fern Vale Shipping", "FERNVALE SHIPPING CO"),
+])
+def test_the_screen_finds_a_name_whose_word_breaks_differ(query, listed):
+    # the keys compare whole words, so each of these answered `none` before 2026-12-29
+    rows = sp.screen([("Q", query)], sp.build_index({"1": _entry("1", listed), "2": _entry("2", "DOE, Jane")}))
+    assert [(r["match"], r["entry"]) for r in rows] == [("joined", "ofac:sdn:1")]
+    rows = sp.screen([("Q", query)], sp.build_index({"1": _entry("1", "DOE, Jane", [listed])}))
+    assert [r["match"] for r in rows] == ["joined"]                 # an alias counts as the name does
+
+
+def test_a_joined_match_hides_no_other_lead():
+    idx = sp.build_index({"1": _entry("1", "SAMPLE, Ali Reza"), "2": _entry("2", "SAMPLE, Alireza"),
+                          "3": _entry("3", "SAMPLE, Alireza Hossein")})
+    got = {(r["match"], r["entry"]) for r in sp.screen([("Q", "Ali Reza Sample")], idx)}
+    assert got == {("exact", "ofac:sdn:1"), ("joined", "ofac:sdn:2")}
+    got = {(r["match"], r["entry"]) for r in sp.screen([("Q", "Alireza Sample")], sp.build_index(
+        {"1": _entry("1", "SAMPLE, Ali Reza"), "3": _entry("3", "SAMPLE, Alireza Hossein")}))}
+    assert got == {("joined", "ofac:sdn:1"), ("tokens", "ofac:sdn:3")}
