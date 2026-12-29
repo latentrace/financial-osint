@@ -148,6 +148,6 @@ Read a cell the same way, as a pointer to where to look. A route or a term can c
 These are some of the places that list the toolkit or its server.
 
 - [OSINTtools.io](https://osinttools.io/tools/latent-trace-financial-osint/), a directory for the OSINT community, reviewed and listed the toolkit on December 24, 2026.
-- The [GitHub MCP Registry](https://github.com/mcp/org.latentrace/financial-osint) has a public page for the server.
 - The [Official MCP Registry](https://registry.modelcontextprotocol.io/?q=financial-osint) holds the server's current record.
+- The [GitHub MCP Registry](https://github.com/mcp/org.latentrace/financial-osint) has a public page for the server.
 - [extops.dev](https://extops.dev/plugins/mcp/org.latentrace/financial-osint) shows the server package's PyPI downloads for the past week and month.
