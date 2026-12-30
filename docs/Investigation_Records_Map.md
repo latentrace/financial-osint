@@ -353,11 +353,11 @@ dollar-exact step is not built.
   hits), so the match must be non-round and in the month, and a second pairing is wanted before the
   payer is named. Runs as code: diff the monthly cumulatives on both sides and match the steps.
 - **The declared split.** A governing document says how money divides, and the division is looked for in a
-  ledger its author does not keep. In one case a venture's own paper gave three groups fixed
-  shares of its net revenue, and a sworn disclosure divided one of those shares again, so one holder's part of
-  any payout was known before a ledger was opened. On the ledger, one transaction paid six addresses in those
-  proportions, and two payouts to one of them summed, to the dollar, to a line of that disclosure. The shape
-  gives two tests. The ratio
+  ledger its author does not keep. In ProPublica's investigation of a crypto venture (December 22, 2026), the
+  venture's own paper divided its net revenue into two fixed shares, and a sworn disclosure divided one of those
+  shares again, so one holder's part of any payout was known before a ledger was opened. On the ledger, one
+  wallet paid six others at the same moment in almost exactly those proportions, and two payouts to one of them
+  summed, to the dollar, to a line of that disclosure. The shape gives two tests. The ratio
   signature, several transfers from one source at one time in the document's proportions, finds the payouts
   with no name in hand. The derived figure, the document's share of the ledger's sum equal to a line in a
   sworn filing, ties them to the filer. A filing can carry the share in its own figures: two of its lines
