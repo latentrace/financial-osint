@@ -88,6 +88,34 @@ def test_the_pyproject_covers_every_import_the_tree_ships():
     assert missing == [], "add each package's pin from requirements-test.txt to pyproject.toml: %s" % missing
 
 
+def loaded_at_import(text):
+    """The module's text with every function body emptied: what runs when pytest collects the file."""
+    tree = ast.parse(text)
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            node.body = [ast.Pass()]
+    return ast.unparse(tree)
+
+
+def locked(lock_text):
+    return {normal(name) for name in re.findall(r"(?m)^([A-Za-z0-9._-]+)==", lock_text)}
+
+
+def test_the_suites_lock_covers_every_import_that_collecting_the_tests_needs():
+    """The release job runs the suite on this lock alone. A test file that imports another package at its top stops the
+    whole run there, on a machine that has the package it passes, and 0.2.9 was tagged and not released for it."""
+    tests = {p.relative_to(ROOT).as_posix(): loaded_at_import(p.read_text(encoding="utf-8")) for p in sorted((ROOT / "tests").rglob("*.py"))}
+    code = {path: "" for path in code_in(ROOT)}
+    lock = locked((ROOT / ".github" / "requirements" / "suite.txt").read_text(encoding="utf-8"))
+    assert "pytest" in lock and uncovered({**code, **tests}, lock) == []
+
+
+def test_an_import_at_a_test_files_top_is_caught_and_one_inside_a_test_is_not():
+    lock = locked("numpy==2.5.5 \\\n    --hash=sha256:0\n")
+    assert uncovered({"tests/a.py": loaded_at_import("import numpy\nfrom PIL import Image\n")}, lock) == [("PIL", "tests/a.py")]
+    assert uncovered({"tests/a.py": loaded_at_import("def test_x():\n    import PIL\n")}, lock) == []
+
+
 def wheel_gaps(root_names, directories, pyproject_text):
     """What the wheel's list and the tree disagree on: (listed and absent, shipped and unlisted). root_names is the
     tree's top level, directories the ones among them, and a root script or a code directory must be listed."""
