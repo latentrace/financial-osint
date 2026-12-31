@@ -10,19 +10,19 @@
   "websiteUrl": "https://github.com/latentrace/financial-osint/blob/main/docs/catalogue_server.md",
   "icons": [
     {
-      "src": "https://raw.githubusercontent.com/latentrace/financial-osint/v0.2.9/.claude-plugin/icon.png",
+      "src": "https://raw.githubusercontent.com/latentrace/financial-osint/v0.2.10/.claude-plugin/icon.png",
       "mimeType": "image/png",
       "sizes": [
         "1024x1024"
       ]
     }
   ],
-  "version": "0.2.9",
+  "version": "0.2.10",
   "packages": [
     {
       "registryType": "pypi",
       "identifier": "latentrace-financial-osint-mcp",
-      "version": "0.2.9",
+      "version": "0.2.10",
       "runtimeHint": "uvx",
       "runtimeArguments": [
         {

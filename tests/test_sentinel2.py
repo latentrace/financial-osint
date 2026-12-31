@@ -12,7 +12,6 @@ import zlib
 
 import numpy as np
 import pytest
-from PIL import Image
 
 from wt.sources._base.rawcache import EgressBlocked, SchemaMismatch
 from wt.sources.sentinel2 import run_sentinel2 as rk
@@ -228,6 +227,12 @@ def drive(tmp_path, files, *extra):
 DATES = ("--start", "2024-04-04", "--end", "2024-04-30")
 
 
+@pytest.fixture
+def image():
+    """Pillow draws the sheet and comes with the render extra. The release job's lock leaves it out, so these skip there."""
+    return pytest.importorskip("PIL.Image")
+
+
 def test_the_list_is_in_time_order_and_an_unread_scene_is_not_a_cloudy_one(tmp_path, capsys):
     assert drive(tmp_path, april(), *DATES) == 0
     with open(tmp_path / "scenes.csv", encoding="utf-8", newline="") as f:
@@ -243,7 +248,7 @@ def test_the_dates_bound_the_list(tmp_path, capsys):
     assert "2 listed, 1 clear, 0 unread" in capsys.readouterr().out
 
 
-def test_the_sheet_shows_the_clear_scenes_and_keeps_a_record_of_each(tmp_path):
+def test_the_sheet_shows_the_clear_scenes_and_keeps_a_record_of_each(tmp_path, image):
     assert drive(tmp_path, april(), *DATES, "--sheet") == 0
     record = json.loads((tmp_path / "sheet.json").read_text(encoding="utf-8"))
     assert record["credit"] == "Contains modified Copernicus Sentinel data 2024" and record["tile"] == "18SUJ"
@@ -251,11 +256,11 @@ def test_the_sheet_shows_the_clear_scenes_and_keeps_a_record_of_each(tmp_path):
                                                                      (LATER, "2024-04-14T16:02:35Z")]
     first, second = (p["pixels_sha256"] for p in record["pictures"])
     assert first == rk.hashlib.sha256(bytes([90]) * (40 * 40 * 3)).hexdigest() and first != second
-    sheet = Image.open(tmp_path / "sheet.png")
+    sheet = image.open(tmp_path / "sheet.png")
     assert sheet.getpixel((100, 100)) == (90, 90, 90) and sheet.getpixel((8 + 488 + 100, 100)) == (40, 40, 40)
 
 
-def test_named_scenes_are_drawn_cloudy_or_not_without_dates(tmp_path):
+def test_named_scenes_are_drawn_cloudy_or_not_without_dates(tmp_path, image):
     assert drive(tmp_path, april(), "--scenes", CLOUDY + "," + ABSENT) == 0
     assert [p["scene"] for p in json.loads((tmp_path / "sheet.json").read_text(encoding="utf-8"))["pictures"]] == [CLOUDY]
 
@@ -270,13 +275,13 @@ def test_a_scene_on_another_grid_is_refused_before_it_is_read(tmp_path, other):
     assert stop.value.code == 2 and a._fetch.asked == [] and not (tmp_path / "sheet.png").exists()
 
 
-def test_a_neighbouring_square_of_the_same_grid_is_accepted(tmp_path):
+def test_a_neighbouring_square_of_the_same_grid_is_accepted(tmp_path, image):
     """Squares overlap, so a place near an edge is in two of them."""
     beside = "S2B_18SUH_20240404_0_L2A"
     assert drive(tmp_path, scene(beside, "2024-04-04T16:02:47"), "--scenes", beside) == 0
 
 
-def test_a_sheet_with_nothing_clear_is_an_error_and_writes_no_picture(tmp_path):
+def test_a_sheet_with_nothing_clear_is_an_error_and_writes_no_picture(tmp_path, image):
     assert drive(tmp_path, april(), "--start", "2024-04-09", "--end", "2024-04-09", "--sheet") == 2
     assert not (tmp_path / "sheet.png").exists() and (tmp_path / "scenes.csv").exists()
 
@@ -287,7 +292,7 @@ def test_a_sheet_with_nothing_clear_is_an_error_and_writes_no_picture(tmp_path):
     (("--scenes", CLEAR), sr.scene_url(CLEAR, "TCI.tif"), 2, 1),                     # the picture is not in the archive
     (DATES, month_url(), 2, 3),                                                      # no list: the last run stays whole
 ])
-def test_an_earlier_sheet_never_stands_beside_a_new_list(tmp_path, second, absent, code, left):
+def test_an_earlier_sheet_never_stands_beside_a_new_list(tmp_path, image, second, absent, code, left):
     """Every run writes the list again, so a sheet left from the run before would describe another request."""
     assert drive(tmp_path, april(), *DATES, "--sheet") == 0
     assert drive(tmp_path, {u: b for u, b in april().items() if u != absent}, *second) == code
