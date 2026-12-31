@@ -34,7 +34,7 @@ uv, pip, git, winget, Homebrew and your browser reach their own sources, which t
 
 ## Source drivers
 
-A driver contacts its source only when you run it. Each request carries your network address and a user agent. The Aleph, CKAN, Connecticut SEEC, Esri, LittleSis and Wayback drivers send one that names the toolkit and the contact you set in `LT_CONTACT` (`wt/sources/_base/rawcache.py`), the EDGAR and Form ADV drivers send the one you set in `LT_SEC_UA`, and the other drivers send their HTTP library's default, which names neither. The query names whoever you are researching, so a source, or anyone who reads its logs, can learn who is looking up whom.
+A driver contacts its source only when you run it. Each request carries your network address and a user agent. The Aleph, CKAN, Connecticut SEEC, Esri, LittleSis and Wayback drivers send one that names the toolkit and the contact you set in `LT_CONTACT` (`wt/sources/_base/rawcache.py`), the EDGAR and Form ADV drivers send the one you set in `LT_SEC_UA`, the Sentinel-2 driver sends a generic name with no contact, and the other drivers send their HTTP library's default, which names neither. The query names whoever you are researching, so a source, or anyone who reads its logs, can learn who is looking up whom.
 
 | Host | Run by | What it receives | Key |
 |---|---|---|---|
@@ -61,6 +61,7 @@ A driver contacts its source only when you run it. Each request carries your net
 | `portal.max.gov` | the SF 133 driver | file requests | none |
 | `registry.faa.gov` | the FAA registry driver | one archive download | none |
 | `search.mediacloud.org` | the Media Cloud driver | query text | your Media Cloud key |
+| `sentinel-cogs.s3.us-west-2.amazonaws.com` | the Sentinel-2 driver | which 10 km blocks of which satellite pictures you read, and never the coordinates | none |
 | `seec.ct.gov`, `data.ct.gov` | the Connecticut SEEC driver | names | none, or your app token |
 | `www.courtlistener.com` | the CourtListener driver | case and party names | your CourtListener token |
 | `www.ticaretsicil.gov.tr` | the Turkish gazette kit, which runs in your own signed-in browser | registry numbers and company names | your browser session |
@@ -72,11 +73,11 @@ Your AI client sends your questions, and what a skill reads, to its model provid
 
 ## What has been measured
 
-Reading the code finds the calls it makes, and a connection log finds the ones it misses. The candidate for release 0.2.0 was installed on 2026-11-21 in a disposable Linux environment, by an account with no credentials, under two logs. Releases 0.2.1 to 0.2.8 were installed the same way, 0.2.1 on 2026-12-03 and the other seven before they were tagged, and their logs showed what is listed below. Python's audit hooks logged each connection, name lookup and new process in every Python process that reads `PYTHONPATH`. A sample of the kernel's TCP table every 20 milliseconds covered everything else, the hooks among them. Each log caught a planted connection before its results were read.
+Reading the code finds the calls it makes, and a connection log finds the ones it misses. The candidate for release 0.2.0 was installed on 2026-11-21 in a disposable Linux environment, by an account with no credentials, under two logs. Releases 0.2.1 to 0.2.9 were installed the same way, 0.2.1 on 2026-12-03 and the other eight before they were tagged, and their logs showed what is listed below. Python's audit hooks logged each connection, name lookup and new process in every Python process that reads `PYTHONPATH`. A sample of the kernel's TCP table every 20 milliseconds covered everything else, the hooks among them. Each log caught a planted connection before its results were read.
 
 - **Installing.** Building the wheel and installing it with uv reached `pypi.org`, `files.pythonhosted.org` and `releases.astral.sh`, and no other host. The wheel was a local file, so the download from the release page was not in the log.
 - **The plugin's three hooks**, started the way `hooks/hooks.json` starts them, **a read of the demo graph**, and **the catalogue server** with each of its three tools called once: no connection and no name lookup.
 - **`lt --help`, `lt source list`, `lt run` and `lt doctor`:** no connection leaving the machine. `lt run` refused, with no vault program and no token present. `lt doctor` tried port 7687 on the same machine, as the table above says, and started git three times.
 - **No stage reached a Latent Trace host.**
 
-Not measured: a live Claude Code session with the plugin loaded, any source driver, `lt doctor --online`, `orient.py`, the dossier build, the web capture, and any run on Windows or macOS. The sample can miss a connection shorter than its interval, and it reads TCP only. The maintainers' release records for 0.2.0 to 0.2.8 hold each command and what it showed.
+Not measured: a live Claude Code session with the plugin loaded, any source driver, `lt doctor --online`, `orient.py`, the dossier build, the web capture, and any run on Windows or macOS. The sample can miss a connection shorter than its interval, and it reads TCP only. The maintainers' release records for 0.2.0 to 0.2.9 hold each command and what it showed.

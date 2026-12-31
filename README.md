@@ -114,7 +114,7 @@ Allow about 20 minutes. You need a Windows or Mac computer and a Claude plan tha
 
 1. Install the [Claude desktop app](https://claude.com/download), sign in and select **Code** in the left sidebar.
 2. Optional: try [Claude Code for Everyone](https://ccforeveryone.com/), a free, game-like course by Carl Vellotti. The first part takes about three hours; stop whenever you like. Complete the course before adding the toolkit. It installs a small program that the toolkit's guardrail would otherwise block. On a work computer, check with your administrator first.
-3. Download the [v0.2.8 plugin ZIP](https://github.com/latentrace/financial-osint/releases/download/v0.2.8/latentrace-0.2.8-plugin.zip) when the release is available. Leave it compressed. If your Mac extracts it automatically, right-click the folder and choose **Compress**. Use the resulting ZIP.
+3. Download the [v0.2.9 plugin ZIP](https://github.com/latentrace/financial-osint/releases/download/v0.2.9/latentrace-0.2.9-plugin.zip) when the release is available. Leave it compressed. If your Mac extracts it automatically, right-click the folder and choose **Compress**. Use the resulting ZIP.
 4. In Claude, select **Customize → Plugins → Add → Upload plugin** and choose the ZIP. If the upload option is missing on a work account, check with your administrator. This installation does not update automatically. You can remove it from the plugin's menu.
 5. Open a new **Code** session and ask the first question above. If Code asks you to upgrade, check whether your plan includes it. If the guardrails are off, the skills still work; the [plugin guide](docs/plugin.md) explains how to enable them.
 
@@ -146,7 +146,7 @@ Claude Code, Codex and Antigravity support the research skills and method docume
 **OpenAI Codex** ([installation guide](docs/codex.md))
 
 ```sh
-codex plugin marketplace add latentrace/financial-osint@v0.2.8
+codex plugin marketplace add latentrace/financial-osint@v0.2.9
 codex plugin add latentrace@latentrace
 ```
 
@@ -155,7 +155,7 @@ codex plugin add latentrace@latentrace
 Run these inside Claude Code:
 
 ```text
-/plugin marketplace add latentrace/financial-osint@v0.2.8
+/plugin marketplace add latentrace/financial-osint@v0.2.9
 /plugin install latentrace@latentrace
 ```
 
@@ -176,7 +176,7 @@ The Codex and Claude Code commands require the named release. The Antigravity co
 Install uv with `winget install astral-sh.uv` on Windows or `brew install uv` on macOS. Once the named release is available, install the CLI:
 
 ```sh
-uv tool install --python 3.13 https://github.com/latentrace/financial-osint/releases/download/v0.2.8/latentrace_toolkit-0.2.8-py3-none-any.whl
+uv tool install --python 3.13 https://github.com/latentrace/financial-osint/releases/download/v0.2.9/latentrace_toolkit-0.2.9-py3-none-any.whl
 lt doctor --profile solo
 ```
 
@@ -252,7 +252,7 @@ Security reviews on November 7, November 13-16 and December 4, 2026, examined wh
 
 Verify the wheel with `gh attestation verify <wheel> --repo latentrace/financial-osint`. Use the same check for either wheel or either release ZIP, including copies from Zenodo. If verification fails, do not treat the file as a Latent Trace release.
 
-In Claude Code and Codex, pin the plugin to a published tag such as `latentrace/financial-osint@v0.2.8`. This installs the named release rather than the current default branch, provided the tag has not moved. See the Antigravity guide for its versioning limits. [SECURITY.md](https://github.com/latentrace/financial-osint/blob/main/SECURITY.md) has the complete verification steps.
+In Claude Code and Codex, pin the plugin to a published tag such as `latentrace/financial-osint@v0.2.9`. This installs the named release rather than the current default branch, provided the tag has not moved. See the Antigravity guide for its versioning limits. [SECURITY.md](https://github.com/latentrace/financial-osint/blob/main/SECURITY.md) has the complete verification steps.
 
 Follow these precautions. [The precautions guide](docs/precautions.md) explains each one in full. [The network guide](docs/Network.md) lists every host the toolkit contacts.
 
@@ -284,7 +284,9 @@ These people and projects informed the toolkit. They appear in the order of our 
 - NVIDIA's [auto-ontology](https://github.com/NVIDIA/auto-ontology) informed how we define relationships in an investigation brief before research begins. It also informed four checks on the toolkit's answers.
 - Ulysses Pascal of UCLA's Large Language Lab developed [muck](https://github.com/upascal/muck). Its [hypothesis playbooks](https://docs.google.com/presentation/d/10Zv7EfsNfFC89LDAxtigwZ20YchEDYQV/edit?slide=id.p8#slide=id.p8) provided the starting point for the toolkit's library of hypotheses to test.
 - Asset recovery case studies from the [Basel Institute on Governance](https://baselgovernance.org/) and Andrew Dornbierer's *Illicit Enrichment* informed five new patterns and helped us extend five existing ones.
+- ProPublica's [investigation of a crypto venture's payouts](https://www.propublica.org/?p=118417) is the source of the toolkit's declared-split pattern.
 - OpenSanctions' [zavod](https://zavod.opensanctions.org/) turns public sources into FollowTheMoney data. It informed our rules for adding data from public research to the graph.
+- C4ADS's [Lost in Transliteration](https://c4ads.org/tech-bulletin/lost-in-transliteration/) explains how to match records across Chinese and Iranian data, where names change in translation and ID numbers do not. We ran its examples through the toolkit and fixed three errors in how it compares names, numbers and dates.
 - Sannuta Raghu at the Reuters Institute for the Study of Journalism developed [News Atom](https://newsatom.xyz/) as a research prototype. The toolkit's claim ledger uses News Atom Lite and adds a field that links each claim to the relevant passage in the original record.
 - morluto's [Reverse Engineer Anything](https://github.com/morluto/rea) (REA) informed the toolkit's reverse-engineering skill. Researchers use it to examine apps, portal APIs, captures, databases, and binaries.
 - Kleio Kalamaridi, Catherine Sotirakou and Constantinos Mourlas published [Following the Money in Crypto Markets](https://github.com/0xkleio/following-the-money). Their reproducible blockchain-forensics workflow for journalists builds on ICIJ's [Coin Laundry](https://www.icij.org/investigations/coin-laundry/). We used their methods to develop the toolkit's crypto wallet checks.

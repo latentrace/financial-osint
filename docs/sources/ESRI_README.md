@@ -67,14 +67,16 @@ date dates a hit by the day it was read.
 
 | Peer | Our key | Their key | Class |
 |---|---|---|---|
-| canon Organization and Person nodes (the owner) | `name` and `alias` core tokens | the owner fields | fuzzy: `exact` and `tokens` are leads for `wt.graph.near_miss` and the ER procedure, never a merge |
+| canon Organization and Person nodes (the owner) | `name` and `alias` core tokens | the owner fields | fuzzy: `exact`, `joined` (the same letters with other word breaks) and `tokens` are leads for `wt.graph.near_miss` and the ER procedure, never a merge |
 | state business registries (CORP-04, CORP-05) | the owner's name and the county's state | the entity's filing | the resolution path for an LLC or a trust owner |
 | the recorder's index (ASSET-09) | parcel number, owner, situs | the recorded instrument | the deed and its date, which the assessor's roll does not carry |
 
 ## Quality caveats
 
 - **The screen asks the server for every core token of two or more letters, in one owner field, then
-  keeps only `exact` (a shared normalized name) and `tokens` (the name's tokens all inside the owner's).**
+  keeps only `exact` (a shared normalized name), `joined` (the same letters with other word breaks) and
+  `tokens` (the name's tokens all inside the owner's).** The server compares each token as it is written, so a
+  search for FERN VALE returns FERNVALE and a search for FERNVALE does not return FERN VALE.
   A server hit that only contains a token as a substring ("JUNIPERS" for "JUNIPER") is dropped and counted.
   A one-token name is held, as in the FAA owner screen: a surname against a county roll is the namesake
   trap.

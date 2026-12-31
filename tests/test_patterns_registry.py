@@ -27,7 +27,7 @@ def _row(**kw):
 def test_the_committed_registry_passes_its_rules():
     header, rows = P.load()
     assert P.validate(header, rows) == []
-    assert len(rows) == 41
+    assert len(rows) == 42
 
 
 def test_vocabularies_are_closed_and_every_shape_names_a_catalogue_row():
@@ -51,7 +51,7 @@ def test_a_hunt_in_code_must_resolve_and_a_hunt_by_hand_names_nothing():
 
 def test_the_prose_library_is_read_entry_by_entry():
     entries = P.library_entries(MD.read_text(encoding="utf-8"))
-    assert len(entries) == 41
+    assert len(entries) == 42
     assert list(entries)[0] == "The revolver" and list(entries)[-1] == "The supplier out of its line"
     assert entries["The interval"].startswith("**The interval.** The days between a private act")
     assert "Kill check" in entries["The revival"] and "One more, added 2026-11-03" not in entries["The revival"]
@@ -127,7 +127,7 @@ def test_the_asked_block_lists_each_shape_with_its_hunt_and_an_empty_outcome():
 
 def test_cli_validates_and_answers(capsys):
     assert P.main([]) == 0
-    assert "41 shape(s)" in capsys.readouterr().out
+    assert "42 shape(s)" in capsys.readouterr().out
     assert P.main(["--applicable", "XBRD-06"]) == 0
     assert "the-interval" in capsys.readouterr().out
     assert P.main(["--show", "the-interval"]) == 0

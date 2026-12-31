@@ -110,6 +110,7 @@ holds the table and the entries in step. The entries are the reading text and ar
 | The interval | timing | screen `the-interval` | CORP-05, INFL-02, INFL-11, XBRD-06, LEGAL-01 |
 | The burst | timing | screen `the-burst` | CORP-05, GOVM-12, INFL-01, INFL-03, XBRD-06 |
 | The dollar-exact step | join | by hand | GOVM-01, GOVM-12, INFL-02, INFL-11 |
+| The declared split | join | by hand | OFFL-01, CHAIN-02, INFL-01, CORP-01 |
 | The account that outgrows its appropriation | filing-set | `wt/sources/omb/sf133_ratio.py` | GOVM-01, GOVM-12 |
 | The busy zero | filing-set | by hand | CORP-05, GOVM-01, INFL-04, NET-01 |
 | The pivot | timing | by hand | CORP-05, NET-01 |
@@ -125,7 +126,7 @@ holds the table and the entries in step. The entries are the reading text and ar
 | The single bid | filing-set | `wt/sources/usa/usa_ocds.py` | GOVM-01 |
 | The supplier out of its line | join | by hand | GOVM-01, GOVM-02, CORP-05, NET-01 |
 
-41 shapes, 11 with a hunt in code. Groups: join (two or more record sets joined on an identity, an amount or a statement); filing-set (one filer or one population measured against itself or its peers); instrument (the terms of one instrument, read line by line); structure (who the legal persons are, who recurs, and where the record goes dark); timing (dates, order and cadence). `python3 -m wt.patterns.registry --applicable <catalogue ids>` lists the shapes a record set can carry; `--asked` prints the same as the block a job's FINDINGS fills in.
+42 shapes, 11 with a hunt in code. Groups: join (two or more record sets joined on an identity, an amount or a statement); filing-set (one filer or one population measured against itself or its peers); instrument (the terms of one instrument, read line by line); structure (who the legal persons are, who recurs, and where the record goes dark); timing (dates, order and cadence). `python3 -m wt.patterns.registry --applicable <catalogue ids>` lists the shapes a record set can carry; `--asked` prints the same as the block a job's FINDINGS fills in.
 
 <!-- patterns-index:end -->
 
@@ -351,6 +352,28 @@ dollar-exact step is not built.
   INFL-11). Kill check: round amounts match by chance (one agency sweep returned 109 and 87 unrelated
   hits), so the match must be non-round and in the month, and a second pairing is wanted before the
   payer is named. Runs as code: diff the monthly cumulatives on both sides and match the steps.
+- **The declared split.** A governing document says how money divides, and the division is looked for in a
+  ledger its author does not keep. In ProPublica's investigation of a crypto venture (December 22, 2026), the
+  venture's own paper divided its net revenue into two fixed shares, and a sworn disclosure divided one of those
+  shares again, so one holder's part of any payout was known before a ledger was opened. On the ledger, one
+  wallet paid six others at the same moment in almost exactly those proportions, and two payouts to one of them
+  summed, to the dollar, to a line of that disclosure. The shape gives two tests. The ratio
+  signature, several transfers from one source at one time in the document's proportions, finds the payouts
+  with no name in hand. The derived figure, the document's share of the ledger's sum equal to a line in a
+  sworn filing, ties them to the filer. A filing can carry the share in its own figures: two of its lines
+  can each be the document's share of a round sum. Every non-round figure in a sworn filing is a search term in
+  the payer's ledger. The same shape off the chain: a FARA exhibit's fee terms against the registrant's reported receipts (INFL-01); an
+  operating agreement or offering exhibit against the distributions a filer reports (CORP-01); a syndicate's
+  stated shares against each lender's own notice. Record: the governing document at its author's own page;
+  the sworn filing (OFFL-01); the ledger (CHAIN-02, or the payer's books). Kill check: halves, thirds and
+  tenths divide money by chance, so the signature wants a share that is not a round fraction or three shares
+  held at once, and it runs over every outflow of the source in the window, stating the tolerance, the count
+  that fit and the count that did not. A derived figure built from chosen payouts states how many receipts
+  the address had and which of them the sum leaves out. A match to the dollar needs a unit with no
+  price (a stablecoin, a dollar ledger); a priced asset matches within the day's range and is a lead with its
+  gap named. The match attributes the receipt, carried as Inferred. Who holds the address is a separate claim
+  (`docs/sources/ONCHAIN_README.md`, R1), and why the payer paid is a third. Runs by hand, in four page reads
+  once the filing is held.
 - **The account that outgrows its appropriation.** A budget account whose resources run far beyond
   what Congress gave it, fed by reimbursements, gifts or offsetting collections: in one case more than a hundred
   times its appropriation.

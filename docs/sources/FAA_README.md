@@ -83,7 +83,7 @@ snapshots and diff them with `python3 -m wt.sources._base.listing diff <prior> <
 |---|---|---|---|
 | canon aircraft nodes (FtM `Airplane`) | `registrationNumber` = `n_number`; `serialNumber` | `N-NUMBER`, `SERIAL NUMBER` | deterministic ID |
 | Flightradar24, OpenSky, adsb archives, hexdb (`docs/sources/FLIGHTRADAR24_README.md`) | ICAO24 hex | `MODE S CODE HEX` | deterministic ID (the hex is assigned per registration; a re-registration changes it) |
-| canon Organization and Person nodes (the registrant) | `name` + `alias` core tokens | `NAME`, `OTHER NAMES` | fuzzy: `exact` and `tokens` (two or more) are leads that route through `wt.graph.near_miss` and the ER procedure, never auto-merge |
+| canon Organization and Person nodes (the registrant) | `name` + `alias` core tokens | `NAME`, `OTHER NAMES` | fuzzy: `exact`, `joined` (the same letters with other word breaks) and `tokens` (two or more) are leads that route through `wt.graph.near_miss` and the ER procedure, never auto-merge |
 | state registries and OpenCorporates (CORP-04, CORP-05) | the registrant's name and state | the LLC's formation record | the resolution path for a `vehicle_hint` row; a trustee registration resolves through the trust agreement, which is not public |
 
 A trustee registration (TVPX, Bank of Utah, Wilmington Trust and the like) names the trustee,

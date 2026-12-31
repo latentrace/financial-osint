@@ -24,7 +24,12 @@ CREDITS = [("FollowTheMoney", "https://followthemoney.tech/", ("OCCRP", "OpenSan
             ("Ulysses Pascal", "hypothesis playbooks", "library of hypotheses")),
            ("Basel Institute on Governance", "https://baselgovernance.org/",
             ("Andrew Dornbierer", "Illicit Enrichment", "five new patterns")),
+           ("investigation of a crypto venture's payouts",
+            "https://www.propublica.org/?p=118417",
+            ("ProPublica", "declared-split pattern")),
            ("zavod", "https://zavod.opensanctions.org/", ("OpenSanctions",)),
+           ("Lost in Transliteration", "https://c4ads.org/tech-bulletin/lost-in-transliteration/",
+            ("C4ADS", "names, numbers and dates")),
            ("News Atom", "https://newsatom.xyz/", ("Sannuta Raghu", "Reuters Institute for the Study of Journalism")),
            ("Reverse Engineer Anything", "https://github.com/morluto/rea",
             ("morluto", "REA", "reverse-engineering skill")),
@@ -248,10 +253,12 @@ def test_the_word_targets_hold():
     rewrite writes each credit as a full sentence, so the Acknowledgements cap went from 405 to 415 that day, for a
     section of 413 words. It was raised to 455 on 2026-12-24 for How LLMs Distort Our Written Language, which the
     maintainer asked to credit, and which brought that section to 452 words, and to 490 the same day for the
-    Elephant-Goldfish Model, also at the maintainer's request, which brought it to 485."""
+    Elephant-Goldfish Model, also at the maintainer's request, which brought it to 485. It was raised to 550 on
+    2026-12-29 for the investigation the declared-split pattern comes from and the bulletin whose examples led to three
+    matching fixes, which brought it to 545."""
     assert len(README.split("\n## What leaves your computer\n")[0].split()) <= 1550
     assert sum(len(section(h).split()) for h in ORDER[2:] if h not in ("## Security", "## Acknowledgements")) <= 1200
-    assert len(section("## Acknowledgements").split()) <= 490
+    assert len(section("## Acknowledgements").split()) <= 550
 
 
 def test_the_technical_part_names_each_route():

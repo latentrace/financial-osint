@@ -371,3 +371,16 @@ def test_an_unattributed_printing_counts_against_the_tie(fill, canon, tmp_path):
     new, report = fill.plan(canon, rows, MAP, job="J", date="2026-10-02")
     assert "" not in {r["name"] for r in report}
     assert [r for r in report if r["name"] == "Zeynep Synthetic"][0]["decision"] == "NO_QUALIFYING_PRINTING"
+
+
+def test_a_number_printed_in_persian_digits_is_one_number_and_enters_canon_in_ascii(fill, canon, tmp_path):
+    persian = A.translate({ord("0") + i: 0x06F0 + i for i in range(10)})
+    path = tmp_path / "keys.csv"
+    path.write_text("name,record,id_number\nAyse Synthetic,2011.7834.1,%s\nAyse Synthetic,2012.8001.4,%s\n"
+                    % (A, persian), encoding="utf-8")
+    keys = fill.read_keys(str(path))
+    assert {k[2] for k in keys} == {A}
+    new, report = fill.plan(canon, keys, [("Ayse Synthetic", "P99010", "TR", "S1")], "TEST", "2026-12-29")
+    assert [r["decision"] for r in report] == ["FILL"]
+    row = next(r for r in new if r[0] == "P99010")
+    assert row[new[0].index("idNumber")] == "TR:" + A

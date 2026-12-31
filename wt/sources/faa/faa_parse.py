@@ -12,7 +12,7 @@ import csv
 import io
 import zipfile
 
-from wt.sources._base.names import core_token_sets, norm_keys
+from wt.sources._base.names import core_token_sets, norm_keys, screen_joined_keys
 from wt.sources._base.rawcache import SchemaMismatch
 from wt.sources.faa.faa_client import MEMBERS
 
@@ -159,8 +159,16 @@ def owner_index(records):
 
 def screen_owners(names, records, min_tokens=2):
     """Screen (label, name) pairs against the registry's owner names: ``exact`` on the
-    normalized name, ``tokens`` when the query's core tokens (two or more) sit inside an
-    owner's, else ``none``. Every hit is a lead: the registrant may be a vehicle."""
+    normalized name, ``joined`` when an owner name has the same letters with other word breaks,
+    ``tokens`` when the query's core tokens (two or more) sit inside an owner's, else ``none``.
+    Every hit is a lead: the registrant may be a vehicle."""
+    names = list(names)
+    wanted = frozenset().union(*(screen_joined_keys(name) for _, name in names))
+    joined = {}
+    for rec in records:
+        for n in [rec["name"]] + [n for n in rec["other_names"].split("; ") if n]:
+            for k in screen_joined_keys(n) & wanted:
+                joined.setdefault(k, []).append(rec)
     idx = owner_index(records)
     tokens = [(frozenset().union(*core_token_sets(rec["name"])), rec) for rec in records]
     rows = []
@@ -172,7 +180,13 @@ def screen_owners(names, records, min_tokens=2):
             batch = [rec for rec in idx.get(key, []) if id(rec) not in seen]
             hits += [("exact", rec) for rec in batch]
             seen |= {id(rec) for rec in batch}
-        if not hits:
+        exact = bool(hits)
+        for key in sorted(screen_joined_keys(name)):
+            for rec in joined.get(key, []):
+                if id(rec) not in seen:
+                    seen.add(id(rec))
+                    hits.append(("joined", rec))
+        if not exact:
             for q in core_token_sets(name):
                 if len(q) >= min_tokens:
                     new = [rec for toks, rec in tokens if q <= toks and id(rec) not in seen]

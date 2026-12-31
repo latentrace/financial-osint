@@ -26,6 +26,7 @@ the-stacked-gift,The stacked gift,join,impact-2026-10-03,CORP-05;INFL-02;INFL-07
 the-interval,The interval,timing,measure-2026-10-04,CORP-05;INFL-02;INFL-11;XBRD-06;LEGAL-01,screen,the-interval,over canon's dated facts
 the-burst,The burst,timing,measure-2026-10-04,CORP-05;GOVM-12;INFL-01;INFL-03;XBRD-06,screen,the-burst,over canon's dated facts
 the-dollar-exact-step,The dollar-exact step,join,measure-2026-10-04,GOVM-01;GOVM-12;INFL-02;INFL-11,hand,,the entry says it runs as code; none is built
+the-declared-split,The declared split,join,onchain-2026-12-24,OFFL-01;CHAIN-02;INFL-01;CORP-01,hand,,
 the-account-that-outgrows-its-appropriation,The account that outgrows its appropriation,filing-set,measure-2026-10-04,GOVM-01;GOVM-12,module,wt/sources/omb/sf133_ratio.py,
 the-busy-zero,The busy zero,filing-set,measure-2026-10-04,CORP-05;GOVM-01;INFL-04;NET-01,hand,,
 the-pivot,The pivot,timing,measure-2026-10-04,CORP-05;NET-01,hand,,

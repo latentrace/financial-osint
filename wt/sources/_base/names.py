@@ -239,17 +239,24 @@ def norm_key(name):
 
     A non-ASCII name loses its native-script legal forms (ТОВ, ПАО, A.Ş.) and is
     folded first, so ТОВ «АЛЬФА» and ALFA LLC share the key "alfa"."""
+    return " ".join(sorted(_screen_words(name)))
+
+
+def _screen_words(name):
+    """The words norm_key keeps, in the order the name has them."""
     s = name or ""
     if not s.isascii():
-        s = _fold.fold(_fold.strip_native_forms(s)).replace("&", " and ")
-        return " ".join(sorted(t for t in _NATIVE_TOKEN.findall(s) if t not in SCREEN_STOP))
+        return _words_of(_fold.fold(_fold.strip_native_forms(s)))
     s = _SCREEN_NONALNUM.sub(" ", s.lower().replace("&", " and "))
-    return " ".join(sorted(t for t in s.split() if t not in SCREEN_STOP))
+    return [t for t in s.split() if t not in SCREEN_STOP]
+
+
+def _words_of(folded):
+    return [t for t in _NATIVE_TOKEN.findall(folded.replace("&", " and ")) if t not in SCREEN_STOP]
 
 
 def _key_of(folded):
-    return " ".join(sorted(t for t in _NATIVE_TOKEN.findall(folded.replace("&", " and "))
-                           if t not in SCREEN_STOP))
+    return " ".join(sorted(_words_of(folded)))
 
 
 def norm_keys(name):
@@ -262,6 +269,25 @@ def norm_keys(name):
     if s.isascii():
         return frozenset({norm_key(s)})
     return frozenset({norm_key(s)} | {_key_of(v) for v in _fold.variants(_fold.strip_native_forms(s))})
+
+
+def joined_keys(words):
+    """The letters of a name with its word breaks taken out, once for each word it could start at,
+    because one record writes the surname first and another writes it last. `words` is the name's
+    tokens in order. Two names that share a key have the same letters; whether they are one entity
+    is still to be shown."""
+    words = list(words)
+    return frozenset("".join(words[i:] + words[:i]) for i in range(len(words)))
+
+
+def screen_joined_keys(name):
+    """joined_keys over every reading of `name`, on the words its screen key keeps. A screen that
+    compares whole words answers `none` for Ali Reza against a listed Alireza; this one meets it."""
+    s = name or ""
+    keys = joined_keys(_screen_words(s))
+    if not s.isascii():
+        keys = keys.union(*(joined_keys(_words_of(v)) for v in _fold.variants(_fold.strip_native_forms(s))))
+    return keys
 
 
 def core_token_sets(name):

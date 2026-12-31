@@ -15,7 +15,7 @@ Install [uv](https://docs.astral.sh/uv/getting-started/installation/), then add 
   "mcpServers": {
     "latentrace-catalogue": {
       "command": "uvx",
-      "args": ["--python", "3.13", "latentrace-financial-osint-mcp@0.2.8"]
+      "args": ["--python", "3.13", "latentrace-financial-osint-mcp@0.2.9"]
     }
   }
 }

@@ -85,7 +85,7 @@ each source's cadence. We pull per job and hold the dated files; a diff between 
 |---|---|---|---|
 | OpenSanctions (`wt/checkers/opensanctions.py`) | the OFAC `ent_num` (OpenSanctions carries the SDN entry number in its identifiers for OFAC-sourced entities; the property name is confirmed at the first joint run) | `ent_num` | deterministic once confirmed; until then the name and program pair |
 | canon `nodes_v2.csv` | `external_ids` token `ofac:<ent_num>` after a reviewed hit | `ent_num` | deterministic ID (only after a reviewed match) |
-| canon nodes (first contact) | `name` + `alias` core tokens | `SDN_Name`, `alt_name` | fuzzy: `exact` and `alias` are string-equal after normalization, `tokens` is a subset match on two or more tokens; every class is a lead and routes through `wt.graph.near_miss` and the ER procedure, never auto-merge |
+| canon nodes (first contact) | `name` + `alias` core tokens | `SDN_Name`, `alt_name` | fuzzy: `exact` and `alias` are string-equal after normalization, `joined` is the same letters with other word breaks (Ali Reza and Alireza), `tokens` is a subset match on two or more tokens; every class is a lead and routes through `wt.graph.near_miss` and the ER procedure, never auto-merge |
 | BIS Entity List, State debarred parties | none direct | CSL `source` and `entity_number` | the CSL row is the record; cite its `source_list_url` |
 | OFAC lists (this driver) | CSL `entity_number` on a row whose `source` is the SDN list | OFAC `ent_num` | deterministic: IRGC is 10391 on both, and the CSL's SDN source holds 19,452 rows, the SDN entry count (pull 2026-09-30) |
 

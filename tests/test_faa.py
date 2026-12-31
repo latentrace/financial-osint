@@ -129,3 +129,10 @@ def test_owner_screen_matches_on_every_reading_of_a_native_script_name():
     assert by[("A", "exact")]["n_number"] == "N555UA"
     assert by[("B", "exact")]["n_number"] == "N555UA"
 
+
+def test_owner_screen_finds_a_name_whose_word_breaks_differ():
+    rec = dict(_records()[0], name="FERNVALE AVIATION LLC", other_names="ALIREZA SAMPLE", n_number="N556UA")
+    rows = fp.screen_owners([("A", "Fern Vale Aviation LLC"), ("B", "Ali Reza Sample"), ("C", "Ferndale Aviation")],
+                            [rec])
+    assert [(r["label"], r["match"]) for r in rows] == [("A", "joined"), ("B", "joined"), ("C", "none")]
+    assert rows[0]["n_number"] == "N556UA"

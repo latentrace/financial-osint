@@ -105,7 +105,7 @@ def stage_owner_screen(records, names, outdir, log=None):
             hits = [r for r in rows if r["label"] == label and r["match"] != "none"]
             log.record(SOURCE, "owner %s" % name, n_results=len(hits),
                        note="; ".join(sorted({r["match"] for r in hits})) if hits else
-                       "no exact or token match on the registrant or other-names fields")
+                       "no exact, joined or token match on the registrant or other-names fields")
     _write_csv(outdir / "owner_screen.csv", rows, SCREEN_COLS)
     return rows
 

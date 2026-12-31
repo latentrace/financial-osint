@@ -333,3 +333,72 @@ def test_a_printed_registry_number_normalizes_before_its_check():
     g = at.grade(a, [at.Obs(prop="registrationNumber", value="9144 0300 0000 0000 61", scheme="USCC")],
                  family="LegalEntity")
     assert (g.direction, g.strength) == (at.SAME, at.DECISIVE)
+
+
+# ---------- one number in other digits, one day in another calendar (2026-12-29) ----------
+# A register prints its numbers in its own digits: full-width in Chinese, Japanese and Korean pages,
+# Persian or Arabic in others. Python counts those as digits, so stripping the non-digits left them
+# in place, and one number in two sets of digits graded as two companies at decisive.
+
+def _fullwidth(s):
+    return "".join(chr(ord(c) + 0xFEE0) for c in s)
+
+
+def _persian(s):
+    return s.translate({ord("0") + i: 0x06F0 + i for i in range(10)})
+
+
+def _arabic(s):
+    return s.translate({ord("0") + i: 0x0660 + i for i in range(10)})
+
+
+@pytest.mark.parametrize("prop,scheme,number,family", [
+    ("registrationNumber", "JCN", "1180301018771", "LegalEntity"),
+    ("registrationNumber", "KR_BRN", "1248100998", "LegalEntity"),
+    ("registrationNumber", "USCC", "914403000000000061", "LegalEntity"),
+    ("registrationNumber", "CH", "00000123", "LegalEntity"),
+    ("leiCode", "", "DEMO00GRAPH000012155", "LegalEntity"),
+    ("idNumber", "TR", "10000000146", "Person"),
+    ("idNumber", "ZZ", "1234567890", "Person"),
+])
+@pytest.mark.parametrize("other", [_fullwidth, _persian, _arabic, lambda s: "\u200f%s\u200e" % s],
+                         ids=["full-width", "persian", "arabic", "direction marks"])
+def test_one_number_in_other_digits_is_the_same_number(prop, scheme, number, family, other):
+    a, b = [at.Obs(prop, number, scheme)], [at.Obs(prop, other(number), scheme)]
+    g = at.grade(a, b, family)
+    assert (g.direction, g.strength) == (at.SAME, at.DECISIVE)
+    assert at.normalize(b[0], family) == at.normalize(a[0], family)
+
+
+def test_two_numbers_in_other_digits_are_still_two_numbers():
+    g = at.grade([at.Obs("idNumber", "1234567890", "ZZ")], [at.Obs("idNumber", _persian("1234567891"), "ZZ")],
+                 "Person")
+    assert (g.direction, g.strength) == (at.DISTINCT, at.DECISIVE)
+
+
+def test_a_printing_in_other_digits_counts_in_the_tie():
+    number = "1234567890"
+    own = [("Name A", number, "record %d" % i) for i in range(at.MAJORITY_MIN)]
+    for form in (str, _persian, _fullwidth):
+        assert at.printing_tie(own + [("Name B", form(number), "record x")], "Name A", number) == "printed_majority"
+    assert at.printing_tie([("Name A", _persian(number), "record 1"), ("Name A", number, "record 2")],
+                           "Name A", number) == "printed_every"
+
+
+@pytest.mark.parametrize("printed", ["1360-01-01", _persian("1360-01-01"), "1401-05-15", "2524-03-21"],
+                         ids=["Solar Hijri", "Solar Hijri in Persian digits", "lunar Hijri", "Buddhist Era"])
+def test_a_birth_date_in_another_calendar_is_not_a_second_person(printed):
+    # 1 Farvardin 1360 is 21 March 1981: the same day, which used to count as two birth dates
+    g = at.grade([at.Obs("birthDate", "1981-03-21")], [at.Obs("birthDate", printed)], "Person")
+    assert g.direction == at.NONE and "calendar:birthdate" in g.flags
+    assert at.normalize(at.Obs("birthDate", printed), "Person") is None
+
+
+def test_a_gregorian_date_still_compares_and_so_does_a_hundred_year_bonds_maturity():
+    def grade(prop, a, b, family):
+        g = at.grade([at.Obs(prop, a)], [at.Obs(prop, b)], family)
+        assert not g.flags
+        return g.direction
+    assert grade("birthDate", "1981-03-21", _persian("1981-03-21"), "Person") == at.SAME
+    assert grade("birthDate", "1981-03-21", "1982-03-21", "Person") == at.DISTINCT
+    assert grade("maturityDate", "2121-06-30", "2121-06-30", "Security") == at.SAME

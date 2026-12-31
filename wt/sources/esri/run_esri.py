@@ -47,6 +47,7 @@ OUTDIR = paths.WORK / "esri"
 REGISTRY = pathlib.Path(__file__).resolve().parent / "layers.json"
 FIXTURE_RAW = paths.ROOT / "tests" / "fixtures" / "esri" / "raw"
 SOURCE = "esri"
+KEPT = ("exact", "joined", "tokens")          # the match classes that are leads, from ep.classify
 # The synthetic demo layer the frozen fixture answers for (gis.example.org is a reserved name).
 DEMO_LAYER = {
     "id": "demo-parcels",
@@ -183,7 +184,7 @@ def screen(client, entry, names, log=None):
                 notes.append("%s: field %s carried a code with no label (%s)" % (label, f, code))
         if not kept:
             hits.append({"label": label, "query": name, "match": "none"})
-        notes.append("%s: %d record(s) matched the tokens on the server; %d kept as exact or tokens"
+        notes.append("%s: %d record(s) matched the tokens on the server; %d kept as exact, joined or tokens"
                       % (label, n, kept))
         if log is not None:
             log.record(SOURCE, name, n_results=kept, match_rule="token",
@@ -194,7 +195,7 @@ def screen(client, entry, names, log=None):
 def _digest(outdir, entry, names, hits, notes, label):
     by = {}
     for h in hits:
-        if h.get("match") in ("exact", "tokens"):
+        if h.get("match") in KEPT:
             by.setdefault(h["label"], {}).setdefault(h["match"], 0)
             by[h["label"]][h["match"]] += 1
     lines = ["# ArcGIS owner screen %s" % label, "",
@@ -257,7 +258,7 @@ def main(argv=None):
             client = _client({_host(entry["url"])}, resolve_demo=True)
             out = root / "resolve_demo"
             hits, _, _ = stage_owners(client, entry, DEMO_NAMES, out, today)
-            kept = sum(h["match"] in ("exact", "tokens") for h in hits)
+            kept = sum(h["match"] in KEPT for h in hits)
             print("resolve-demo staged to %s: probe HIT; %d kept hit(s) for %d names" % (out, kept, len(DEMO_NAMES)))
             return 0
 
@@ -307,7 +308,7 @@ def main(argv=None):
             out = root / entry["id"] / today / ("owners_" + slug(pathlib.Path(args.owners).stem))
             names = _read_names(args.owners)
             hits, records, notes = stage_owners(client, entry, names, out, today)
-            kept = sum(h["match"] in ("exact", "tokens") for h in hits)
+            kept = sum(h["match"] in KEPT for h in hits)
             print("screened %d names on %s: %d kept hit(s) over %d record(s); %s"
                   % (len(names), entry["id"], kept, len(records), out))
             return 0
