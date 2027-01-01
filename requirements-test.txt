@@ -21,7 +21,7 @@
 # Interpreter is pinned at 3.13.
 
 pytest==9.2.0
-pandas==3.1.1
+pandas==3.1.2
 requests==2.34.2
 numpy==2.5.5
 
@@ -33,7 +33,7 @@ numpy==2.5.5
 # behind alerts #16 to #18 (GHSA-6q48-6c7w-9gw2). Pinned here so CI and the keyboard
 # install the fixed versions and Dependabot watches them. orient.SUITE_DEPS lists both
 # (tests/test_orient_suite_deps.py holds the two in lockstep).
-urllib3==2.8.0
+urllib3==2.8.1
 certifi==2026.11.20
 
 # Other transitives are left to pip, constrained by the six above (e.g. pytest declares
